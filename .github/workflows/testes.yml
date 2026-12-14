@@ -1,0 +1,30 @@
+# Testes automáticos do NEXUM RH: rodam sozinhos a cada envio ao GitHub.
+# Se algum cálculo (folha, férias, 13º, rescisão, banco de horas, escala 5x2) mudar sem querer, o GitHub avisa com um X vermelho.
+name: Testes dos cálculos
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Instalar ferramentas
+        run: npm ci
+      - name: O index.html bate com as partes em src/rh
+        run: npm run conferir
+      - name: Os módulos novos não têm erro de digitação
+        run: for f in modulos/*.js; do node --check "$f" || exit 1; done
+      - name: Testes dos cálculos
+        run: npm run testar
