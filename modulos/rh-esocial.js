@@ -26,6 +26,17 @@
 
   // ---------- dados do trabalhador (o que o cadastro não tem fica em esocialDados) ----------
   const ED = (c) => c.esocialDados || {};
+  // Tipo de jornada do eSocial (tpJornada): códigos 13 a 19 da escala 5x2 valem desde 01/12/2026 (NT S-1.3 08/2026)
+  const TP_JORNADA = {
+    '13': 'Um DSR sempre no domingo e outro em dia fixo da semana',
+    '14': 'Um DSR sempre no domingo e outro em dia variável',
+    '15': 'Dois DSR em dias variáveis, com coincidência periódica com o domingo',
+    '16': 'Dois DSR em dias fixos, distintos do domingo, com folga extra periódica no domingo',
+    '17': 'Dois DSR em dias variáveis, nunca no domingo',
+    '18': 'Dois DSR em dias fixos da semana, nunca no domingo',
+    '19': 'Regime compensatório diferente do 5x2, previsto em convenção, acordo ou portaria, com média mínima de duas folgas semanais',
+    '9': 'Demais tipos de jornada (código antigo)',
+  };
   const matricula = (c) => c.matricula || String(c.id || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 30);
   const cidadeUF = (c) => { const m = String(c.cidade || '').match(/^(.*?)[\s/-]+([A-Za-z]{2})$/); return m ? { cidade: m[1].trim(), uf: m[2].toUpperCase() } : { cidade: c.cidade || '', uf: '' }; };
   function grauInstr(c) {
@@ -45,9 +56,9 @@
     return /solteir/.test(t) ? '1' : /casad|uni[aã]o/.test(t) ? '2' : /divorc|separ/.test(t) ? '3' : /vi[uú]v/.test(t) ? '5' : '';
   }
   const categoria = (c) => ({ clt: '101', experiencia: '101', determinado: '102', aprendiz: '103', estagio: '901' }[c.tipo] || '101');
-  function horas(c) {
+  function horas(c, data) {
     // horas da escala do funcionário, sem passar do limite da lei na data (EC 141/2026: 42h desde 16/12/2026, 40h a partir de 16/12/2027)
-    const lim = typeof limiteSemanalMin === 'function' ? limiteSemanalMin() : 2640;
+    const lim = typeof limiteSemanalMin === 'function' ? limiteSemanalMin(data) : 2640;
     try { const e = typeof escalaDe === 'function' ? escalaDe(c, S.data.config) : null; const m = e && typeof semanalMin === 'function' ? semanalMin(e) : 0; if (m > 0) return Math.round(Math.min(m, lim) / 60 * 100) / 100; } catch (e) { }
     return Math.min(+S.data.config.jornada || +empresa().jornada || 44, lim / 60);
   }
@@ -61,8 +72,9 @@
     codMunic: ['Código IBGE do município (7 dígitos)', null],
     nrLograd: ['Número do endereço', null],
     bairro: ['Bairro', null],
+    tpJornada: ['Tipo de jornada no eSocial (confira com o contador)', Object.keys(TP_JORNADA).filter((k) => k !== '9').map((k) => [k, `${k} - ${TP_JORNADA[k]}`])],
   };
-  function faltando(c, evt) {
+  function faltando(c, evt, data) {
     const f = [];
     if (!cpfValido(c.cpf || '')) f.push(['cpf', 'CPF válido no cadastro']);
     if (evt === 'S-2200') {
@@ -75,17 +87,38 @@
       if (!c.cbo) f.push(['cbo', 'CBO do cargo no cadastro']);
     }
     if (['S-2200', 'S-2206'].includes(evt) && !so(cfg().cnpjSind)) f.push(['cnpjSind', 'CNPJ do sindicato da categoria (vale para a empresa)']);
+    if (['S-2200', 'S-2206'].includes(evt) && (!data || data >= '2026-12-16') && !tpJornada(c, data).cod) f.push(['tpJornada']);
     return f;
   }
   const faltaEmpresa = () => (so(cnpj()).length === 14 ? [] : [['cnpjEmp', 'CNPJ da empresa em Configurações > Empresa']]);
 
+  // Tipo de jornada do eSocial (tpJornada). Desde 01/12/2026 (NT S-1.3 08/2026) valem os códigos 13 a 19 da escala 5x2.
+  // O RH ou o contador pode fixar o código no cadastro (esocialDados.tpJornada) ou na escala (escala.tpJornada).
+  function escalaNaData(c, data) {
+    try { return data && typeof escalaDoDia === 'function' ? escalaDoDia(c, data, S.data.config) : escalaDe(c, S.data.config); } catch (e) { return null; }
+  }
+  // { cod, auto } : auto = o NEXUM deduziu pela escala (dias fixos); sem dedução, cod = '' (o RH escolhe)
+  function tpJornada(c, data) {
+    const e = escalaNaData(c, data) || {};
+    if (ED(c).tpJornada) return { cod: ED(c).tpJornada, auto: false };
+    if (e.tpJornada) return { cod: e.tpJornada, auto: false };
+    if (e.tipo === 'semanal' && Array.isArray(e.dias)) {
+      const folgas = [0, 1, 2, 3, 4, 5, 6].filter((i) => !e.dias[i]);
+      if (folgas.length >= 2 && folgas.includes(0)) return { cod: '13', auto: true };
+      if (folgas.length >= 2) return { cod: '18', auto: true };
+    }
+    return { cod: '', auto: false };
+  }
+  window.nxTpJornada = tpJornada;
+  window.NX_TP_JORNADA = TP_JORNADA;
+
   // ---------- geradores ----------
-  function blocoContrato(c) {
+  function blocoContrato(c, data) {
     return `<infoContrato>${tag('nmCargo', String(c.cargo || '').slice(0, 100))}${tag('CBOCargo', so(c.cbo).slice(0, 6))}${tag('codCateg', categoria(c))}`
       + `<remuneracao><vrSalFx>${valor(c.salario)}</vrSalFx><undSalFixo>5</undSalFixo></remuneracao>`
       + `<duracao><tpContr>${c.tipo === 'experiencia' || c.tipo === 'determinado' ? 2 : 1}</tpContr>${c.tipo === 'experiencia' && c.admissao ? tag('dtTerm', iso(addD(pd(c.admissao), 89))) : ''}</duracao>`
       + `<localTrabalho><localTrabGeral><tpInsc>1</tpInsc><nrInsc>${cnpj()}</nrInsc></localTrabGeral></localTrabalho>`
-      + `<horContratual><qtdHrsSem>${horas(c)}</qtdHrsSem><tpJornada>9</tpJornada><tmpParc>0</tmpParc><horNoturno>N</horNoturno>${tag('dscJorn', (typeof escalaDe === 'function' ? (escalaDe(c, S.data.config) || {}).nome : '') || 'Conforme escala da empresa')}</horContratual></infoContrato>`;
+      + `<horContratual><qtdHrsSem>${horas(c, data)}</qtdHrsSem><tpJornada>${tpJornada(c, data).cod || '9'}</tpJornada><tmpParc>0</tmpParc><horNoturno>N</horNoturno>${tag('dscJorn', (escalaNaData(c, data) || {}).nome || 'Conforme escala da empresa')}</horContratual></infoContrato>`;
   }
   // "Rua A, 10 - Centro" ou "Rua A, 10, Centro" -> logradouro, número e bairro
   function partesEnd(c) {
@@ -103,13 +136,13 @@
       + deps + grupo('contato', tag('fonePrinc', so(c.telefone).slice(0, 13)) + tag('emailPrinc', c.email)) + `</trabalhador>`
       + `<vinculo>${tag('matricula', matricula(c))}<tpRegTrab>1</tpRegTrab><tpRegPrev>1</tpRegPrev><cadIni>N</cadIni>`
       + `<infoRegimeTrab><infoCeletista>${tag('dtAdm', c.admissao)}<tpAdmissao>1</tpAdmissao><indAdmissao>1</indAdmissao><tpRegJor>1</tpRegJor><natAtividade>1</natAtividade>${tag('cnpjSindCategProf', so(cfg().cnpjSind))}</infoCeletista></infoRegimeTrab>`
-      + blocoContrato(c) + `</vinculo>`);
+      + blocoContrato(c, c.admissao) + `</vinculo>`);
   }
   function s2206(c, data) {
     return envelope('S-2206', cabecalho() + `<ideVinculo>${tag('cpfTrab', so(c.cpf))}${tag('matricula', matricula(c))}</ideVinculo>`
       + `<altContratual>${tag('dtAlteracao', data)}<vinculo><tpRegPrev>1</tpRegPrev></vinculo>`
       + `<infoRegimeTrab><infoCeletista><tpRegJor>1</tpRegJor><natAtividade>1</natAtividade>${tag('cnpjSindCategProf', so(cfg().cnpjSind))}</infoCeletista></infoRegimeTrab>`
-      + blocoContrato(c) + `</altContratual>`);
+      + blocoContrato(c, data) + `</altContratual>`);
   }
   const MOT_AFAST = { afast_inss: (o) => (o.especie === 'B91' ? '01' : '03'), lic_maternidade: () => '17' };
   function s2230(c, o) {
@@ -153,11 +186,29 @@
     else if (evt === 'S-2299') { xml = () => s2299(c); }
     else if (evt === 'S-2230') { const o = S.data.ocorr.find((o) => o.id === k.split(':')[1]); if (!o || !MOT_AFAST[o.tipo]) return null; xml = () => s2230(c, o); }
     else return null;
-    const falta = faltaEmpresa().concat(faltando(c, evt));
+    const falta = faltaEmpresa().concat(faltando(c, evt, evt === 'S-2206' ? k.split(':')[1] : evt === 'S-2200' ? c.admissao : null));
     if (evt === 'S-2299' && !motivoDeslig(c)) falta.push(['motivoDesligCod', 'Motivo do desligamento']);
     return { ev, evt, c, xml, falta, nome: `${evt}_${so(c.cpf) || c.id}_${(k.split(':')[1] || (evt === 'S-2299' ? c.desligamento : c.admissao) || '').replace(/\W/g, '')}.xml` };
   }
   window.nxEsocialPreparar = preparar;
+  window.nxEsocialBaixar = (lista) => baixarEventos(lista);
+  // troca de escala também é alteração de contrato (S-2206), com o mesmo prazo: dia 15 do mês seguinte
+  // (para a 5x2 da EC 141/2026, o governo deu até 15/01/2027: gov.br/esocial, notícia de 27/11/2026)
+  const eventosOriginal = eventosESocial;
+  eventosESocial = function () {
+    const lista = eventosOriginal.apply(this, arguments);
+    try {
+      S.data.colab.forEach((c) => {
+        if (c.status === 'desligado') return;
+        (c.historico || []).filter((h) => h.tipo === 'escala' && h.data && diffD(pd(h.data), hoje()) <= 60).forEach((h) => {
+          const k = `S-2206:${h.data}:escala`, t = pd(h.data);
+          if (lista.some((e) => e.c === c && e.k === k)) return;
+          lista.push({ c, k, t: 'S-2206 Alteração de jornada (escala)', prazo: iso(new Date(t.getFullYear(), t.getMonth() + 1, 15)), info: 'Até o dia 15 do mês seguinte. Na troca para a 5x2, o prazo do governo é 15/01/2027.', feito: (c.esocial || {})[k] });
+        });
+      });
+    } catch (e) { console.warn('[NEXUM eSocial] escala', e); }
+    return lista;
+  };
   window.nxEsocialS1200 = s1200;
 
   // ---------- telas ----------
