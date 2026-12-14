@@ -859,7 +859,7 @@ const CURSO_CAT = [ {
     serve: "Escolha o tema, convide quem paga, indique e ganhe, e ligue o PIN e os avisos.",
     dur: 57.7,
     v: "e566956c"
-} ], CURSO_BASES = "rh.nexumdp.com.br" === location.hostname ? [ "/aulas/", "https://nexumrh.github.io/treinamento/aulas/" ] : [ "https://rh.nexumdp.com.br/aulas/", "https://nexumrh.github.io/treinamento/aulas/" ], CURSO_ESSENCIAL = new Set([ "rh-dash", "rh-dono", "rh-alertas", "rh-colab", "rh-colab-novo", "rh-foto-doc", "rh-passos", "rh-portal", "rh-bio", "rh-tempo", "rh-ponto", "rh-bh", "rh-sug-folga", "rh-atest", "rh-desfazer", "rh-folha", "rh-chat", "rh-config", "rh-feriados", "rh-essencial", "rh-lojas", "rh-loja-nova", "rh-escala" ]), CURSO_MODS = {
+} ], CURSO_BASES = [ "https://nexumrh.github.io/treinamento/aulas/" ], CURSO_ESSENCIAL = new Set([ "rh-dash", "rh-dono", "rh-alertas", "rh-colab", "rh-colab-novo", "rh-foto-doc", "rh-passos", "rh-portal", "rh-bio", "rh-tempo", "rh-ponto", "rh-bh", "rh-sug-folga", "rh-atest", "rh-desfazer", "rh-folha", "rh-chat", "rh-config", "rh-feriados", "rh-essencial", "rh-lojas", "rh-loja-nova", "rh-escala" ]), CURSO_MODS = {
     rh: "NEXUM RH",
     portal: "Portal do Colaborador",
     rs: "Recrutamento e Seleção",
