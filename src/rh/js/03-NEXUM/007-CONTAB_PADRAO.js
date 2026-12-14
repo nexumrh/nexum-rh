@@ -322,7 +322,7 @@ function avaliarDesempenho(a, e, o) {
 }
 
 const atFdt = a => a ? new Date(a).toLocaleString("pt-BR").slice(0, 17) : "", AT_ST = {
-    bot: "Com o assistente",
+    bot: "Com a OLIVIA",
     analise: "Em atendimento",
     concluido: "Concluído",
     cancelado: "Cancelado"
@@ -335,7 +335,7 @@ const atFdt = a => a ? new Date(a).toLocaleString("pt-BR").slice(0, 17) : "", AT
 
 function vAtend(a) {
     const e = (S.data.atend || []).slice().sort((a, e) => (e.naoLidoRh ? 1 : 0) - (a.naoLidoRh ? 1 : 0) || (e.atualizadoEm || "").localeCompare(a.atualizadoEm || "")), o = S.atF || "analise", t = (a, e) => "todos" === e || a.status === e, s = e.filter(a => t(a, o));
-    a.innerHTML = `<section class="panel"><p class="hint" style="margin-top:0">Quando o funcionário toca em <b>Falar com o RH</b> no chat do portal, o protocolo aparece aqui em atendimento. O assistente responde as dúvidas antes.</p>\n    <div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">${[ [ "analise", "Em atendimento" ], [ "bot", "Com o assistente" ], [ "concluido", "Concluídos" ], [ "cancelado", "Cancelados" ], [ "todos", "Todos" ] ].map(([a, s]) => `<button class="btn ${o === a ? "" : "sec"} sm" data-af="${a}">${s} (${e.filter(e => t(e, a)).length})</button>`).join("")}</div>\n    ${s.length ? `<div class="tbl-wrap"><table><thead><tr><th>Protocolo</th><th>Funcionário</th><th>Última mensagem</th><th>Situação</th><th></th></tr></thead><tbody>${s.map(a => {
+    a.innerHTML = `<section class="panel"><p class="hint" style="margin-top:0">Quando o funcionário toca em <b>Falar com o RH</b> no chat do portal, o protocolo aparece aqui em atendimento. A OLIVIA, assistente virtual, responde as dúvidas antes.</p>\n    <div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">${[ [ "analise", "Em atendimento" ], [ "bot", "Com a OLIVIA" ], [ "concluido", "Concluídos" ], [ "cancelado", "Cancelados" ], [ "todos", "Todos" ] ].map(([a, s]) => `<button class="btn ${o === a ? "" : "sec"} sm" data-af="${a}">${s} (${e.filter(e => t(e, a)).length})</button>`).join("")}</div>\n    ${s.length ? `<div class="tbl-wrap"><table><thead><tr><th>Protocolo</th><th>Funcionário</th><th>Última mensagem</th><th>Situação</th><th></th></tr></thead><tbody>${s.map(a => {
         const e = (a.msgs || []).slice(-1)[0] || {};
         return `<tr${a.naoLidoRh ? ' style="background:#FFF8EC"' : ""}><td><b>${esc(a.id)}</b>${a.naoLidoRh ? ' <span class="pill warn">nova</span>' : ""}<div class="hint">${atFdt(a.criadoEm)}</div></td><td>${esc(a.nome || (colabById(a.colabId) || {}).nome || "")}<div class="hint">${esc(a.cargo || "")}</div></td><td style="max-width:300px">${esc(String(e.t || "").slice(0, 90))}<div class="hint">${e.em ? atFdt(e.em) : ""}</div></td><td><span class="pill ${AT_CLS[a.status]}">${AT_ST[a.status]}</span></td><td class="n"><button class="btn sm" data-aa="${a.id}">Abrir</button></td></tr>`;
     }).join("")}</tbody></table></div>` : '<p class="hint">Nenhum atendimento aqui.</p>'}</section>`, 
@@ -353,7 +353,7 @@ function atendAbrir(a, e) {
         const e = o();
         if (!e) return;
         const t = $("#at-c", a);
-        t && (t.innerHTML = (e.msgs || []).map(a => `<div style="display:flex;${"rh" === a.de ? "justify-content:flex-end" : ""};margin:8px 0"><div style="max-width:78%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;font-size:14px;line-height:1.45;${"rh" === a.de ? "background:#1F5FE8;color:#fff" : "bot" === a.de ? "background:#EEF0F4" : "background:#E4EDFF"}"><b style="display:block;font-size:11.5px;opacity:.8">${"rh" === a.de ? "RH" + (a.por ? " · " + esc(a.por) : "") : "bot" === a.de ? "Assistente" : esc(e.nome || "")} · ${atFdt(a.em)}</b>${esc(a.t)}</div></div>`).join(""), 
+        t && (t.innerHTML = (e.msgs || []).map(a => `<div style="display:flex;${"rh" === a.de ? "justify-content:flex-end" : ""};margin:8px 0"><div style="max-width:78%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;font-size:14px;line-height:1.45;${"rh" === a.de ? "background:#1F5FE8;color:#fff" : "bot" === a.de ? "background:#EEF0F4" : "background:#E4EDFF"}"><b style="display:block;font-size:11.5px;opacity:.8">${"rh" === a.de ? "RH" + (a.por ? " · " + esc(a.por) : "") : "bot" === a.de ? "OLIVIA" : esc(e.nome || "")} · ${atFdt(a.em)}</b>${esc(a.t)}</div></div>`).join(""), 
         t.scrollTop = t.scrollHeight);
     };
     modal(`Protocolo ${esc(a)} · ${esc(t.nome || "")}`, `<p class="hint" style="margin-top:0">${esc(t.cargo || "")}${t.loja ? " · " + esc(t.loja) : ""} · aberto em ${atFdt(t.criadoEm)}</p><div id="at-c" style="height:340px;overflow-y:auto;background:#F7F8FB;border-radius:10px;padding:8px 12px"></div>\n    <div class="row" style="gap:8px;margin-top:10px;align-items:flex-end"><textarea class="inp" id="at-t" rows="2" placeholder="Responder ao funcionário..." style="flex:1"></textarea><button class="btn" id="at-env">Enviar</button></div>\n    <div class="row" style="gap:8px;margin-top:10px"><label class="hint" for="at-st">Situação</label><select class="inp" id="at-st" style="width:auto">${opts(Object.entries(AT_ST), t.status)}</select></div>`, {
