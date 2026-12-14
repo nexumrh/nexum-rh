@@ -134,15 +134,20 @@ function fazerBackup() {
 
 const DIAS_SEM = [ "Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado" ];
 
-function avisosEscala(a) {
-    const e = [], o = semanalMin(a), t = "12x36" === a.tipo ? [ a ] : (a.dias || []).filter(Boolean);
-    return "12x36" !== a.tipo && o > 2640 && e.push(`Passa de 44 horas semanais (${hm(o)}). A Constituição (art. 7º, XIII) limita a jornada a 44h por semana.`), 
-    "12x36" === a.tipo || (a.dias || []).some(a => !a) || e.push("Não tem nenhum dia de folga na semana. O descanso semanal remunerado é obrigatório (art. 67 da CLT)."), 
-    "12x36" !== a.tipo && t.some(a => turnoMin(a) > 600) && e.push("Algum dia passa de 10 horas de trabalho (8h + 2h extras, art. 59 da CLT)."), 
-    t.some(a => turnoMin(a) > 360 && (+a.int || 0) < 60) && e.push("Jornada acima de 6 horas precisa de pelo menos 1 hora de intervalo (art. 71 da CLT)."), 
-    t.some(a => turnoMin(a) > 240 && turnoMin(a) <= 360 && (+a.int || 0) < 15) && e.push("Jornada entre 4 e 6 horas precisa de 15 minutos de intervalo (art. 71, §1º)."), 
-    "12x36" === a.tipo && e.push("A escala 12x36 precisa estar prevista em acordo individual escrito ou convenção coletiva (art. 59-A da CLT)."), 
-    e;
+function avisosEscala(a, e) {
+    const o = semanalMin(a), t = "12x36" === a.tipo ? [ a ] : (a.dias || []).filter(Boolean), s = e || iso(hoje()), i = limiteSemanalMin(s), n = [], d = (a.dias || []).filter(a => !a).length, l = "12x36" !== a.tipo && s >= LEI5X2.ini42 && s <= LEI5X2.fimSTF && t.length <= 5 && o <= 2520 && t.some(a => turnoMin(a) > 480) && t.every(a => turnoMin(a) <= 504);
+    o > i && n.push("12x36" === a.tipo ? `A média passa de ${i / 60} horas semanais (${hm(o)}). O que passar disso no mês é compensado ou pago como hora extra (Decreto 13.173/2026, art. 3º).` : `Passa de ${i / 60} horas semanais (${hm(o)}). A Constituição (art. 7º, XIII) limita a jornada a ${i / 60}h por semana${i < 2640 ? ` desde ${2400 === i ? "16/12/2027" : "16/12/2026"} (EC 141/2026)` : ""}.`);
+    "12x36" === a.tipo || d || n.push("Não tem nenhum dia de folga na semana. O descanso semanal remunerado é obrigatório (art. 67 da CLT).");
+    "12x36" !== a.tipo && 1 === d && s >= LEI5X2.ini42 && n.push("Tem só 1 folga na semana. Desde 16/12/2026 são 2 dias de repouso semanal remunerado, um de preferência no domingo (CF, art. 7º, XV, com a EC 141/2026). Só convenção ou acordo coletivo pode compensar as folgas na média do mês.");
+    "12x36" !== a.tipo && t.some(a => turnoMin(a) > 600) && n.push("Algum dia passa de 10 horas de trabalho (8h + 2h extras, art. 59 da CLT).");
+    "12x36" !== a.tipo && s >= LEI5X2.ini42 && !l && t.some(a => turnoMin(a) > 480) && n.push("Algum dia passa de 8 horas. Isso só vale com acordo de compensação de horas por escrito (CF, art. 7º, XIII; CLT, art. 59).");
+    l && n.push("Dias de até 8h24 para fechar 42 horas em 5 dias valem até 15/12/2027 sem acordo coletivo, e os 24 minutos não contam como hora extra (STF, ADIs 8041 e 8042, decisão liminar).");
+    t.some(a => turnoMin(a) > 360 && (+a.int || 0) < 60) && n.push("Jornada acima de 6 horas precisa de pelo menos 1 hora de intervalo (art. 71 da CLT).");
+    t.some(a => turnoMin(a) > 240 && turnoMin(a) <= 360 && (+a.int || 0) < 15) && n.push("Jornada entre 4 e 6 horas precisa de 15 minutos de intervalo (art. 71, §1º).");
+    "12x36" === a.tipo && n.push("A escala 12x36 precisa estar prevista em acordo individual escrito ou convenção coletiva (art. 59-A da CLT).");
+    "12x36" !== a.tipo && s < LEI5X2.ini42 && (o > 2520 || d < 2) && n.push("A partir de 16/12/2026 o limite é de 42 horas por semana, com 2 folgas (EC 141/2026). Ajuste esta escala até lá.");
+    "12x36" !== a.tipo && s >= LEI5X2.ini42 && s < LEI5X2.ini40 && o > 2400 && n.push("A partir de 16/12/2027 o limite cai para 40 horas por semana (EC 141/2026, art. 6º).");
+    return n;
 }
 
 function editarEscala(a, e) {
@@ -150,7 +155,7 @@ function editarEscala(a, e) {
         id: "e" + uid(),
         nome: "",
         tipo: "semanal",
-        dias: [ null, TURNO("08:00", "17:00"), TURNO("08:00", "17:00"), TURNO("08:00", "17:00"), TURNO("08:00", "17:00"), TURNO("08:00", "17:00"), TURNO("08:00", "12:00", 0) ],
+        dias: [ null, TURNO("08:00", "17:24"), TURNO("08:00", "17:24"), TURNO("08:00", "17:24"), TURNO("08:00", "17:24"), TURNO("08:00", "17:24"), null ],
         ent: "07:00",
         sai: "19:00",
         int: 60,
@@ -160,7 +165,7 @@ function editarEscala(a, e) {
     modal(t ? "Nova escala" : "Editar escala", `<div class="grid"><div class="fld"><label for="es-n">Nome da escala</label><input class="inp" id="es-n" value="${esc(s.nome)}" placeholder="Ex.: Loja shopping — tarde"></div>\n      <div class="fld"><label for="es-t">Tipo</label><select class="inp" id="es-t">${opts([ [ "semanal", "Semanal (horário por dia da semana)" ], [ "12x36", "Plantão 12x36" ] ], s.tipo)}</select></div></div>\n    <div id="es-sem"><div class="tbl-wrap"><table class="escala-tbl"><thead><tr><th>Dia</th><th>Trabalha</th><th>Entrada</th><th>Saída</th><th>Intervalo</th><th class="n">Horas</th></tr></thead><tbody>\n      ${[ 1, 2, 3, 4, 5, 6, 0 ].map(a => {
         const e = s.dias[a] || TURNO("08:00", "17:00");
         return `<tr data-d="${a}"><td><b>${DIAS_SEM[a]}</b></td><td><input type="checkbox" class="es-on" aria-label="Trabalha ${DIAS_SEM[a]}" ${s.dias[a] ? "checked" : ""}></td>\n        <td><input class="inp es-e" type="time" value="${e.ent}" aria-label="Entrada ${DIAS_SEM[a]}"></td><td><input class="inp es-s" type="time" value="${e.sai}" aria-label="Saída ${DIAS_SEM[a]}"></td>\n        <td><select class="inp es-i" aria-label="Intervalo ${DIAS_SEM[a]}">${opts([ [ 0, "Sem" ], [ 15, "15 min" ], [ 30, "30 min" ], [ 60, "1h" ], [ 90, "1h30" ], [ 120, "2h" ] ], +e.int || 0)}</select></td><td class="n es-h"></td></tr>`;
-    }).join("")}</tbody></table></div>\n      <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="es-cp">Copiar o horário de segunda para os outros dias úteis</button></div></div>\n    <div id="es-12" class="grid"><div class="fld"><label for="e2-e">Entrada</label><input class="inp" type="time" id="e2-e" value="${s.ent || "07:00"}"></div><div class="fld"><label for="e2-s">Saída</label><input class="inp" type="time" id="e2-s" value="${s.sai || "19:00"}"></div>\n      <div class="fld"><label for="e2-i">Intervalo</label><select class="inp" id="e2-i">${opts([ [ 0, "Sem" ], [ 30, "30 min" ], [ 60, "1h" ], [ 90, "1h30" ] ], +s.int || 60)}</select></div><div class="fld"><label for="e2-d">Data de um plantão</label><input class="inp" type="date" id="e2-d" value="${s.inicio || iso(hoje())}"><span class="hint">Usada para saber os dias de plantão e de folga.</span></div></div>\n    <div class="res" id="es-tot" style="margin-top:12px"></div><div id="es-av"></div>`, {
+    }).join("")}</tbody></table></div>\n      <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="es-cp">Copiar o horário de segunda para os outros dias úteis</button></div></div>\n    <div id="es-12" class="grid"><div class="fld"><label for="e2-e">Entrada</label><input class="inp" type="time" id="e2-e" value="${s.ent || "07:00"}"></div><div class="fld"><label for="e2-s">Saída</label><input class="inp" type="time" id="e2-s" value="${s.sai || "19:00"}"></div>\n      <div class="fld"><label for="e2-i">Intervalo</label><select class="inp" id="e2-i">${opts([ [ 0, "Sem" ], [ 30, "30 min" ], [ 60, "1h" ], [ 90, "1h30" ] ], +s.int || 60)}</select></div><div class="fld"><label for="e2-d">Data de um plantão</label><input class="inp" type="date" id="e2-d" value="${s.inicio || iso(hoje())}"><span class="hint">Usada para saber os dias de plantão e de folga.</span></div></div>\n    ${t ? "" : `<div class="grid" style="margin-top:12px"><div class="fld"><label for="es-d">As mudanças valem a partir de</label><input class="inp" type="date" id="es-d" value="${iso(hoje())}"><span class="hint">Os dias antes dessa data continuam com o horário antigo no ponto, no banco de horas e na folha.</span></div></div>`}\n    <div class="res" id="es-tot" style="margin-top:12px"></div><div id="es-av"></div>`, {
         size: "lg",
         foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn" id="es-ok">Salvar escala</button>',
         onMount: a => {
@@ -188,7 +193,7 @@ function editarEscala(a, e) {
                 });
                 const o = semanalMin(e);
                 $("#es-tot", a).innerHTML = `<div><span class="hint">${"12x36" === e.tipo ? "Média semanal" : "Total semanal"}</span><b>${hm(o)}</b></div><div><span class="hint">Resumo</span><span style="text-align:right">${esc(resumoEscala(e))}</span></div>`;
-                const t = avisosEscala(e);
+                const t = avisosEscala(e, ($("#es-d", a) || {}).value || iso(hoje()));
                 $("#es-av", a).innerHTML = t.map(a => `<p class="pill warn" style="white-space:normal;margin:8px 0 0">${esc(a)}</p>`).join("");
             };
             a.addEventListener("input", n), a.addEventListener("change", n), n(), $("#es-cp", a).onclick = () => {
@@ -203,9 +208,10 @@ function editarEscala(a, e) {
                 if (!a.nome) return toast("Dê um nome para a escala.", !0);
                 if ("semanal" === a.tipo && !a.dias.some(Boolean)) return toast("Marque pelo menos um dia de trabalho.", !0);
                 "semanal" === a.tipo ? (delete a.ent, delete a.sai, delete a.int, delete a.inicio) : delete a.dias;
-                const s = JSON.parse(JSON.stringify(listaEscalas(o))), n = s.findIndex(e => e.id === a.id);
+                const s = JSON.parse(JSON.stringify(listaEscalas(o))), n = s.findIndex(e => e.id === a.id), r = (document.getElementById("es-d") || {}).value || iso(hoje()), d = a => JSON.stringify([ a.tipo, a.dias, a.ent, a.sai, +a.int || 0, a.inicio ]), l = n >= 0 && d(s[n]) !== d(a) ? S.data.colab.filter(e => "desligado" !== e.status && escalaDe(e, o).id === a.id) : [];
+                l.forEach(a => guardarEscalaAnterior(a, iso(addD(pd(r), -1)))), l.length && save("colab"),
                 n >= 0 ? s[n] = a : s.push(a), o.escalas = s, o.escalaPadrao || (o.escalaPadrao = s[0].id), 
-                save("config"), audit(`${t ? "Criou" : "Alterou"} a escala ${a.nome}`), closeModal(), 
+                save("config"), audit(`${t ? "Criou" : "Alterou"} a escala ${a.nome}${l.length ? ` (vale a partir de ${fd(r)})` : ""}`), closeModal(), 
                 toast("Escala salva."), e && e();
             };
         }
@@ -213,15 +219,21 @@ function editarEscala(a, e) {
 }
 
 function painelJornada(a, e) {
-    const o = S.data.config, t = listaEscalas(o), s = escalaDe(null, o), i = podeEditar() && can("admin", "rh"), n = a => S.data.colab.filter(e => "desligado" !== e.status && escalaDe(e, o).id === a.id).length, r = S.ferAno || hoje().getFullYear(), d = feriadosAno(r, o), l = o.feriadosFac || {}, c = Object.entries(d).sort((a, e) => a[0].localeCompare(e[0]));
-    a.innerHTML = `<section class="panel"><div class="row" style="margin-bottom:6px"><h2 style="margin:0">Escalas de trabalho</h2><span class="sp"></span>${i ? '<button class="btn sm" id="ej-n">Nova escala</button>' : ""}</div>\n      <p class="hint" style="margin-top:0">Cada funcionário segue uma escala (escolha no cadastro dele). Ela define os dias de trabalho, o horário de entrada para calcular atrasos e as horas previstas para o banco de horas e o espelho.</p>\n      <div class="tbl-wrap"><table><thead><tr><th>Escala</th><th>Horários</th><th class="n">Semana</th><th class="n">Funcionários</th><th></th></tr></thead><tbody>${t.map(a => `<tr><td><b>${esc(a.nome)}</b>${a.id === s.id ? ' <span class="pill">Padrão</span>' : ""}</td><td class="hint">${esc(resumoEscala(a))}</td><td class="n">${hm(semanalMin(a))}${"12x36" === a.tipo ? ' <span class="hint">média</span>' : ""}</td><td class="n">${n(a)}</td>\n        <td class="n" style="white-space:nowrap">${i ? `${a.id !== s.id ? `<button class="btn ghost sm" data-ep="${a.id}">Tornar padrão</button>` : ""}<button class="btn ghost sm" data-ee="${a.id}">Editar</button>${t.length > 1 ? `<button class="btn ghost sm" data-ex="${a.id}" style="color:var(--bad)">Excluir</button>` : ""}` : ""}</td></tr>`).join("")}</tbody></table></div>\n      <p class="note">Funcionários sem escala definida seguem a escala padrão.</p></section>\n    <section class="panel"><div class="row" style="margin-bottom:6px"><h2 style="margin:0">Feriados de ${r}</h2><span class="sp"></span><select class="inp" id="fj-a" style="width:auto" aria-label="Ano">${opts([ r - 1, r, r + 1 ].map(a => [ a, a ]), r)}</select></div>\n      <p class="hint" style="margin-top:0">Em feriado ninguém fica como ausente, e as horas trabalhadas entram inteiras como extra. Os nacionais já estão incluídos; acrescente os do seu estado e da sua cidade.</p>\n      <div class="row" style="gap:18px;margin-bottom:10px">${[ [ "carnaval", "Carnaval (seg e ter)" ], [ "cinzas", "Quarta-feira de Cinzas" ], [ "corpus", "Corpus Christi" ] ].map(([a, e]) => `<label class="row hint" style="gap:6px"><input type="checkbox" data-fac="${a}" ${l[a] ? "checked" : ""} ${i ? "" : "disabled"}> Folga no ${e}</label>`).join("")}</div>\n      <ul class="list">${c.map(([a, e]) => `<li><span class="pill ${"local" === e.tipo ? "warn" : "facultativo" === e.tipo ? "mut" : "ok"}" style="min-width:92px;justify-content:center">${pd(a).toLocaleDateString("pt-BR", {
+    const o = S.data.config, t = listaEscalas(o), s = escalaDe(null, o), i = podeEditar() && can("admin", "rh"), n = a => S.data.colab.filter(e => "desligado" !== e.status && escalaDe(e, o).id === a.id).length, r = S.ferAno || hoje().getFullYear(), d = feriadosAno(r, o), l = o.feriadosFac || {}, c = Object.entries(d).sort((a, e) => a[0].localeCompare(e[0])), x = iso(hoje()) >= LEI5X2.ini42, f = t.filter(a => foraDa5x2(a)), g = S.data.colab.filter(a => "desligado" !== a.status && foraDa5x2(escalaDe(a, o))).length, q = i && ESCALAS_PADRAO.some(a => /^cincodois/.test(a.id) && !t.some(e => e.id === a.id));
+    a.innerHTML = `<section class="panel"><div class="row" style="margin-bottom:6px"><h2 style="margin:0">Escalas de trabalho</h2><span class="sp"></span>${i ? '<button class="btn sm" id="ej-n">Nova escala</button>' : ""}</div>\n      <p class="hint" style="margin-top:0">Cada funcionário segue uma escala (escolha no cadastro dele). Ela define os dias de trabalho, o horário de entrada para calcular atrasos e as horas previstas para o banco de horas e o espelho.</p>\n      <div class="note" style="margin:0 0 12px"><p style="margin:0"><b>Escala 5x2.</b> ${x ? "Desde" : "A partir de"} 16/12/2026 a jornada é de até 8 horas por dia e 42 horas por semana, com 2 dias de repouso semanal remunerado, um de preferência no domingo (Constituição, art. 7º, XIII e XV, com a Emenda 141/2026). Em 16/12/2027 o limite cai para 40 horas. O salário não pode ser reduzido, e o salário-hora passa a ser o salário ÷ 210 (÷ 200 com 40 horas), pelo Decreto 13.173/2026. Os dias antes da mudança continuam calculados pela regra antiga.</p>${f.length ? `<p style="margin:8px 0 0">${f.length} escala(s), com ${g} funcionário(s), ${x ? "passam" : "vão passar"} do novo limite. Troque a escala deles no cadastro ou em Ações em lote, informando a data em que a mudança vale.</p>` : ""}${q ? '<div class="row" style="margin-top:8px"><button class="btn sm" id="ej-5x2">Adicionar as escalas 5x2 prontas</button></div>' : ""}</div>\n      <div class="tbl-wrap"><table><thead><tr><th>Escala</th><th>Horários</th><th class="n">Semana</th><th class="n">Funcionários</th><th></th></tr></thead><tbody>${t.map(a => `<tr><td><b>${esc(a.nome)}</b>${a.id === s.id ? ' <span class="pill">Padrão</span>' : ""}${foraDa5x2(a) ? ' <span class="pill warn">Acima do limite da 5x2</span>' : ""}</td><td class="hint">${esc(resumoEscala(a))}</td><td class="n">${hm(semanalMin(a))}${"12x36" === a.tipo ? ' <span class="hint">média</span>' : ""}</td><td class="n">${n(a)}</td>\n        <td class="n" style="white-space:nowrap">${i ? `${a.id !== s.id ? `<button class="btn ghost sm" data-ep="${a.id}">Tornar padrão</button>` : ""}<button class="btn ghost sm" data-ee="${a.id}">Editar</button>${t.length > 1 ? `<button class="btn ghost sm" data-ex="${a.id}" style="color:var(--bad)">Excluir</button>` : ""}` : ""}</td></tr>`).join("")}</tbody></table></div>\n      <p class="note">Funcionários sem escala definida seguem a escala padrão.</p></section>\n    <section class="panel"><div class="row" style="margin-bottom:6px"><h2 style="margin:0">Feriados de ${r}</h2><span class="sp"></span><select class="inp" id="fj-a" style="width:auto" aria-label="Ano">${opts([ r - 1, r, r + 1 ].map(a => [ a, a ]), r)}</select></div>\n      <p class="hint" style="margin-top:0">Em feriado ninguém fica como ausente, e as horas trabalhadas entram inteiras como extra. Os nacionais já estão incluídos; acrescente os do seu estado e da sua cidade.</p>\n      <div class="row" style="gap:18px;margin-bottom:10px">${[ [ "carnaval", "Carnaval (seg e ter)" ], [ "cinzas", "Quarta-feira de Cinzas" ], [ "corpus", "Corpus Christi" ] ].map(([a, e]) => `<label class="row hint" style="gap:6px"><input type="checkbox" data-fac="${a}" ${l[a] ? "checked" : ""} ${i ? "" : "disabled"}> Folga no ${e}</label>`).join("")}</div>\n      <ul class="list">${c.map(([a, e]) => `<li><span class="pill ${"local" === e.tipo ? "warn" : "facultativo" === e.tipo ? "mut" : "ok"}" style="min-width:92px;justify-content:center">${pd(a).toLocaleDateString("pt-BR", {
         day: "2-digit",
         month: "short"
     })}</span><div class="t"><div>${esc(e.nome)}</div><div>${pd(a).toLocaleDateString("pt-BR", {
         weekday: "long"
     })} · ${"local" === e.tipo ? "estadual/municipal" + (e.lojas ? " · só " + esc(e.lojas.map(a => ((o.lojas || []).find(e => e.id === a) || {}).nome || "loja excluída").join(", ")) : "") : "facultativo" === e.tipo ? "ponto facultativo com folga" : "nacional"}</div></div>${"local" === e.tipo && i ? `<button class="btn ghost sm" data-fx="${e.id}" style="color:var(--bad)">Excluir</button>` : ""}</li>`).join("")}</ul>\n      ${i ? '<div class="grid" style="margin-top:14px"><div class="fld"><label for="fj-d">Data</label><input class="inp" type="date" id="fj-d"></div><div class="fld"><label for="fj-n">Nome do feriado</label><input class="inp" id="fj-n" placeholder="Ex.: Aniversário da cidade"></div></div>\n        <div class="row"><label class="row hint" style="gap:6px"><input type="checkbox" id="fj-r" checked> Repete todo ano na mesma data</label><span class="sp"></span><button class="btn sm" id="fj-ok">Adicionar feriado</button></div>' : ""}</section>`;
     const p = $("#ej-n", a);
-    p && (p.onclick = () => editarEscala(null, e)), $$("[data-ee]", a).forEach(a => a.onclick = () => editarEscala(t.find(e => e.id === a.dataset.ee), e)), 
+    const y = $("#ej-5x2", a);
+    y && (y.onclick = () => {
+        const a = JSON.parse(JSON.stringify(t));
+        ESCALAS_PADRAO.filter(e => /^cincodois/.test(e.id) && !a.some(a => a.id === e.id)).forEach(e => a.push(JSON.parse(JSON.stringify(e)))), 
+        o.escalaPadrao || (o.escalaPadrao = t[0].id), o.escalas = a, save("config"), audit("Adicionou as escalas 5x2 prontas"), 
+        toast("Escalas 5x2 adicionadas."), e();
+    }), p && (p.onclick = () => editarEscala(null, e)), $$("[data-ee]", a).forEach(a => a.onclick = () => editarEscala(t.find(e => e.id === a.dataset.ee), e)), 
     $$("[data-ep]", a).forEach(a => a.onclick = () => {
         o.escalas = JSON.parse(JSON.stringify(t)), o.escalaPadrao = a.dataset.ep, save("config"), 
         audit("Alterou a escala padrão"), e();
@@ -450,7 +462,8 @@ function pontoDoMes(a, e) {
         pend: 0,
         uteis: 0,
         repousos: 0,
-        dias: 0
+        dias: 0,
+        porDiv: {}
     }, l = new Set;
     for (let e = 1; e <= i; e++) {
         const i = new Date(t, s - 1, e), c = iso(i), p = turnoDia(a, i, o);
@@ -467,24 +480,30 @@ function pontoDoMes(a, e) {
             continue;
         }
         d.dias++;
-        const v = horasTrab(u), b = p ? turnoMin(p) : 0, f = v - b;
-        b ? f > 10 && (d.he50 += f) : d.he100 += v, d.not += noturnoMin(u), d.atraso += atrasoMin(a, c, u);
+        const v = horasTrab(u), b = p ? turnoMin(p) : 0, f = v - b, x = divisorEscala(escalaDoDia(a, i, o), c), g = d.porDiv[x] || (d.porDiv[x] = {
+            he50: 0,
+            he100: 0,
+            not: 0,
+            atraso: 0
+        }), h = noturnoMin(u), w = atrasoMin(a, c, u);
+        b ? f > 10 && (d.he50 += f, g.he50 += f) : (d.he100 += v, g.he100 += v), d.not += h, g.not += h, d.atraso += w, g.atraso += w;
     }
     return d.semanasFalta = l.size, d.dias || d.pend || (d.semPonto = d.faltas, d.faltas = 0, 
     d.semanasFalta = 0, d.atraso = 0), d;
 }
 
 function valoresPonto(a, e, o, t) {
-    const s = Math.round(semanalMin(escalaDe(a, S.data.config)) / 60 * 5) || 220, i = o / s, n = "banco" !== t.he, r = n ? r2(1.5 * i * e.he50 / 60) : 0, d = n ? r2(2 * i * e.he100 / 60) : 0, l = r2(.2 * i * e.not / 52.5);
+    const c = Object.entries(e.porDiv || {}).filter(a => +a[0] > 0), s = c.length ? Math.min(...c.map(a => +a[0])) : divisorColab(a), i = o / s, h = a => c.length ? c.reduce((e, [t, s]) => e + o / +t * (s[a] || 0), 0) : i * (e[a] || 0), n = "banco" !== t.he, r = n ? r2(1.5 * h("he50") / 60) : 0, d = n ? r2(2 * h("he100") / 60) : 0, l = r2(.2 * h("not") / 52.5);
     return {
         div: s,
+        divs: c.map(a => +a[0]),
         he50: r,
         he100: d,
         not: l,
         dsr: e.uteis ? r2((r + d + l) / e.uteis * e.repousos) : 0,
         faltas: t.faltas ? r2(o / 30 * e.faltas) : 0,
         dsrFalta: t.faltas ? r2(o / 30 * e.semanasFalta) : 0,
-        atraso: t.atrasos ? r2(i * e.atraso / 60) : 0,
+        atraso: t.atrasos ? r2(h("atraso") / 60) : 0,
         min: {
             ...e,
             pagaHE: n
@@ -522,7 +541,7 @@ function importarPonto(a, e) {
                 $("#ip-p", s).innerHTML = `${o ? `<p class="pill warn" style="white-space:normal">${o} dia(s) com marcação ímpar ficaram de fora. Ajuste antes de lançar.</p>` : ""}<div class="tbl-wrap" style="max-height:46vh;overflow:auto"><table><thead><tr><th>Funcionário</th><th class="n">HE 50%</th><th class="n">HE 100%</th><th class="n">Noturno</th><th class="n">DSR</th><th class="n">Faltas</th><th class="n">Atrasos</th><th class="n">Efeito</th></tr></thead><tbody>\n          ${i.map(a => {
                     const e = a.v, o = e.min, t = e.he50 + e.he100 + e.not + e.dsr, s = e.faltas + e.dsrFalta + e.atraso;
                     return `<tr><td><b>${esc(a.c.nome)}</b><div class="hint">${o.semPonto ? '<span style="color:var(--warn)">Sem marcações no mês: faltas não descontadas</span>' : `${o.dias} dias trabalhados${o.pend ? ` · ${o.pend} pendente(s)` : ""}`}</div></td>\n            <td class="n">${o.he50 ? hm(o.he50) : "—"}${e.he50 ? `<div class="hint">${brl(e.he50)}</div>` : ""}</td><td class="n">${o.he100 ? hm(o.he100) : "—"}${e.he100 ? `<div class="hint">${brl(e.he100)}</div>` : ""}</td>\n            <td class="n">${o.not ? hm(o.not) : "—"}${e.not ? `<div class="hint">${brl(e.not)}</div>` : ""}</td><td class="n">${e.dsr ? brl(e.dsr) : "—"}</td>\n            <td class="n">${o.faltas || "—"}${e.faltas ? `<div class="hint">−${brl(e.faltas + e.dsrFalta)}</div>` : ""}</td><td class="n">${o.atraso ? hm(o.atraso) : "—"}${e.atraso ? `<div class="hint">−${brl(e.atraso)}</div>` : ""}</td>\n            <td class="n"><b style="color:${t - s >= 0 ? "var(--ok)" : "var(--bad)"}">${t - s >= 0 ? "+" : "−"}${brl(Math.abs(t - s))}</b></td></tr>`;
-                }).join("")}</tbody></table></div>\n          <p class="note">Quem não tem nenhuma marcação no mês fica sem desconto de faltas (pode não usar o ponto). Valor-hora = salário ÷ divisor da escala (220 para 44h). Hora noturna reduzida de 52min30s com adicional de 20% (art. 73). DSR sobre extras e noturno pela Súmula 172 do TST. Falta injustificada desconta o dia e o repouso da semana (Lei 605/49, art. 6º).</p>`;
+                }).join("")}</tbody></table></div>\n          <p class="note">Quem não tem nenhuma marcação no mês fica sem desconto de faltas (pode não usar o ponto). Valor-hora = salário ÷ divisor da escala de cada dia: 220 para 44h; desde 16/12/2026, 210 para 42h e 200 para 40h (Decreto 13.173/2026). Hora noturna reduzida de 52min30s com adicional de 20% (art. 73). DSR sobre extras e noturno pela Súmula 172 do TST. Falta injustificada desconta o dia e o repouso da semana (Lei 605/49, art. 6º).</p>`;
             };
             [ "#ip-he", "#ip-f", "#ip-a" ].forEach(a => $(a, s).onchange = n), n(), $("#ip-ok", s).onclick = () => {
                 i.forEach(a => a.i.ponto = a.v), o.folhaPonto = i.length ? i[0].o : t, save("config"), 
@@ -537,7 +556,7 @@ function detalhePontoFolha(a) {
     const e = a.ponto;
     if (!e) return;
     const o = rubricasPonto(a).map(([a, e, o]) => `<div><span class="hint">${a}</span><b style="color:${"d" === o ? "var(--bad)" : "var(--ok)"}">${"d" === o ? "−" : "+"}${brl(e)}</b></div>`).join("");
-    modal(`Ponto na folha — ${a.nome}`, `<div class="res">${o || '<div><span class="hint">Sem valores do ponto neste mês</span></div>'}</div><p class="note">Divisor ${e.div} · ${e.min.dias} dias trabalhados${e.min.pagaHE ? "" : " · horas extras mantidas no banco de horas"}.</p>`, {
+    modal(`Ponto na folha — ${a.nome}`, `<div class="res">${o || '<div><span class="hint">Sem valores do ponto neste mês</span></div>'}</div><p class="note">Divisor ${e.divs && e.divs.length > 1 ? e.divs.sort((a, e) => e - a).join(" e ") : e.div} · ${e.min.dias} dias trabalhados${e.min.pagaHE ? "" : " · horas extras mantidas no banco de horas"}.</p>`, {
         size: "sm"
     });
 }
@@ -620,13 +639,14 @@ function registrarHist(a, e, o, t, s, i = iso(hoje())) {
 }
 
 function loteEscala(a, e) {
-    modal(`Mudar escala de ${a.length} funcionário${a.length > 1 ? "s" : ""}`, `<div class="fld"><label for="le-e">Nova escala</label><select class="inp" id="le-e">${opts(listaEscalas(S.data.config).map(a => [ a.id, `${a.nome} · ${resumoEscala(a)}` ]), escalaDe(a[0], S.data.config).id)}</select></div><p class="hint">${a.map(a => esc(a.nome.split(" ")[0])).join(", ")}</p>`, {
+    modal(`Mudar escala de ${a.length} funcionário${a.length > 1 ? "s" : ""}`, `<div class="fld"><label for="le-e">Nova escala</label><select class="inp" id="le-e">${opts(listaEscalas(S.data.config).map(a => [ a.id, `${a.nome} · ${resumoEscala(a)}` ]), escalaDe(a[0], S.data.config).id)}</select></div><div class="fld"><label for="le-d">Vale a partir de</label><input class="inp" type="date" id="le-d" value="${iso(hoje())}"><span class="hint">Os dias antes dessa data continuam com a escala antiga no ponto, no banco de horas e na folha.</span></div><p class="hint">${a.map(a => esc(a.nome.split(" ")[0])).join(", ")}</p>`, {
         size: "sm",
         foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn" id="le-ok">Aplicar</button>',
         onMount: o => $("#le-ok", o).onclick = () => {
-            const t = $("#le-e", o).value, s = a => (listaEscalas(S.data.config).find(e => e.id === a) || {}).nome;
+            const t = $("#le-e", o).value, s = a => (listaEscalas(S.data.config).find(e => e.id === a) || {}).nome, i = $("#le-d", o).value || iso(hoje());
             a.forEach(a => {
-                registrarHist(a, "escala", s(escalaDe(a, S.data.config).id), s(t)), a.escalaId = t;
+                escalaDe(a, S.data.config).id !== t && (guardarEscalaAnterior(a, iso(addD(pd(i), -1))), registrarHist(a, "escala", s(escalaDe(a, S.data.config).id), s(t), "", i)), 
+                a.escalaId = t;
             }), save("colab"), audit(`Mudou a escala de ${a.length} funcionário(s) para ${s(t)}`), 
             closeModal(), toast("Escala aplicada."), e();
         }

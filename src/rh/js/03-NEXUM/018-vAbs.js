@@ -180,7 +180,7 @@ function blocoAdmDigital(a, e) {
             try {
                 return resumoEscala((S.data.config.escalas || [])[0] || ESCALAS_PADRAO[0]);
             } catch (a) {
-                return "Conforme escala da loja, 44h semanais";
+                return `Conforme escala da loja, até ${limiteSemanalMin() / 60}h semanais`;
             }
         })())}"></div><div class="fld"><label for="pp-l">Local</label><input class="inp" id="pp-l" value="${esc([ (S.data.config.empresa || {}).endereco, (S.data.config.empresa || {}).cidade ].filter(Boolean).join(", "))}"></div>\n      <div class="fld full"><label for="pp-b">Benefícios</label><input class="inp" id="pp-b" placeholder="Ex.: vale-transporte, comissão de 2% sobre vendas"></div><div class="fld"><label for="pp-ad">Exame admissional: data</label><input class="inp" type="date" id="pp-ad"></div><div class="fld"><label for="pp-ac">Clínica e endereço</label><input class="inp" id="pp-ac"></div>\n      <div class="fld"><label for="pp-v">Responder até</label><input class="inp" type="date" id="pp-v" value="${iso(addD(hoje(), 3))}"></div></div>`, {
             foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn" id="pp-ok">Criar e enviar</button>',

@@ -988,7 +988,7 @@ function vBio(a, e = S.bioAba || "hoje") {
             try {
                 const a = await perguntarIA([ {
                     role: "user",
-                    content: `Ocorrências do ponto nos últimos 30 dias (${ativos().length} colaboradores, escala 44h):\n${o}\n\nFaça: 1) resumo em 3 linhas; 2) padrões por colaborador; 3) riscos trabalhistas com o artigo da CLT; 4) ações práticas para o RH nesta semana.`
+                    content: `Ocorrências do ponto nos últimos 30 dias (${ativos().length} colaboradores, limite de ${limiteSemanalMin() / 60}h semanais):\n${o}\n\nFaça: 1) resumo em 3 linhas; 2) padrões por colaborador; 3) riscos trabalhistas com o artigo da CLT; 4) ações práticas para o RH nesta semana.`
                 } ], "Você é um analista de RH especialista em controle de jornada e CLT brasileira (arts. 58, 59, 66, 71, 74 e Portaria MTP 671/2021). Responda em português do Brasil, direto e prático.");
                 $("#an-r", r).innerHTML = `<div class="ia-txt">${mdLeve(a)}</div>`;
             } catch (a) {

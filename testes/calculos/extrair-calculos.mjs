@@ -15,7 +15,7 @@ while ((m = re.exec(html))) {
     if (n.type === 'VariableDeclaration') n.declarations.forEach(d => d.id.type === 'Identifier' && add(d.id.name, d, `${n.kind === 'const' ? 'var' : n.kind} ${src.slice(d.start, d.end)};`));
   }
 }
-const RAIZ = ['TAB_PADRAO', 'T', 'r2', 'num', 'pd', 'iso', 'addD', 'addM', 'diffD', 'anosEntre', 'meses13', 'mesesFeriasProp', 'calcINSS', 'calcIRRF', 'folhaItem', 'calcFerias', 'calcResc', 'calc13', 'extratoBH', 'horasTrab', 'hm'];
+const RAIZ = ['TAB_PADRAO', 'T', 'r2', 'num', 'pd', 'iso', 'addD', 'addM', 'diffD', 'anosEntre', 'meses13', 'mesesFeriasProp', 'calcINSS', 'calcIRRF', 'folhaItem', 'calcFerias', 'calcResc', 'calc13', 'extratoBH', 'horasTrab', 'hm', 'LEI5X2', 'limiteSemanalMin', 'divisorEscala', 'escalaDoDia', 'divisorColab', 'avisosEscala', 'foraDa5x2', 'valoresPonto', 'turnoDia', 'prevMin', 'feriasInicioVedado', 'jornadaLegalH'];
 const pegar = new Set(); const fila = [...RAIZ];
 while (fila.length) {
   const n = fila.shift(); if (pegar.has(n) || !decl.has(n)) continue; pegar.add(n);

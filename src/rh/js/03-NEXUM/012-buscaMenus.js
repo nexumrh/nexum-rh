@@ -552,7 +552,7 @@ function ligarCadastroExtra(a, e) {
             const [e, o] = String(a || "0:0").split(":").map(Number);
             return 60 * e + o;
         }, s = t(o("almVol")) - t(o("almSai")), i = t(o("sai")) - t(o("ent")) - Math.max(0, s), n = $$("[data-dia]", a).filter(a => a.checked).length;
-        $("#hx-r", a).textContent = o("ent") && o("sai") ? `${Math.floor(i / 60)}h${String(i % 60).padStart(2, "0")} por dia, ${n} dia(s): ${Math.floor(i * n / 60)}h${String(i * n % 60).padStart(2, "0")} por semana.${i * n > 2640 ? " Atenção: passa de 44 horas semanais (CF, art. 7º, XIII)." : ""}${s < 60 && i > 360 ? " Atenção: intervalo menor que 1 hora (CLT, art. 71)." : ""}` : "";
+        $("#hx-r", a).textContent = o("ent") && o("sai") ? `${Math.floor(i / 60)}h${String(i % 60).padStart(2, "0")} por dia, ${n} dia(s): ${Math.floor(i * n / 60)}h${String(i * n % 60).padStart(2, "0")} por semana.${i * n > limiteSemanalMin() ? ` Atenção: passa de ${limiteSemanalMin() / 60} horas semanais (CF, art. 7º, XIII).` : ""}${s < 60 && i > 360 ? " Atenção: intervalo menor que 1 hora (CLT, art. 71)." : ""}` : "";
     }, i = () => {
         $("#dp-l", a).innerHTML = o.map((a, e) => `<div class="row" data-dp="${e}" style="flex-wrap:wrap;gap:6px;margin-bottom:8px"><input class="inp" data-k="nome" value="${esc(a.nome || "")}" placeholder="Nome" style="flex:2;min-width:150px"><input class="inp" data-k="cpf" value="${esc(a.cpf || "")}" placeholder="CPF" style="flex:1;min-width:120px"><input class="inp" type="date" data-k="nasc" value="${a.nasc || ""}" style="width:auto"><select class="inp" data-k="par" style="width:auto">${opts([ [ "filho", "Filho(a)" ], [ "conjuge", "Cônjuge" ], [ "pais", "Pai/mãe" ], [ "outro", "Outro" ] ], a.par || "filho")}</select><label class="row hint" style="gap:4px"><input type="checkbox" data-k="ir" ${!1 !== a.ir ? "checked" : ""}> IR</label><button type="button" class="btn ghost sm" data-rm="${e}" style="color:var(--bad)">Remover</button></div>`).join("") || '<p class="hint" style="margin:0 0 8px">Nenhum dependente.</p>', 
         $$("[data-rm]", a).forEach(a => a.onclick = () => {
@@ -633,7 +633,7 @@ function camposMarcacao(a) {
 }
 
 function vHora(a) {
-    return num(a.salario) / (Math.round(semanalMin(escalaDe(a, S.data.config)) / 60 * 5) || 220);
+    return num(a.salario) / divisorColab(a);
 }
 
 const hmS = a => `${a < 0 ? "−" : ""}${Math.floor(Math.abs(a) / 60)}h${String(Math.abs(a) % 60).padStart(2, "0")}`;

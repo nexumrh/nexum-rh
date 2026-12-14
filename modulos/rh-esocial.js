@@ -46,8 +46,10 @@
   }
   const categoria = (c) => ({ clt: '101', experiencia: '101', determinado: '102', aprendiz: '103', estagio: '901' }[c.tipo] || '101');
   function horas(c) {
-    try { const e = typeof escalaDe === 'function' ? escalaDe(c, S.data.config) : null; const h = e && (e.horasSemana || e.semana); if (h) return +h; } catch (e) { }
-    return +(S.data.config.jornada && S.data.config.jornada.semanal) || +empresa().jornada || 44;
+    // horas da escala do funcionário, sem passar do limite da lei na data (EC 141/2026: 42h desde 16/12/2026, 40h a partir de 16/12/2027)
+    const lim = typeof limiteSemanalMin === 'function' ? limiteSemanalMin() : 2640;
+    try { const e = typeof escalaDe === 'function' ? escalaDe(c, S.data.config) : null; const m = e && typeof semanalMin === 'function' ? semanalMin(e) : 0; if (m > 0) return Math.round(Math.min(m, lim) / 60 * 100) / 100; } catch (e) { }
+    return Math.min(+S.data.config.jornada || +empresa().jornada || 44, lim / 60);
   }
 
   // o que falta para cada evento (nome do campo para o formulário, texto para a pessoa)

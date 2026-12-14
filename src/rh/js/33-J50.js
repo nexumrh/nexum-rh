@@ -51,7 +51,7 @@ function horario50(a) {
 }
 
 function valorHora50(a) {
-    const e = +S.data.config.jornada || 44, o = Math.round(5 * e) || 220;
+    const o = divisorColab(a, dataRefContrato(a));
     return {
         div: o,
         vh: num(a.salario) ? num(a.salario) / o : 0
@@ -64,7 +64,7 @@ function numInstr50(a, e) {
 
 function quadro50(a, e) {
     const o = S.data.config.empresa || {}, t = S.data.config, {div: n, vh: s} = valorHora50(a), r = t.vale || {}, i = a.adiant50, d = "undefined" != typeof TIPOS_CONTRATO && TIPOS_CONTRATO[a.tipo] || a.tipo || "";
-    return `<div class="nxq">Quadro-resumo das condições contratuais</div><table class="nxc">\n    <tr>${nxCel("Cargo / função", esc(a.cargo || ""), 2)}${nxCel("CBO", esc(a.cbo || ""))}${nxCel("Regime", esc("experiencia" === e ? "Experiência (prazo determinado)" : String(d).split(" (")[0]))}</tr>\n    <tr>${nxCel("Salário-base mensal", num(a.salario) ? brl(a.salario) : "")}${nxCel(`Salário-hora (divisor ${n})`, s ? brl(s) : "")}${nxCel("Jornada semanal", (+t.jornada || 44) + " horas")}${nxCel("Data de início", a.admissao ? fd(a.admissao) : "")}</tr>\n    <tr>${nxCel("Escala", esc((escalaDe(a, t) || {}).nome || ""), 2)}${nxCel("Horário", esc(horario50(a)), 2)}</tr>\n    <tr>${nxCel("Local de trabalho", esc(lojaNome50(a) || [ o.endereco, o.cidade ].filter(Boolean).join(", ")), 2)}${nxCel("Pagamento do salário", "Até o 5º dia útil do mês seguinte")}${nxCel("Adiantamento", i && i.dia ? `Dia ${i.dia} · ${i.perc || r.pct || 40}%` : "Não optante")}</tr>\n    <tr>${nxCel("Vale-transporte", num(a.vtDia) ? `Optante · ${brl(a.vtDia)}/dia` : "Não optante", 2)}${nxCel("Comissões", r.comissoesDia ? `Pagas no dia ${r.comissoesDia}` : "Conforme termo próprio, se houver", 2)}</tr></table>`;
+    return `<div class="nxq">Quadro-resumo das condições contratuais</div><table class="nxc">\n    <tr>${nxCel("Cargo / função", esc(a.cargo || ""), 2)}${nxCel("CBO", esc(a.cbo || ""))}${nxCel("Regime", esc("experiencia" === e ? "Experiência (prazo determinado)" : String(d).split(" (")[0]))}</tr>\n    <tr>${nxCel("Salário-base mensal", num(a.salario) ? brl(a.salario) : "")}${nxCel(`Salário-hora (divisor ${n})`, s ? brl(s) : "")}${nxCel("Jornada semanal", jornadaLegalH(dataRefContrato(a)) + " horas")}${nxCel("Data de início", a.admissao ? fd(a.admissao) : "")}</tr>\n    <tr>${nxCel("Escala", esc((escalaDe(a, t) || {}).nome || ""), 2)}${nxCel("Horário", esc(horario50(a)), 2)}</tr>\n    <tr>${nxCel("Local de trabalho", esc(lojaNome50(a) || [ o.endereco, o.cidade ].filter(Boolean).join(", ")), 2)}${nxCel("Pagamento do salário", "Até o 5º dia útil do mês seguinte")}${nxCel("Adiantamento", i && i.dia ? `Dia ${i.dia} · ${i.perc || r.pct || 40}%` : "Não optante")}</tr>\n    <tr>${nxCel("Vale-transporte", num(a.vtDia) ? `Optante · ${brl(a.vtDia)}/dia` : "Não optante", 2)}${nxCel("Comissões", r.comissoesDia ? `Pagas no dia ${r.comissoesDia}` : "Conforme termo próprio, se houver", 2)}</tr></table>`;
 }
 
 function corpo50(a, e, o) {

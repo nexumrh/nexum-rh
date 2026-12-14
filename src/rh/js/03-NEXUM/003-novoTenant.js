@@ -499,6 +499,7 @@ function formColab(a) {
                 if (Object.assign(s, r), a) {
                     const a = a => (listaEscalas(S.data.config).find(e => e.id === a) || {}).nome;
                     registrarHist(e, "salario", num(e.salario), s.salario), registrarHist(e, "cargo", e.cargo, s.cargo), 
+                    escalaDe(e, S.data.config).id !== escalaDe(s, S.data.config).id && guardarEscalaAnterior(e, iso(addD(hoje(), -1))), 
                     registrarHist(e, "escala", a(escalaDe(e, S.data.config).id), a(s.escalaId)), registrarHist(e, "status", e.status, s.status), 
                     Object.assign(e, s), audit(`Editou o cadastro de ${s.nome}`);
                 } else S.data.colab.push({
@@ -607,7 +608,7 @@ function vPonto(a, e = iso(hoje()), o = "dia") {
         const o = a => (S.data.ponto.find(o => o.colabId === a && o.data === e) || {
             marc: []
         }).marc, s = e === iso(hoje());
-        t.innerHTML = `\n      <div class="row" style="margin-bottom:16px"><label class="hint" for="p-dia">Data</label><input class="inp" type="date" id="p-dia" value="${e}" style="width:auto"><span class="sp"></span><span class="hint">Jornada contratual: ${S.data.config.jornada || 44}h semanais</span></div>\n      ${ativos().length ? `<div class="tbl-wrap"><table><thead><tr><th>Colaborador</th><th>Marcações</th><th class="n">Trabalhado</th><th></th></tr></thead><tbody>\n      ${ativos().sort((a, e) => a.nome.localeCompare(e.nome)).map(a => {
+        t.innerHTML = `\n      <div class="row" style="margin-bottom:16px"><label class="hint" for="p-dia">Data</label><input class="inp" type="date" id="p-dia" value="${e}" style="width:auto"><span class="sp"></span><span class="hint">Jornada contratual: ${jornadaLegalH(e)}h semanais</span></div>\n      ${ativos().length ? `<div class="tbl-wrap"><table><thead><tr><th>Colaborador</th><th>Marcações</th><th class="n">Trabalhado</th><th></th></tr></thead><tbody>\n      ${ativos().sort((a, e) => a.nome.localeCompare(e.nome)).map(a => {
             const t = o(a.id).slice().sort();
             return `<tr>\n        <td><div class="name-cell">${avatar(a)}<div><b>${esc(a.nome)}</b><small>${esc(a.cargo)}</small></div></div></td>\n        <td>${t.length ? t.map(o => {
                 const t = ((S.data.ponto.find(o => o.colabId === a.id && o.data === e) || {}).ev || {})[o];
@@ -758,7 +759,7 @@ function formFerias(a) {
                 let t = parseInt($("#fe-d", e).value) || 0;
                 o && t > 20 && (t = 20, $("#fe-d", e).value = 20);
                 const s = calcFerias(a, t, o, $("#fe-13", e).checked), i = statusFerias(a), n = pd($("#fe-i", e).value)?.getDay();
-                return $("#fe-res", e).innerHTML = `${i.saldo < t + (o ? 10 : 0) ? `<p class="pill warn" style="margin:0 0 10px">Saldo de férias disponível: ${i.saldo || 0} dias</p>` : ""}\n          ${4 === n || 5 === n ? '<p class="pill warn" style="margin:0 0 10px">Início nos 2 dias que antecedem feriado ou repouso semanal é vedado (art. 134, §3º)</p>' : ""}\n          <div class="res"><div class="h"><span>Demonstrativo estimado</span><span></span></div>\n          <div><span>Férias (${t} dias)</span><span>${brl(s.v)}</span></div><div><span>1/3 constitucional</span><span>${brl(s.terco)}</span></div>\n          ${o ? `<div><span>Abono + 1/3</span><span>${brl(s.ab + s.abT)}</span></div>` : ""}${s.d13 ? `<div><span>1ª parcela 13º</span><span>${brl(s.d13)}</span></div>` : ""}\n          <div><span>INSS</span><span>− ${brl(s.inss)}</span></div><div><span>IRRF</span><span>− ${brl(s.irrf)}</span></div>\n          <div class="tot"><span>Líquido</span><span>${brl(s.liq)}</span></div></div>`, 
+                return $("#fe-res", e).innerHTML = `${i.saldo < t + (o ? 10 : 0) ? `<p class="pill warn" style="margin:0 0 10px">Saldo de férias disponível: ${i.saldo || 0} dias</p>` : ""}\n          ${feriasInicioVedado(a, $("#fe-i", e).value) ? '<p class="pill warn" style="margin:0 0 10px">Início nos 2 dias que antecedem feriado ou repouso semanal é vedado (art. 134, §3º)</p>' : ""}\n          <div class="res"><div class="h"><span>Demonstrativo estimado</span><span></span></div>\n          <div><span>Férias (${t} dias)</span><span>${brl(s.v)}</span></div><div><span>1/3 constitucional</span><span>${brl(s.terco)}</span></div>\n          ${o ? `<div><span>Abono + 1/3</span><span>${brl(s.ab + s.abT)}</span></div>` : ""}${s.d13 ? `<div><span>1ª parcela 13º</span><span>${brl(s.d13)}</span></div>` : ""}\n          <div><span>INSS</span><span>− ${brl(s.inss)}</span></div><div><span>IRRF</span><span>− ${brl(s.irrf)}</span></div>\n          <div class="tot"><span>Líquido</span><span>${brl(s.liq)}</span></div></div>`, 
                 {
                     c: a,
                     dias: t,

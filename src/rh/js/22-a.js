@@ -401,7 +401,7 @@ const semIni37 = a => addD(a, -a.getDay());
                         const t = turnoDia(a, addD(s, e), S.data.config);
                         t && (r += o(t));
                     }
-                    r > 3360 && i.push(`${a.nome.split(" ")[0]} passaria de ${hm(r)} na semana de ${fd(iso(s))}: acima de 44 horas mais as extras permitidas (CF, art. 7º, XIII).`);
+                    r > limiteSemanalMin(e) + 720 && i.push(`${a.nome.split(" ")[0]} passaria de ${hm(r)} na semana de ${fd(iso(s))}: acima de ${limiteSemanalMin(e) / 60} horas mais as extras permitidas (CF, art. 7º, XIII).`);
                 } finally {
                     a.excecoes = n;
                 }

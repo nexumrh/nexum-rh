@@ -27,6 +27,18 @@ for (const c of casos.ferias) conferir('Férias', c, C.calcFerias(c.colab, c.dia
 for (const c of casos.rescisao) { const r = C.calcResc(c.dados); r.__linhas = [...r.prov, ...r.desc, ...r.info]; conferir('Rescisão', c, r, c.esperado); }
 for (const c of casos.decimo) { C.S.data = { config: {}, folhas: [], ferias: [] }; conferir('13º', c, C.calc13(c.colab, c.ano) || {}, c.esperado); }
 for (const c of casos.bancoHoras) { const r = C.extratoBH('x', c.ponto, c.bh, null, null); conferir('Banco de horas', c, { saldo: r.saldo, lancamentos: r.ev.length }, c.esperado); }
+// Escala 5x2: limite semanal, divisor, escala de cada dia, avisos e férias
+if (casos.jornada5x2) {
+  const J = casos.jornada5x2;
+  const arg = v => typeof v === 'string' && v.startsWith('@esc:') ? JSON.parse(JSON.stringify(J.escalas[v.slice(5)])) : typeof v === 'string' && v.startsWith('@dia:') ? C.pd(v.slice(5)) : Array.isArray(v) ? v.map(arg) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, arg(x)])) : v;
+  for (const c of J.casos) {
+    C.S.data = { config: c.config || {}, folhas: [], ferias: [] };
+    let r; try { r = C[c.fn](...arg(c.args)); } catch (e) { r = { erro: e.message }; }
+    let o = Array.isArray(r) ? { qtd: r.length, texto: r.join(' | ') } : r && typeof r === 'object' ? { ...r } : { v: r };
+    if (c.esperado.contem) o.contem = String(o.texto || '').includes(c.esperado.contem) ? c.esperado.contem : `(não achei) ${o.texto || JSON.stringify(r)}`;
+    conferir('Escala 5x2', c, o, c.esperado);
+  }
+}
 console.log(linhas.join('\n'));
 console.log(`\n${ok} certos, ${falhou} errados, ${conhecidas} diferenças já conhecidas (ver LEIA-ME)`);
 process.exit(falhou ? 1 : 0);

@@ -322,7 +322,7 @@ function vOcorr(a, e = "", o = null) {
     });
 }
 
-const valorHora = a => num(a.salario) / (Math.round(semanalMin(escalaDe(a, S.data.config)) / 60 * 5) || 220);
+const valorHora = a => num(a.salario) / divisorColab(a);
 
 function infracoesJornada(a, e, o) {
     const t = [], s = S.data.config, i = S.data.ponto.filter(t => t.colabId === a.id && t.data >= iso(addD(pd(e), -21)) && t.data <= o && t.marc.length >= 2).sort((a, e) => a.data.localeCompare(e.data)), n = valorHora(a), r = {};
@@ -387,6 +387,16 @@ function infracoesJornada(a, e, o) {
             t: "Três domingos seguidos trabalhados",
             d: "a folga deve cair no domingo ao menos 1 vez a cada 3 semanas (Lei 10.101/2000, art. 6º)",
             risco: 0
+        });
+    }
+    for (let i = pd(e); i <= pd(o); i = addD(i, 1)) {
+        if (0 !== i.getDay() || iso(addD(i, -6)) < LEI5X2.ini42) continue;
+        const e = [ 0, 1, 2, 3, 4, 5, 6 ].filter(e => r[iso(addD(i, -e))]).length;
+        e > 5 && t.push({
+            ds: iso(i),
+            t: "Menos de 2 folgas na semana",
+            d: `${e} dias trabalhados de segunda a domingo. Desde 16/12/2026 são 2 repousos semanais (CF, art. 7º, XV); sem folga compensatória na mesma semana, o dia é pago em dobro (Portaria MTE 2.041/2026)`,
+            risco: r2((e - 5) * num(a.salario) / 30 * 2)
         });
     }
     return t.sort((a, e) => a.ds.localeCompare(e.ds));

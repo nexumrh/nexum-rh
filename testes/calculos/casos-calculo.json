@@ -1,57 +1,988 @@
 {
   "sobre": "Casos de conferência dos cálculos do NEXUM RH, tabelas de 2026 (salário mínimo R$ 1.621, INSS progressivo, IRRF com redução da Lei 15.270/2025). Os valores esperados foram calculados à mão pela lei, um a um, e devem ser conferidos pelo contador antes de valerem como referência. Diferença aceita: 1 centavo (arredondamento de meio centavo).",
   "inss": [
-    { "nome": "Salário mínimo", "salario": 1621, "esperado": 121.58, "conta": "1621 x 7,5%" },
-    { "nome": "Salário de 3.000", "salario": 3000, "esperado": 248.60, "conta": "121,575 + (2902,84-1621) x 9% + (3000-2902,84) x 12%" },
-    { "nome": "No teto", "salario": 8475.55, "esperado": 988.09, "conta": "soma das quatro faixas" },
-    { "nome": "Acima do teto", "salario": 12000, "esperado": 988.09, "conta": "limitado ao teto" }
+    {
+      "nome": "Salário mínimo",
+      "salario": 1621,
+      "esperado": 121.58,
+      "conta": "1621 x 7,5%"
+    },
+    {
+      "nome": "Salário de 3.000",
+      "salario": 3000,
+      "esperado": 248.6,
+      "conta": "121,575 + (2902,84-1621) x 9% + (3000-2902,84) x 12%"
+    },
+    {
+      "nome": "No teto",
+      "salario": 8475.55,
+      "esperado": 988.09,
+      "conta": "soma das quatro faixas"
+    },
+    {
+      "nome": "Acima do teto",
+      "salario": 12000,
+      "esperado": 988.09,
+      "conta": "limitado ao teto"
+    }
   ],
   "irrf": [
-    { "nome": "Até 5.000 é isento", "salario": 5000, "dep": 0, "esperado": 0, "conta": "redução total da Lei 15.270/2025" },
-    { "nome": "6.000 sem dependentes, com redução", "salario": 6000, "dep": 0, "esperado": 385.10, "conta": "base 6000-641,51 = 5358,49 x 27,5% - 908,73 = 564,85; redução 978,62 - 0,133145 x 6000 = 179,75" },
-    { "nome": "5.500 usa o desconto simplificado", "salario": 5500, "dep": 0, "esperado": 190.47, "conta": "INSS 571,51 < 607,20; base 4892,80 x 27,5% - 908,73 = 436,79; redução 246,32" },
-    { "nome": "8.000 com 2 dependentes, sem redução", "salario": 8000, "dep": 2, "esperado": 933.58, "conta": "INSS 921,51; base 8000-921,51-379,18 = 6699,31 x 27,5% - 908,73" },
-    { "nome": "Pensão alimentícia de 1.000 sobre salário de 6.000", "salario": 6000, "dep": 0, "pensao": 1000, "esperado": 125.42, "conhecida": true, "conta": "pela lei a pensão é dedução: base 6000-641,51-1000 = 4358,49 x 22,5% - 675,49 = 305,17; a redução é medida sobre o rendimento de 6000 (179,75). O sistema mede a redução sobre 5000 (salário menos pensão) e zera o imposto." },
-    { "nome": "Pensão pequena com desconto simplificado", "salario": 5300, "dep": 0, "pensao": 50, "esperado": 108.84, "conhecida": true, "conta": "INSS 543,51 + pensão 50 < 607,20, então vale o simplificado sozinho: base 4692,80 x 27,5% - 908,73 = 381,79; redução 272,95. O sistema tira a pensão e ainda aplica o simplificado." }
+    {
+      "nome": "Até 5.000 é isento",
+      "salario": 5000,
+      "dep": 0,
+      "esperado": 0,
+      "conta": "redução total da Lei 15.270/2025"
+    },
+    {
+      "nome": "6.000 sem dependentes, com redução",
+      "salario": 6000,
+      "dep": 0,
+      "esperado": 385.1,
+      "conta": "base 6000-641,51 = 5358,49 x 27,5% - 908,73 = 564,85; redução 978,62 - 0,133145 x 6000 = 179,75"
+    },
+    {
+      "nome": "5.500 usa o desconto simplificado",
+      "salario": 5500,
+      "dep": 0,
+      "esperado": 190.47,
+      "conta": "INSS 571,51 < 607,20; base 4892,80 x 27,5% - 908,73 = 436,79; redução 246,32"
+    },
+    {
+      "nome": "8.000 com 2 dependentes, sem redução",
+      "salario": 8000,
+      "dep": 2,
+      "esperado": 933.58,
+      "conta": "INSS 921,51; base 8000-921,51-379,18 = 6699,31 x 27,5% - 908,73"
+    },
+    {
+      "nome": "Pensão alimentícia de 1.000 sobre salário de 6.000",
+      "salario": 6000,
+      "dep": 0,
+      "pensao": 1000,
+      "esperado": 125.42,
+      "conhecida": true,
+      "conta": "pela lei a pensão é dedução: base 6000-641,51-1000 = 4358,49 x 22,5% - 675,49 = 305,17; a redução é medida sobre o rendimento de 6000 (179,75). O sistema mede a redução sobre 5000 (salário menos pensão) e zera o imposto."
+    },
+    {
+      "nome": "Pensão pequena com desconto simplificado",
+      "salario": 5300,
+      "dep": 0,
+      "pensao": 50,
+      "esperado": 108.84,
+      "conhecida": true,
+      "conta": "INSS 543,51 + pensão 50 < 607,20, então vale o simplificado sozinho: base 4692,80 x 27,5% - 908,73 = 381,79; redução 272,95. O sistema tira a pensão e ainda aplica o simplificado."
+    }
   ],
   "folha": [
-    { "nome": "Folha com hora extra, DSR, falta e benefício", "item": { "sal": 3000, "ponto": { "he50": 200, "dsr": 40, "faltas": 100 }, "dep": 1, "benDesc": 60 },
-      "esperado": { "bruto": 3240, "base": 3140, "inss": 265.40, "irrf": 0, "desc": 425.40, "liq": 2814.60, "fgts": 251.20 } }
+    {
+      "nome": "Folha com hora extra, DSR, falta e benefício",
+      "item": {
+        "sal": 3000,
+        "ponto": {
+          "he50": 200,
+          "dsr": 40,
+          "faltas": 100
+        },
+        "dep": 1,
+        "benDesc": 60
+      },
+      "esperado": {
+        "bruto": 3240,
+        "base": 3140,
+        "inss": 265.4,
+        "irrf": 0,
+        "desc": 425.4,
+        "liq": 2814.6,
+        "fgts": 251.2
+      }
+    }
   ],
   "ferias": [
-    { "nome": "30 dias, salário 3.000", "colab": { "salario": 3000, "dependentes": 0 }, "dias": 30, "abono": false, "d13": false,
-      "esperado": { "v": 3000, "terco": 1000, "inss": 368.60, "irrf": 0, "liq": 3631.40 } },
-    { "nome": "20 dias com abono de 10", "colab": { "salario": 3000, "dependentes": 0 }, "dias": 20, "abono": true, "d13": false,
-      "esperado": { "v": 2000, "terco": 666.67, "ab": 1000, "abT": 333.33, "inss": 215.69, "irrf": 0, "liq": 3784.31 }, "conta": "abono e o terço dele não têm INSS nem IRRF" },
-    { "nome": "30 dias, salário 9.000", "colab": { "salario": 9000, "dependentes": 0 }, "dias": 30, "abono": false, "d13": false,
-      "esperado": { "v": 9000, "terco": 3000, "inss": 988.09, "irrf": 2119.55, "liq": 8892.36 } }
+    {
+      "nome": "30 dias, salário 3.000",
+      "colab": {
+        "salario": 3000,
+        "dependentes": 0
+      },
+      "dias": 30,
+      "abono": false,
+      "d13": false,
+      "esperado": {
+        "v": 3000,
+        "terco": 1000,
+        "inss": 368.6,
+        "irrf": 0,
+        "liq": 3631.4
+      }
+    },
+    {
+      "nome": "20 dias com abono de 10",
+      "colab": {
+        "salario": 3000,
+        "dependentes": 0
+      },
+      "dias": 20,
+      "abono": true,
+      "d13": false,
+      "esperado": {
+        "v": 2000,
+        "terco": 666.67,
+        "ab": 1000,
+        "abT": 333.33,
+        "inss": 215.69,
+        "irrf": 0,
+        "liq": 3784.31
+      },
+      "conta": "abono e o terço dele não têm INSS nem IRRF"
+    },
+    {
+      "nome": "30 dias, salário 9.000",
+      "colab": {
+        "salario": 9000,
+        "dependentes": 0
+      },
+      "dias": 30,
+      "abono": false,
+      "d13": false,
+      "esperado": {
+        "v": 9000,
+        "terco": 3000,
+        "inss": 988.09,
+        "irrf": 2119.55,
+        "liq": 8892.36
+      }
+    }
   ],
   "rescisao": [
-    { "nome": "Sem justa causa, aviso indenizado, 3 anos", "dados": { "sal": 3000, "adm": "2023-03-01", "dem": "2026-06-15", "motivo": "sjc", "aviso": "indenizado", "fgts": 10000 },
-      "esperado": { "avisoDias": 39, "tp": 8816.67, "td": 245.69, "liq": 8570.98, "linhas": { "Saldo de salário (15 dias)": 1500, "Aviso prévio indenizado (39 dias)": 3900, "13º salário proporcional (7/12)": 1750, "Férias proporcionais (5/12)": 1250, "1/3 sobre férias proporcionais": 416.67, "INSS sobre saldo de salário": 112.5, "INSS sobre 13º": 133.19, "Multa rescisória do FGTS (40%) — recolher em guia": 4000 } },
-      "conta": "aviso 30 + 3 x 3 anos; projeção até 24/07 dá 7/12 de 13º e 5/12 de férias" },
-    { "nome": "Pedido de demissão sem cumprir aviso", "dados": { "sal": 2500, "adm": "2025-08-10", "dem": "2026-05-20", "motivo": "pd", "aviso": "naocumprido" },
-      "esperado": { "tp": 5208.34, "td": 2703.82, "liq": 2504.52, "linhas": { "Saldo de salário (20 dias)": 1666.67, "13º salário proporcional (5/12)": 1041.67, "Férias proporcionais (9/12)": 1875, "Aviso prévio não cumprido (art. 487, §2º)": 2500, "INSS sobre saldo de salário": 125.69, "INSS sobre 13º": 78.13 } } },
-    { "nome": "Justa causa com férias vencidas", "dados": { "sal": 2000, "adm": "2024-01-10", "dem": "2026-03-31", "motivo": "jc", "vencidas": 1 },
-      "esperado": { "tp": 4666.67, "td": 155.69, "liq": 4510.98, "linhas": { "Saldo de salário (30 dias)": 2000, "Férias vencidas (1 período)": 2000, "1/3 sobre férias vencidas": 666.67 } }, "conta": "justa causa não recebe 13º nem férias proporcionais" },
-    { "nome": "Acordo (art. 484-A), aviso indenizado pela metade, 6 anos", "dados": { "sal": 4000, "adm": "2020-02-01", "dem": "2026-02-10", "motivo": "acordo", "aviso": "indenizado", "fgts": 20000 },
-      "esperado": { "avisoDias": 48, "tp": 6422.22, "td": 175, "liq": 6247.22, "linhas": { "Aviso prévio indenizado 50% (48 dias)": 3200, "13º salário proporcional (3/12)": 1000, "Férias proporcionais (2/12)": 666.67, "Multa rescisória do FGTS (20%) — recolher em guia": 4000 } } }
+    {
+      "nome": "Sem justa causa, aviso indenizado, 3 anos",
+      "dados": {
+        "sal": 3000,
+        "adm": "2023-03-01",
+        "dem": "2026-06-15",
+        "motivo": "sjc",
+        "aviso": "indenizado",
+        "fgts": 10000
+      },
+      "esperado": {
+        "avisoDias": 39,
+        "tp": 8816.67,
+        "td": 245.69,
+        "liq": 8570.98,
+        "linhas": {
+          "Saldo de salário (15 dias)": 1500,
+          "Aviso prévio indenizado (39 dias)": 3900,
+          "13º salário proporcional (7/12)": 1750,
+          "Férias proporcionais (5/12)": 1250,
+          "1/3 sobre férias proporcionais": 416.67,
+          "INSS sobre saldo de salário": 112.5,
+          "INSS sobre 13º": 133.19,
+          "Multa rescisória do FGTS (40%) — recolher em guia": 4000
+        }
+      },
+      "conta": "aviso 30 + 3 x 3 anos; projeção até 24/07 dá 7/12 de 13º e 5/12 de férias"
+    },
+    {
+      "nome": "Pedido de demissão sem cumprir aviso",
+      "dados": {
+        "sal": 2500,
+        "adm": "2025-08-10",
+        "dem": "2026-05-20",
+        "motivo": "pd",
+        "aviso": "naocumprido"
+      },
+      "esperado": {
+        "tp": 5208.34,
+        "td": 2703.82,
+        "liq": 2504.52,
+        "linhas": {
+          "Saldo de salário (20 dias)": 1666.67,
+          "13º salário proporcional (5/12)": 1041.67,
+          "Férias proporcionais (9/12)": 1875,
+          "Aviso prévio não cumprido (art. 487, §2º)": 2500,
+          "INSS sobre saldo de salário": 125.69,
+          "INSS sobre 13º": 78.13
+        }
+      }
+    },
+    {
+      "nome": "Justa causa com férias vencidas",
+      "dados": {
+        "sal": 2000,
+        "adm": "2024-01-10",
+        "dem": "2026-03-31",
+        "motivo": "jc",
+        "vencidas": 1
+      },
+      "esperado": {
+        "tp": 4666.67,
+        "td": 155.69,
+        "liq": 4510.98,
+        "linhas": {
+          "Saldo de salário (30 dias)": 2000,
+          "Férias vencidas (1 período)": 2000,
+          "1/3 sobre férias vencidas": 666.67
+        }
+      },
+      "conta": "justa causa não recebe 13º nem férias proporcionais"
+    },
+    {
+      "nome": "Acordo (art. 484-A), aviso indenizado pela metade, 6 anos",
+      "dados": {
+        "sal": 4000,
+        "adm": "2020-02-01",
+        "dem": "2026-02-10",
+        "motivo": "acordo",
+        "aviso": "indenizado",
+        "fgts": 20000
+      },
+      "esperado": {
+        "avisoDias": 48,
+        "tp": 6422.22,
+        "td": 175,
+        "liq": 6247.22,
+        "linhas": {
+          "Aviso prévio indenizado 50% (48 dias)": 3200,
+          "13º salário proporcional (3/12)": 1000,
+          "Férias proporcionais (2/12)": 666.67,
+          "Multa rescisória do FGTS (20%) — recolher em guia": 4000
+        }
+      }
+    }
   ],
   "decimo": [
-    { "nome": "Admitido em 10/04, salário 3.000", "colab": { "id": "x", "admissao": "2026-04-10", "salario": 3000, "dependentes": 0 }, "ano": 2026,
-      "esperado": { "avos": 9, "total": 2250, "p1": 1125, "inss": 178.19, "irrf": 0, "p2": 946.81, "fgts1": 90, "fgts2": 90 }, "conta": "abril tem 21 dias trabalhados (15 ou mais conta o mês)" }
+    {
+      "nome": "Admitido em 10/04, salário 3.000",
+      "colab": {
+        "id": "x",
+        "admissao": "2026-04-10",
+        "salario": 3000,
+        "dependentes": 0
+      },
+      "ano": 2026,
+      "esperado": {
+        "avos": 9,
+        "total": 2250,
+        "p1": 1125,
+        "inss": 178.19,
+        "irrf": 0,
+        "p2": 946.81,
+        "fgts1": 90,
+        "fgts2": 90
+      },
+      "conta": "abril tem 21 dias trabalhados (15 ou mais conta o mês)"
+    }
   ],
   "bancoHoras": [
-    { "nome": "Semana com extra, tolerância, falta de hora, domingo e folga compensada",
+    {
+      "nome": "Semana com extra, tolerância, falta de hora, domingo e folga compensada",
       "ponto": [
-        { "colabId": "x", "data": "2026-03-02", "marc": ["08:00", "12:00", "13:00", "18:00"] },
-        { "colabId": "x", "data": "2026-03-03", "marc": ["08:00", "12:00", "13:00", "17:05"] },
-        { "colabId": "x", "data": "2026-03-04", "marc": ["08:00", "12:00", "13:00", "16:00"] },
-        { "colabId": "x", "data": "2026-03-05", "marc": ["08:00", "12:00", "13:00"] },
-        { "colabId": "x", "data": "2026-03-08", "marc": ["08:00", "12:00"] }
+        {
+          "colabId": "x",
+          "data": "2026-03-02",
+          "marc": [
+            "08:00",
+            "12:00",
+            "13:00",
+            "18:00"
+          ]
+        },
+        {
+          "colabId": "x",
+          "data": "2026-03-03",
+          "marc": [
+            "08:00",
+            "12:00",
+            "13:00",
+            "17:05"
+          ]
+        },
+        {
+          "colabId": "x",
+          "data": "2026-03-04",
+          "marc": [
+            "08:00",
+            "12:00",
+            "13:00",
+            "16:00"
+          ]
+        },
+        {
+          "colabId": "x",
+          "data": "2026-03-05",
+          "marc": [
+            "08:00",
+            "12:00",
+            "13:00"
+          ]
+        },
+        {
+          "colabId": "x",
+          "data": "2026-03-08",
+          "marc": [
+            "08:00",
+            "12:00"
+          ]
+        }
       ],
-      "bh": [{ "colabId": "x", "data": "2026-03-10", "min": -120, "desc": "Folga compensada" }],
-      "esperado": { "saldo": 120, "lancamentos": 4 },
-      "conta": "segunda +60; terça 5 minutos fica na tolerância de 10 (art. 58 CLT); quarta -60; quinta com batida ímpar não entra; domingo +240; folga -120" }
-  ]
+      "bh": [
+        {
+          "colabId": "x",
+          "data": "2026-03-10",
+          "min": -120,
+          "desc": "Folga compensada"
+        }
+      ],
+      "esperado": {
+        "saldo": 120,
+        "lancamentos": 4
+      },
+      "conta": "segunda +60; terça 5 minutos fica na tolerância de 10 (art. 58 CLT); quarta -60; quinta com batida ímpar não entra; domingo +240; folga -120"
+    }
+  ],
+  "jornada5x2": {
+    "sobre": "Escala 5x2: EC 141/2026, Decreto 13.173/2026 e Portaria MTE 2.041/2026. '@esc:nome' usa uma escala abaixo; '@dia:AAAA-MM-DD' vira data.",
+    "escalas": {
+      "seg_sex8_sab4_44h": {
+        "tipo": "semanal",
+        "dias": [
+          null,
+          {
+            "ent": "08:00",
+            "sai": "17:00",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:00",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:00",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:00",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:00",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "12:00",
+            "int": 0
+          }
+        ]
+      },
+      "seg_sex8h24_42h": {
+        "tipo": "semanal",
+        "dias": [
+          null,
+          {
+            "ent": "08:00",
+            "sai": "17:24",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:24",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:24",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:24",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:24",
+            "int": 60
+          },
+          null
+        ]
+      },
+      "seg_sex8h_40h": {
+        "tipo": "semanal",
+        "dias": [
+          null,
+          {
+            "ent": "08:00",
+            "sai": "17:00",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:00",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:00",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:00",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "17:00",
+            "int": 60
+          },
+          null
+        ]
+      },
+      "seg_sex6h_30h": {
+        "tipo": "semanal",
+        "dias": [
+          null,
+          {
+            "ent": "08:00",
+            "sai": "14:00",
+            "int": 0
+          },
+          {
+            "ent": "08:00",
+            "sai": "14:00",
+            "int": 0
+          },
+          {
+            "ent": "08:00",
+            "sai": "14:00",
+            "int": 0
+          },
+          {
+            "ent": "08:00",
+            "sai": "14:00",
+            "int": 0
+          },
+          {
+            "ent": "08:00",
+            "sai": "14:00",
+            "int": 0
+          },
+          null
+        ]
+      },
+      "seis_um_44h": {
+        "tipo": "semanal",
+        "dias": [
+          null,
+          {
+            "ent": "08:00",
+            "sai": "16:20",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "16:20",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "16:20",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "16:20",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "16:20",
+            "int": 60
+          },
+          {
+            "ent": "08:00",
+            "sai": "16:20",
+            "int": 60
+          }
+        ]
+      },
+      "doze36_11h": {
+        "tipo": "12x36",
+        "ent": "07:00",
+        "sai": "19:00",
+        "int": 60,
+        "inicio": "2026-01-01"
+      }
+    },
+    "casos": [
+      {
+        "nome": "Limite semanal em 2026-12-15",
+        "fn": "limiteSemanalMin",
+        "args": [
+          "2026-12-15"
+        ],
+        "esperado": {
+          "v": 2640
+        }
+      },
+      {
+        "nome": "Limite semanal em 2026-12-16",
+        "fn": "limiteSemanalMin",
+        "args": [
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": 2520
+        }
+      },
+      {
+        "nome": "Limite semanal em 2027-12-15",
+        "fn": "limiteSemanalMin",
+        "args": [
+          "2027-12-15"
+        ],
+        "esperado": {
+          "v": 2520
+        }
+      },
+      {
+        "nome": "Limite semanal em 2027-12-16",
+        "fn": "limiteSemanalMin",
+        "args": [
+          "2027-12-16"
+        ],
+        "esperado": {
+          "v": 2400
+        }
+      },
+      {
+        "nome": "Divisor da escala seg_sex8_sab4_44h em 2026-12-15",
+        "fn": "divisorEscala",
+        "args": [
+          "@esc:seg_sex8_sab4_44h",
+          "2026-12-15"
+        ],
+        "esperado": {
+          "v": 220
+        }
+      },
+      {
+        "nome": "Divisor da escala seg_sex8_sab4_44h em 2026-12-16",
+        "fn": "divisorEscala",
+        "args": [
+          "@esc:seg_sex8_sab4_44h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": 210
+        }
+      },
+      {
+        "nome": "Divisor da escala seg_sex8_sab4_44h em 2027-12-16",
+        "fn": "divisorEscala",
+        "args": [
+          "@esc:seg_sex8_sab4_44h",
+          "2027-12-16"
+        ],
+        "esperado": {
+          "v": 200
+        }
+      },
+      {
+        "nome": "Divisor da escala seg_sex8h24_42h em 2026-12-16",
+        "fn": "divisorEscala",
+        "args": [
+          "@esc:seg_sex8h24_42h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": 210
+        }
+      },
+      {
+        "nome": "Divisor da escala seg_sex8h_40h em 2026-12-16",
+        "fn": "divisorEscala",
+        "args": [
+          "@esc:seg_sex8h_40h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": 200
+        }
+      },
+      {
+        "nome": "Divisor da escala seg_sex6h_30h em 2026-12-16",
+        "fn": "divisorEscala",
+        "args": [
+          "@esc:seg_sex6h_30h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": 150
+        }
+      },
+      {
+        "nome": "Divisor da escala doze36_11h em 2026-12-16",
+        "fn": "divisorEscala",
+        "args": [
+          "@esc:doze36_11h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": 193
+        }
+      },
+      {
+        "nome": "Divisor sem escala em 2026-12-16 (limite da lei)",
+        "fn": "divisorEscala",
+        "args": [
+          null,
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": 210
+        }
+      },
+      {
+        "nome": "Horas extras com dias antes e depois de 16/12 (2h em cada, salário 2.100)",
+        "fn": "valoresPonto",
+        "args": [
+          {
+            "salario": 2100
+          },
+          {
+            "porDiv": {
+              "220": {
+                "he50": 120
+              },
+              "210": {
+                "he50": 120
+              }
+            },
+            "he50": 240,
+            "he100": 0,
+            "not": 0,
+            "atraso": 0,
+            "faltas": 0,
+            "semanasFalta": 0,
+            "uteis": 20,
+            "repousos": 5
+          },
+          2100,
+          {
+            "he": "pagar"
+          }
+        ],
+        "esperado": {
+          "he50": 58.64,
+          "dsr": 14.66,
+          "div": 210
+        }
+      },
+      {
+        "nome": "Horas extras só depois de 16/12 (2h, salário 2.100, divisor 210)",
+        "fn": "valoresPonto",
+        "args": [
+          {
+            "salario": 2100
+          },
+          {
+            "porDiv": {
+              "210": {
+                "he50": 120,
+                "not": 60
+              }
+            },
+            "he50": 120,
+            "he100": 0,
+            "not": 60,
+            "atraso": 0,
+            "faltas": 0,
+            "semanasFalta": 0,
+            "uteis": 20,
+            "repousos": 5
+          },
+          2100,
+          {
+            "he": "pagar"
+          }
+        ],
+        "esperado": {
+          "he50": 30,
+          "not": 2.29,
+          "div": 210
+        }
+      },
+      {
+        "nome": "Horas previstas em 2026-12-12 para quem passou para a 5x2 em 16/12",
+        "fn": "prevMin",
+        "args": [
+          {
+            "escalaId": "cincodois42",
+            "escalaHist": [
+              {
+                "ate": "2026-12-15",
+                "esc": "@esc:seg_sex8_sab4_44h"
+              }
+            ]
+          },
+          "@dia:2026-12-12",
+          {}
+        ],
+        "esperado": {
+          "v": 240
+        }
+      },
+      {
+        "nome": "Horas previstas em 2026-12-15 para quem passou para a 5x2 em 16/12",
+        "fn": "prevMin",
+        "args": [
+          {
+            "escalaId": "cincodois42",
+            "escalaHist": [
+              {
+                "ate": "2026-12-15",
+                "esc": "@esc:seg_sex8_sab4_44h"
+              }
+            ]
+          },
+          "@dia:2026-12-15",
+          {}
+        ],
+        "esperado": {
+          "v": 480
+        }
+      },
+      {
+        "nome": "Horas previstas em 2026-12-16 para quem passou para a 5x2 em 16/12",
+        "fn": "prevMin",
+        "args": [
+          {
+            "escalaId": "cincodois42",
+            "escalaHist": [
+              {
+                "ate": "2026-12-15",
+                "esc": "@esc:seg_sex8_sab4_44h"
+              }
+            ]
+          },
+          "@dia:2026-12-16",
+          {}
+        ],
+        "esperado": {
+          "v": 504
+        }
+      },
+      {
+        "nome": "Horas previstas em 2026-12-19 para quem passou para a 5x2 em 16/12",
+        "fn": "prevMin",
+        "args": [
+          {
+            "escalaId": "cincodois42",
+            "escalaHist": [
+              {
+                "ate": "2026-12-15",
+                "esc": "@esc:seg_sex8_sab4_44h"
+              }
+            ]
+          },
+          "@dia:2026-12-19",
+          {}
+        ],
+        "esperado": {
+          "v": 0
+        }
+      },
+      {
+        "nome": "Escala 44h em 16/12/2026 passa do limite",
+        "fn": "avisosEscala",
+        "args": [
+          "@esc:seg_sex8_sab4_44h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "contem": "Passa de 42 horas semanais"
+        }
+      },
+      {
+        "nome": "Escala 44h em 16/12/2026 tem só 1 folga",
+        "fn": "avisosEscala",
+        "args": [
+          "@esc:seg_sex8_sab4_44h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "contem": "Tem só 1 folga"
+        }
+      },
+      {
+        "nome": "Escala 44h antes de 16/12/2026 só recebe o aviso da mudança",
+        "fn": "avisosEscala",
+        "args": [
+          "@esc:seg_sex8_sab4_44h",
+          "2026-12-14"
+        ],
+        "esperado": {
+          "qtd": 1,
+          "contem": "A partir de 16/12/2026"
+        }
+      },
+      {
+        "nome": "Escala 5x2 de 8h24 em 2026: aviso da liminar do STF e dos 40h de 2027",
+        "fn": "avisosEscala",
+        "args": [
+          "@esc:seg_sex8h24_42h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "qtd": 2,
+          "contem": "STF"
+        }
+      },
+      {
+        "nome": "Escala 5x2 de 8h24 em 16/12/2027 passa do limite",
+        "fn": "avisosEscala",
+        "args": [
+          "@esc:seg_sex8h24_42h",
+          "2027-12-16"
+        ],
+        "esperado": {
+          "contem": "Passa de 40 horas semanais"
+        }
+      },
+      {
+        "nome": "Escala 5x2 de 8h sem avisos",
+        "fn": "avisosEscala",
+        "args": [
+          "@esc:seg_sex8h_40h",
+          "2027-12-16"
+        ],
+        "esperado": {
+          "qtd": 0
+        }
+      },
+      {
+        "nome": "Escala seg_sex8_sab4_44h fora da 5x2 em 16/12/2026",
+        "fn": "foraDa5x2",
+        "args": [
+          "@esc:seg_sex8_sab4_44h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": true
+        }
+      },
+      {
+        "nome": "Escala seis_um_44h fora da 5x2 em 16/12/2026",
+        "fn": "foraDa5x2",
+        "args": [
+          "@esc:seis_um_44h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": true
+        }
+      },
+      {
+        "nome": "Escala seg_sex8h24_42h fora da 5x2 em 16/12/2026",
+        "fn": "foraDa5x2",
+        "args": [
+          "@esc:seg_sex8h24_42h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": false
+        }
+      },
+      {
+        "nome": "Escala doze36_11h fora da 5x2 em 16/12/2026",
+        "fn": "foraDa5x2",
+        "args": [
+          "@esc:doze36_11h",
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": false
+        }
+      },
+      {
+        "nome": "Férias começando em 2026-12-17 na escala cincodois42",
+        "fn": "feriasInicioVedado",
+        "args": [
+          {
+            "escalaId": "cincodois42"
+          },
+          "2026-12-17"
+        ],
+        "esperado": {
+          "v": true
+        }
+      },
+      {
+        "nome": "Férias começando em 2026-12-16 na escala cincodois42",
+        "fn": "feriasInicioVedado",
+        "args": [
+          {
+            "escalaId": "cincodois42"
+          },
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": false
+        }
+      },
+      {
+        "nome": "Férias começando em 2026-12-23 na escala cincodois42",
+        "fn": "feriasInicioVedado",
+        "args": [
+          {
+            "escalaId": "cincodois42"
+          },
+          "2026-12-23"
+        ],
+        "esperado": {
+          "v": true
+        }
+      },
+      {
+        "nome": "Férias começando em 2026-12-17 na escala padrao44",
+        "fn": "feriasInicioVedado",
+        "args": [
+          {
+            "escalaId": "padrao44"
+          },
+          "2026-12-17"
+        ],
+        "esperado": {
+          "v": false
+        }
+      },
+      {
+        "nome": "Jornada da lei em 16/12/2026",
+        "fn": "jornadaLegalH",
+        "args": [
+          "2026-12-16"
+        ],
+        "esperado": {
+          "v": 42
+        }
+      },
+      {
+        "nome": "Jornada da lei em 01/12/2026",
+        "fn": "jornadaLegalH",
+        "args": [
+          "2026-12-01"
+        ],
+        "esperado": {
+          "v": 44
+        }
+      }
+    ]
+  }
 }

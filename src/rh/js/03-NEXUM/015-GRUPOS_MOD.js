@@ -3,7 +3,7 @@ MODELOS.declaracao.g = "Desligamento e declarações", MODELOS.lgpd.g = "Termos 
 MODELOS.aviso.cat = MODELOS.declaracao.cat = MODELOS.lgpd.cat = "documento";
 
 const GRUPOS_MOD = [ "Contratos de trabalho", "Aditivos e acordos", "Termos e autorizações", "Desligamento e declarações" ], selModelos = (a, e = "") => `${e}${GRUPOS_MOD.map(e => `<optgroup label="${e}">${Object.entries(MODELOS).filter(([, a]) => a.g === e).map(([e, o]) => `<option value="${e}" ${e === a ? "selected" : ""}>${esc(o.t)}</option>`).join("")}</optgroup>`).join("")}`, camposHtml = (a, e) => (MODELOS[a].campos || []).map(([a, o, t, s, i]) => {
-    const n = "valorHora" === a && !t && e ? r2(num(e.salario) / 220).toFixed(2) : t;
+    const n = "valorHora" === a && !t && e ? r2(num(e.salario) / divisorColab(e)).toFixed(2) : t;
     return `<div class="fld"><label for="mx-${a}">${o}</label>${"select" === s ? `<select class="inp" id="mx-${a}" data-mx="${a}">${opts(i, n)}</select>` : `<input class="inp" id="mx-${a}" data-mx="${a}" ${"number" === s ? 'type="number" step="any" min="0"' : ""} value="${esc(n)}">`}</div>`;
 }).join(""), lerCampos = a => {
     const e = {};
@@ -148,6 +148,16 @@ const cnpjOkRH = a => {
     sai: "19:00",
     int: 60,
     inicio: "2026-01-01"
+}, {
+    id: "cincodois42",
+    nome: "5x2 — seg a sex 8h24 (42h)",
+    tipo: "semanal",
+    dias: [ null, TURNO("08:00", "17:24"), TURNO("08:00", "17:24"), TURNO("08:00", "17:24"), TURNO("08:00", "17:24"), TURNO("08:00", "17:24"), null ]
+}, {
+    id: "cincodois40",
+    nome: "5x2 — seg a sex 8h (40h)",
+    tipo: "semanal",
+    dias: [ null, TURNO("08:00", "17:00"), TURNO("08:00", "17:00"), TURNO("08:00", "17:00"), TURNO("08:00", "17:00"), TURNO("08:00", "17:00"), null ]
 } ], listaEscalas = a => a && a.escalas && a.escalas.length ? a.escalas : ESCALAS_PADRAO, escalaDe = (a, e) => {
     const o = listaEscalas(e);
     return o.find(e => e.id === (a && a.escalaId)) || o.find(a => a.id === (e && e.escalaPadrao)) || o[0];
@@ -208,7 +218,7 @@ function turnoDia(a, e, o) {
         int: +t.int || 0
     };
     if (feriado(iso(e), o, a)) return null;
-    const s = escalaDe(a, o);
+    const s = escalaDoDia(a, e, o);
     if ("12x36" === s.tipo) {
         return (diffD(pd(s.inicio || iso(e)), e) % 2 + 2) % 2 == 0 ? {
             ent: s.ent,
@@ -223,6 +233,56 @@ const prevMin = (a, e, o) => {
     const t = turnoDia(a, e, o);
     return t ? turnoMin(t) : 0;
 }, semanalMin = a => "12x36" === a.tipo ? Math.round(3.5 * turnoMin(a)) : (a.dias || []).reduce((a, e) => a + (e ? turnoMin(e) : 0), 0);
+
+// Escala 5x2 (EC 141/2026, Decreto 13.173/2026, Portaria MTE 2.041/2026 e liminar do STF nas ADIs 8041 e 8042):
+// limite semanal e divisor do salário-hora pela data, escala de cada dia e conferência das escalas.
+const LEI5X2 = {
+    ini42: "2026-12-16",
+    ini40: "2027-12-16",
+    fimSTF: "2027-12-15"
+};
+
+function limiteSemanalMin(a) {
+    return (a = a || iso(hoje())) >= LEI5X2.ini40 ? 2400 : a >= LEI5X2.ini42 ? 2520 : 2640;
+}
+
+function divisorEscala(a, e) {
+    const o = limiteSemanalMin(e), t = a ? semanalMin(a) : 0;
+    return Math.round(Math.min(t > 0 ? t : o, o) / 60 * 5) || 220;
+}
+
+function escalaDoDia(a, e, o) {
+    const t = "string" == typeof e ? e : iso(e), s = (a && a.escalaHist || []).filter(a => a && a.esc && a.ate && t <= a.ate).sort((a, e) => a.ate.localeCompare(e.ate))[0];
+    return s ? s.esc : escalaDe(a, o);
+}
+
+function divisorColab(a, e) {
+    return divisorEscala(e ? escalaDoDia(a, e, S.data.config) : escalaDe(a, S.data.config), e);
+}
+
+function guardarEscalaAnterior(a, e) {
+    if (!a || !e) return;
+    const o = escalaDoDia(a, e, S.data.config);
+    a.escalaHist = [ ...(a.escalaHist || []).filter(a => a && a.ate < e), {
+        ate: e,
+        esc: JSON.parse(JSON.stringify(o))
+    } ];
+}
+
+function feriasInicioVedado(a, e) {
+    const o = a && e ? pd(e) : null;
+    return !(!o || isNaN(o)) && [ 1, 2 ].some(e => {
+        const t = addD(o, e), s = escalaDoDia(a, t, S.data.config);
+        return !!feriado(iso(t), S.data.config, a) || ("12x36" === s.tipo ? 0 === t.getDay() : !(s.dias || [])[t.getDay()]);
+    });
+}
+
+const dataRefContrato = a => a && a.admissao > iso(hoje()) ? a.admissao : iso(hoje()), jornadaLegalH = a => Math.min(+S.data.config.jornada || 44, limiteSemanalMin(a) / 60), foraDa5x2 = (a, e) => {
+    if (!a) return !1;
+    const o = e || (iso(hoje()) < LEI5X2.ini42 ? LEI5X2.ini42 : iso(hoje()));
+    return semanalMin(a) > limiteSemanalMin(o) || "12x36" !== a.tipo && (a.dias || []).filter(Boolean).length > 5;
+};
+
 
 function resumoEscala(a) {
     if ("12x36" === a.tipo) return `Plantão ${a.ent}–${a.sai}, dia sim, dia não`;
@@ -644,8 +704,8 @@ function aplicarSolic(a) {
             min: o.min,
             desc: `Hora extra autorizada — ${o.motivo}`
         }), save("bh"), "Horas lançadas no banco de horas.";
-        const a = r2(num(e.salario) / 220 * 1.5 * o.min / 60), t = o.data.slice(0, 7), s = S.data.folhas.find(a => a.comp === t && !a.fechada), i = s && s.itens.find(a => a.colabId === e.id);
-        return i ? (i.adic = r2(num(i.adic) + a), save("folhas"), `${brl(a)} somado aos adicionais da folha de ${mesNome(t)}.`) : `Valor estimado ${brl(a)} (HE 50%, divisor 220). Lance nos adicionais ao gerar a folha de ${mesNome(t)}.`;
+        const a = r2(num(e.salario) / divisorColab(e, o.data) * 1.5 * o.min / 60), t = o.data.slice(0, 7), s = S.data.folhas.find(a => a.comp === t && !a.fechada), i = s && s.itens.find(a => a.colabId === e.id);
+        return i ? (i.adic = r2(num(i.adic) + a), save("folhas"), `${brl(a)} somado aos adicionais da folha de ${mesNome(t)}.`) : `Valor estimado ${brl(a)} (HE 50%, divisor ${divisorColab(e, o.data)}). Lance nos adicionais ao gerar a folha de ${mesNome(t)}.`;
     }
     if ("atestado" === a.tipo) return S.data.ocorr.push({
         id: uid(),
