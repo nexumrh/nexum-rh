@@ -1,4 +1,4 @@
-const REGRAS_V37 = "2026-11-04a";
+const REGRAS_V37 = "2026-12-14b";
 
 !function() {
     const a = document.createElement("style");

@@ -111,6 +111,9 @@
   setInterval(() => { try { if (S.user && S.user.role === 'admin' && seg().dupla) sincronizar(true); } catch (x) { /* segue */ } }, 10 * 60000);
   setTimeout(function rodar() { try { if (S.user && S.user.role === 'admin' && seg().dupla) sincronizar(true); else if (!S.user) setTimeout(rodar, 5000); } catch (x) { /* segue */ } }, 8000);
 
+  // versão das regras do Firestore que seguram os dados até o código (firestore.rules)
+  const REGRAS_DUPLA = '2026-12-14b';
+
   // ---------- saída por inatividade ----------
   let ultimo = Date.now(), avisoEl = null;
   ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((t) => addEventListener(t, () => { ultimo = Date.now(); if (avisoEl) { avisoEl.remove(); avisoEl = null; } }, { passive: true, capture: true }));
@@ -118,6 +121,8 @@
     try {
       const min = +(seg().inativoMin || 0);
       if (!min || !S.user || document.getElementById('sg-env')) return;
+      // totem de ponto aberto (rosto, QR ou crachá): o tablet fica parado de propósito, então não conta inatividade
+      if (document.querySelector('.totem, #cb66')) { ultimo = Date.now(); if (avisoEl) { avisoEl.remove(); avisoEl = null; } return; }
       const parado = (Date.now() - ultimo) / 1000;
       if (parado >= min * 60) { if (avisoEl) { avisoEl.remove(); avisoEl = null; } if (typeof audit === 'function') { try { audit('Saiu por inatividade'); } catch (x) { /* segue */ } } sair(); setTimeout(() => toast(`Você saiu porque ficou ${min} minutos sem usar o sistema.`), 400); return; }
       if (parado >= min * 60 - 60 && !avisoEl) {
@@ -130,6 +135,9 @@
       }
     } catch (x) { /* segue */ }
   }, 5000);
+
+  const FUSOS = [['America/Sao_Paulo', 'Brasília (padrão)'], ['America/Noronha', 'Fernando de Noronha (uma hora a mais)'], ['America/Manaus', 'Amazonas, Mato Grosso, Mato Grosso do Sul, Rondônia, Roraima (uma hora a menos)'], ['America/Rio_Branco', 'Acre (duas horas a menos)']];
+  const fusoAtual = () => { try { return nxCfg().fuso || 'America/Sao_Paulo'; } catch (x) { return 'America/Sao_Paulo'; } };
 
   // ---------- Configurações > Segurança ----------
   window.NX_ABAS = window.NX_ABAS || [];
@@ -147,7 +155,19 @@
 <p class="hint" style="margin:0 0 12px">Sem mexer no sistema por este tempo, o RH avisa 1 minuto antes e sai sozinho. Vale para todos os usuários do RH desta empresa.</p>
 <div class="row" style="gap:10px;align-items:center"><label for="sg-min">Sair depois de</label>
 <select class="inp" id="sg-min" style="width:auto">${[[0, 'Nunca (desligado)'], [15, '15 minutos'], [30, '30 minutos'], [60, '1 hora'], [120, '2 horas']].map(([v, t]) => `<option value="${v}" ${v === min ? 'selected' : ''}>${t}</option>`).join('')}</select>
-<button class="btn sm" id="sg-min-ok">Salvar</button></div></section>`;
+<button class="btn sm" id="sg-min-ok">Salvar</button></div>
+<p class="hint" style="margin:10px 0 0">Com o totem de ponto aberto, o tempo não conta: o tablet fica parado de propósito.</p></section>
+<section class="panel"><h2 style="margin:0 0 6px">${ico('relogio')} Fuso do ponto pelo celular</h2>
+<p class="hint" style="margin:0 0 12px">A hora da batida vem do servidor e é escrita neste fuso, mesmo que o celular do funcionário esteja num fuso errado.</p>
+<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><label for="sg-fuso">Fuso</label>
+<select class="inp" id="sg-fuso" style="width:auto">${FUSOS.map(([v, t]) => `<option value="${v}" ${v === fusoAtual() ? 'selected' : ''}>${t}</option>`).join('')}</select>
+<button class="btn sm" id="sg-fuso-ok">Salvar</button></div></section>`;
+      o.querySelector('#sg-fuso-ok').onclick = () => {
+        const v = o.querySelector('#sg-fuso').value;
+        nxCfgSalvar({ fuso: v });
+        audit(`Fuso do ponto: ${v}`);
+        toast('Fuso do ponto salvo.');
+      };
       o.querySelector('#sg-min-ok').onclick = () => {
         const v = +o.querySelector('#sg-min').value || 0;
         nxCfgSalvar({ seguranca: Object.assign({}, seg(), { inativoMin: v }) });
@@ -192,6 +212,9 @@
             ok.onclick = async () => {
               if (enviado) return confirmarCodigo();
               ok.disabled = true; er('');
+              // só liga se as regras novas do banco já estiverem publicadas (são elas que seguram os dados até o código)
+              try { await FB.db.doc('regrasVersao/' + REGRAS_DUPLA).get(); }
+              catch (x) { er('As regras novas do banco ainda não foram publicadas no Firebase. Sem elas, a verificação não protege os dados. Fale com o suporte NEXUM.'); ok.disabled = false; return; }
               try {
                 const r = await nxApi('/api/dupla/enviar', { sistema: 'rh', ligar: true });
                 enviado = true; m.querySelector('#sgm-t').textContent = `Código mandado para ${r.para}. Digite abaixo para confirmar e ligar.`;

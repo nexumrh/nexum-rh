@@ -1,0 +1,797 @@
+rules_version = '2';
+
+// =====================================================================
+// NEXUM RH — Regras de segurança do Firestore
+// Versão 2026-12-14b: as regras publicadas até hoje (2026-11-04a) com as mudanças marcadas com [14/12]:
+//   1. plataforma/ia (chaves antigas da IA) não é mais lido pelo RH, Portal nem equipe: a IA passa pelo servidor
+//   2. consentimento da biometria (LGPD): o funcionário grava e lê o próprio
+//   3. ao retirar o consentimento, o funcionário apaga o próprio cadastro do rosto
+//   4. com o limite de funcionários do plano atingido (o servidor marca), não entra funcionário novo
+//   5. regrasVersao aceita 2026-12-14a (e continua aceitando 2026-11-04a)
+//   6. [14/12 tarde] verificação em duas etapas (RH e equipe do Painel): com exige2 ligado, só vale o login confirmado pelo código; ok2 só o servidor grava
+//   7. [14/12 noite] com a verificação ligada, o usuário do RH também não lê o cadastro da empresa, as configurações
+//      nem a lista de links de treinamento antes do código; regrasVersao aceita 2026-12-14b (o RH confere esta versão)
+// Cole em: Firebase Console > Firestore Database > Regras > Publicar
+//
+// Isolamento: cada empresa fica em tenants/{id}. Ninguém lê nem grava
+// dados de outra empresa. O colaborador só enxerga o que é dele.
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- TROQUE pelo seu e-mail: é quem renova planos e licenças ----
+    function superadmin() {
+      return request.auth != null && request.auth.token.email != null
+        && request.auth.token.email.lower() in ['wevellenerrera21@gmail.com'];
+    }
+
+    // ---------- Proprietário: leitura de tudo (Painel do Dono) ----------
+    match /{documento=**} {
+      allow read: if superadmin();
+    }
+
+    // equipe da NEXUM com acesso a partes do Painel do Dono (cadastrada pelo proprietário em plataforma/equipe)
+    function nx(papeis) {
+      let m = request.auth != null && request.auth.token.email != null ? get(/databases/$(database)/documents/plataforma/equipe).data.get('membros', {}).get(request.auth.token.email.lower(), null) : null;
+      return m != null && m.get('ativo', true) != false && m.get('papel', '') in papeis
+        // [14/12 tarde] verificação em duas etapas do Painel do Dono: ligada para a pessoa, só vale o login confirmado pelo código (o servidor grava ok2)
+        && (m.get('exige2', false) != true || m.get('ok2', 0) == request.auth.token.auth_time);
+    }
+    // quem atende o WhatsApp no Painel do Dono
+    function equipeWa() { return superadmin() || nx(['suporte', 'comercial', 'selecao', 'financeiro']); }
+    // login anônimo (usado só pelo chat de suporte do Recrutamento) não conta como usuário logado do NEXUM
+    function logado() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function anonimo() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    function eu() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function temPerfil() { return logado() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    // [14/12 tarde] verificação em duas etapas do RH: com exige2 no perfil, só vale o login confirmado pelo código (o servidor grava ok2 = hora do login)
+    function dupla() { return eu().get('exige2', false) != true || eu().get('ok2', 0) == request.auth.token.auth_time; }
+    function membro(t) { return temPerfil() && eu().tenantId == t && eu().ativo == true; }
+    function staff(t) { return membro(t) && eu().tipo == 'rh' && dupla(); }
+    // [14/12 noite] membro da empresa já confirmado: o funcionário do Portal entra direto; o RH só depois do código
+    function membroOk(t) { return membro(t) && (eu().tipo != 'rh' || dupla()); }
+    function editor(t) { return staff(t) && eu().role in ['admin', 'rh', 'gestor']; }
+    function admin(t) { return staff(t) && eu().role == 'admin'; }
+    function colab(t) { return membro(t) && eu().tipo == 'colab'; }
+    function meuColab() { return eu().colabId; }
+    // escritório de contabilidade aceito pela empresa: lê os dados dela (somente leitura)
+    function contador(t) { return logado() && exists(/databases/$(database)/documents/contadorAcessos/$(t + '_' + request.auth.uid)); }
+    // em serviço: ativo, ou desligado ainda cumprindo o aviso prévio trabalhado; depois disso o portal é só leitura
+    // versão simples: o bloqueio do desligado fica só no portal (o Firebase não lê o cadastro aqui)
+    function emServico(t) {
+      return eu().get('desligado', false) != true;
+    }
+    function ativa(t) {
+      let e = get(/databases/$(database)/documents/tenants/$(t)).data;
+      // até 30 dias após o vencimento (bloqueio suave no RH: o ponto e o portal continuam); depois, bloqueio total. Não vale para o teste grátis
+      return (e.get('trial', false) == true ? e.expiraTs > request.time : e.expiraTs + duration.value(30, 'd') > request.time) && e.get('suspenso', false) != true && e.get('bloqueado', false) != true;
+    }
+    // celular de ponto: o primeiro aparelho pode ser aprovado automaticamente (configurável pelo RH)
+    // [14/12] limite de funcionários do plano: o servidor marca limiteAtingido na empresa (rota /api/limite/conferir e rotina de hora em hora)
+    function limiteCheio(t) { return get(/databases/$(database)/documents/tenants/$(t)).data.get('limiteAtingido', false) == true; }
+    function primeiroAuto(t) { return get(/databases/$(database)/documents/tenants/$(t)/meta/config).data.get('dispositivo', {}).get('primeiroAuto', true) == true; }
+    // ponto: carimbo com a hora do servidor (aceita até 2 minutos de diferença entre o carimbo e a chegada da requisição)
+    function horaServidor() {
+      return ('ultimaSrv' in request.resource.data) && request.resource.data.ultimaSrv is timestamp
+        && request.resource.data.ultimaSrv > request.time - duration.value(2, 'm')
+        && request.resource.data.ultimaSrv < request.time + duration.value(2, 'm');
+    }
+    function so(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
+    function cresceUm(campo) {
+      return request.resource.data[campo].hasAll(resource.data[campo])
+        && request.resource.data[campo].size() == resource.data[campo].size() + 1;
+    }
+    // RH (admin ou rh) cria/gerencia logins de colaboradores; só admin gerencia usuários do RH
+    function podeGerir(d) {
+      return (d.tipo == 'colab' && staff(d.tenantId) && eu().role in ['admin', 'rh'])
+          || (d.tipo == 'rh' && admin(d.tenantId));
+    }
+
+    // ---------- Perfil de login (liga o usuário do Auth à empresa) ----------
+    match /users/{uid} {
+      allow read: if logado() && (request.auth.uid == uid || superadmin()
+                  || (resource.data.tenantId == eu().tenantId && staff(resource.data.tenantId)));
+      // cadastro da empresa: o próprio dono cria seu perfil de admin junto com a empresa
+      allow create: if logado() && (
+          (request.auth.uid == uid && request.resource.data.tipo == 'rh' && request.resource.data.role == 'admin'
+            && getAfter(/databases/$(database)/documents/tenants/$(request.resource.data.tenantId)).data.ownerUid == uid)
+          // acesso do contador: criado por ele mesmo, sem empresa (as empresas liberam pelo convite)
+          || (request.auth.uid == uid && request.resource.data.tipo == 'contador' && request.resource.data.ativo == true
+            && request.resource.data.keys().hasOnly(['tipo', 'nome', 'email', 'escritorio', 'crc', 'telefone', 'cidade', 'revCodigo', 'ativo', 'criadoEm', 'aceiteTermos'])
+            && request.resource.data.revCodigo is string && request.resource.data.revCodigo.matches('NX[A-Z0-9]{6}'))
+          || (podeGerir(request.resource.data) && !request.resource.data.keys().hasAny(['ok2'])));
+      // ok2 (login confirmado pelo código) só o servidor grava
+      allow update: if superadmin() || (logado() && request.auth.uid == uid && resource.data.tipo == 'contador' && so(['nome', 'telefone', 'escritorio', 'crc', 'cidade', 'pix']))
+        || (podeGerir(resource.data) && podeGerir(request.resource.data) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ok2']));
+      allow delete: if superadmin();
+    }
+
+    // ---------- Contabilidade: convite da empresa e acesso aceito pelo contador ----------
+    match /contadorConvites/{id} {
+      allow create: if admin(request.resource.data.tid) && id == request.resource.data.tid + '_' + request.resource.data.email
+        && request.resource.data.status == 'pendente' && request.resource.data.keys().hasOnly(['tid', 'empresa', 'email', 'porNome', 'em', 'status']);
+      allow read: if superadmin() || (logado() && (resource.data.email == request.auth.token.email.lower() || admin(resource.data.tid)));
+      allow update: if logado() && request.auth.token.email_verified == true && resource.data.email == request.auth.token.email.lower() && resource.data.status == 'pendente'
+        && so(['status', 'uid', 'aceitoEm']) && (request.resource.data.status == 'recusado' || (request.resource.data.status == 'aceito' && request.resource.data.uid == request.auth.uid));
+      allow delete: if superadmin() || admin(resource.data.tid);
+    }
+    match /contadorAcessos/{id} {
+      allow create: if logado() && request.auth.token.email_verified == true && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.tid + '_' + request.auth.uid && eu().tipo == 'contador'
+        && getAfter(/databases/$(database)/documents/contadorConvites/$(request.resource.data.tid + '_' + request.auth.token.email.lower())).data.status == 'aceito'
+        && getAfter(/databases/$(database)/documents/contadorConvites/$(request.resource.data.tid + '_' + request.auth.token.email.lower())).data.uid == request.auth.uid;
+      allow read, delete: if superadmin() || (logado() && (resource.data.uid == request.auth.uid || admin(resource.data.tid)));
+    }
+    // ---------- Cupons de desconto: o site confere o código (sem listar); só o dono cria ----------
+    match /cupons/{cod} {
+      allow get: if true;
+      allow list, write: if superadmin();
+    }
+    // ---------- Novidades publicadas pelo dono: aparecem no RH, no portal e no recrutamento ----------
+    match /novidades/{id} {
+      allow read: if true;
+      allow write: if superadmin();
+    }
+    // ---------- Sugestões dos clientes: o RH sugere e vota (um voto por empresa); o dono e o suporte respondem ----------
+    function rhNexum() { return temPerfil() && eu().get('tipo', '') == 'rh' && eu().get('tenantId', '') != ''; }
+    function votoOk() {
+      let a = resource.data.get('votos', []).toSet();
+      let b = request.resource.data.votos.toSet();
+      let meu = [eu().tenantId].toSet();
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votos']) && request.resource.data.votos.size() == b.size()
+        && resource.data.status in ['nova', 'analise', 'planejada']
+        && ((b.hasAll(a) && b.difference(a).hasOnly(meu) && b.size() == a.size() + 1) || (a.hasAll(b) && a.difference(b).hasOnly(meu) && a.size() == b.size() + 1));
+    }
+    match /sugestoes/{id} {
+      allow read: if superadmin() || nx(['suporte']) || rhNexum();
+      allow create: if rhNexum() && request.resource.data.keys().hasOnly(['titulo', 'texto', 'tid', 'empresa', 'autor', 'uid', 'criadoEm', 'votos', 'status', 'resposta'])
+        && request.resource.data.tid == eu().tenantId && request.resource.data.uid == request.auth.uid && request.resource.data.votos == [eu().tenantId]
+        && request.resource.data.status == 'nova' && request.resource.data.resposta == ''
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() >= 8 && request.resource.data.titulo.size() <= 120
+        && request.resource.data.get('texto', '').size() <= 1500;
+      allow update: if superadmin() || nx(['suporte']) || (rhNexum() && votoOk());
+      allow delete: if superadmin();
+    }
+    // ---------- Leads do chat de vendas do site: qualquer visitante cria; só o dono lê ----------
+    match /leads/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nome', 'whatsapp', 'empresa', 'funcionarios', 'resumo', 'plano', 'status', 'origem', 'em', 'conversa', 'indicadoPor'])
+        && request.resource.data.get('indicadoPor', '').size() < 60
+        && request.resource.data.status == 'novo' && request.resource.data.nome is string && request.resource.data.nome.size() > 1 && request.resource.data.nome.size() < 121
+        && request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() >= 10 && request.resource.data.whatsapp.size() < 14
+        && request.resource.data.get('resumo', '').size() < 500 && request.resource.data.conversa is list && request.resource.data.conversa.size() <= 30;
+      allow read, update: if superadmin() || nx(['comercial']);
+      allow delete: if superadmin();
+    }
+    // ---------- Recrutamento e seleção terceirizados pela NEXUM (pedido pelo site, pelo RH ou pelo Recrutamento) ----------
+    match /rsTerceirizado/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['numero', 'origem', 'tid', 'eid', 'empresa', 'cnpj', 'responsavel', 'whatsapp', 'email', 'cidade', 'obs', 'vagas', 'aceite', 'aceiteEm', 'em', 'status', 'candidatos', 'contrato'])
+        && request.resource.data.status == 'novo' && request.resource.data.aceite == true
+        && request.resource.data.empresa is string && request.resource.data.empresa.size() > 1 && request.resource.data.empresa.size() < 161
+        && request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() >= 10 && request.resource.data.whatsapp.size() < 14
+        && request.resource.data.vagas is list && request.resource.data.vagas.size() <= 10 && request.resource.data.get('obs', '').size() < 1501
+        && request.resource.data.get('candidatos', []).size() == 0
+        && (!('contrato' in request.resource.data) || (request.resource.data.contrato.keys().hasOnly(['versao', 'nome', 'cpf', 'em', 'navegador', 'assinatura', 'hash']) && request.resource.data.contrato.get('assinatura', '').size() < 120000))
+        && ((request.resource.data.origem == 'site' && !('tid' in request.resource.data))
+          || (request.resource.data.origem == 'rh' && staff(request.resource.data.tid))
+          || (request.resource.data.origem == 'recrutamento' && anonimo() && !('tid' in request.resource.data)));
+      allow read: if superadmin() || nx(['selecao']) || (logado() && 'tid' in resource.data && staff(resource.data.tid));
+      // a empresa só marca quem contratou ou não aprovou; os valores e o resto ficam com o dono
+      allow update: if superadmin() || nx(['selecao']) || (logado() && 'tid' in resource.data && staff(resource.data.tid) && eu().role in ['admin', 'rh']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['candidatos', 'atualizadoEm'])
+        && request.resource.data.candidatos.size() == resource.data.get('candidatos', []).size());
+      allow delete: if superadmin();
+    }
+    // ---------- Contrato da seleção terceirizada por link: quem tem o link lê; o conector grava a assinatura ----------
+    match /rsContratos/{tok} {
+      allow get: if true;
+      allow list, create, update, delete: if superadmin() || nx(['selecao']);
+    }
+    // ---------- Adesão ao Plano Fidelidade por link: quem tem o link lê; o conector grava a assinatura ----------
+    match /fidelidadeAdesoes/{tok} {
+      allow get: if true;
+      allow list, write: if superadmin();
+    }
+    // ---------- Propostas de upgrade (todo dia 1º): quem tem o link lê; o conector grava o aceite ----------
+    match /upgradeOfertas/{tok} {
+      allow get: if true;
+      allow list, write: if superadmin();
+    }
+    // ---------- Notas fiscais (NFS-e) da assinatura: o dono registra; o RH da empresa baixa ----------
+    match /notasFiscais/{id} {
+      allow read: if superadmin() || nx(['financeiro']) || staff(resource.data.tid);
+      allow write: if superadmin() || nx(['financeiro']);
+    }
+    // ---------- Programa de revenda: o dono registra clientes e comissões; o contador só lê os dele ----------
+    match /revendaClientes/{id} {
+      allow read: if superadmin() || (logado() && resource.data.contadorUid == request.auth.uid);
+      allow write: if superadmin();
+    }
+    match /revendaComissoes/{id} {
+      allow read: if superadmin() || (logado() && resource.data.contadorUid == request.auth.uid);
+      allow write: if superadmin();
+    }
+
+    // ---------- Dados da plataforma (quem opera o NEXUM) ----------
+    // 'publico' (razão social, contato, WhatsApp) é lido sem login: aparece no site e nos termos.
+    // 'pix' (chave de recebimento) só é lido por quem está logado, para mostrar o QR no plano. Só o dono grava.
+    // ---------- Avaliação e depoimento dos clientes: o administrador da empresa responde; só a proprietária lê e publica ----------
+    // ---------- Cancelamento: o administrador da empresa pede (com motivo obrigatório) ou desiste; a proprietária registra quem saiu sem avisar ----------
+    match /cancelamentos/{tid} {
+      allow read, write: if superadmin();
+      allow get: if admin(tid);
+      allow create, update: if admin(tid) && request.resource.data.tid == tid && request.resource.data.status in ['pedido', 'desistiu', 'oferta']
+        && request.resource.data.keys().hasOnly(['tid', 'empresa', 'motivo', 'detalhe', 'em', 'por', 'expira', 'status', 'desistiuEm', 'oferta', 'ofertaEm'])
+        && (request.resource.data.status != 'oferta' || (request.resource.data.oferta is map && request.resource.data.oferta.keys().hasOnly(['tipo', 'titulo', 'desconto', 'meses'])))
+        && request.resource.data.motivo is string && request.resource.data.motivo.size() > 3 && request.resource.data.detalhe.size() <= 600;
+    }
+    // NPS a cada 3 meses: o administrador da empresa responde uma vez por trimestre; a equipe da NEXUM lê e marca o retorno aos detratores
+    match /nps/{id} {
+      allow read: if superadmin() || equipeWa();
+      allow create: if admin(request.resource.data.tid) && id == request.resource.data.tid + '_' + request.resource.data.trimestre
+        && request.resource.data.keys().hasOnly(['tid', 'empresa', 'nota', 'comentario', 'em', 'trimestre', 'nome', 'plano'])
+        && request.resource.data.nota is int && request.resource.data.nota >= 0 && request.resource.data.nota <= 10
+        && request.resource.data.comentario is string && request.resource.data.comentario.size() <= 600 && request.resource.data.trimestre.matches('^20[0-9]{2}T[1-4]$');
+    }
+    match /npsTrat/{id} {
+      allow read, write: if superadmin() || nx(['comercial', 'suporte']);
+    }
+    // Marcador de versão: o "Verificar sistema" do RH tenta ler regrasVersao/<data>; só funciona se estas regras estiverem publicadas
+    match /regrasVersao/{v} {
+      allow get: if v in ['2026-11-04a', '2026-12-14a', '2026-12-14b']; // [14/12]
+    }
+    // Gravações recusadas no portal: o conector registra (com o motivo); o RH da empresa e a equipe da NEXUM leem e marcam como resolvido
+    match /falhas/{id} {
+      allow read: if superadmin() || equipeWa() || (logado() && staff(resource.data.tid));
+      allow update: if (superadmin() || equipeWa() || (logado() && staff(resource.data.tid)))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolvido', 'resolvidoEm', 'resolvidoPor']);
+    }
+    // escala na agenda do celular: o próprio funcionário (ou o RH) grava; o conector lê pelo link secreto
+    match /escalaFeed/{tok} {
+      allow read: if logado() && (staff(resource.data.tid) || (colab(resource.data.tid) && resource.data.colabId == meuColab()));
+      allow create, update: if tok.size() >= 24 && logado()
+        && request.resource.data.keys().hasOnly(['tid', 'colabId', 'empresa', 'eventos', 'em', 'ativo'])
+        && request.resource.data.eventos is list && request.resource.data.eventos.size() <= 400
+        && (staff(request.resource.data.tid) || (colab(request.resource.data.tid) && request.resource.data.colabId == meuColab()))
+        && (resource == null || (resource.data.tid == request.resource.data.tid && resource.data.colabId == request.resource.data.colabId));
+      allow delete: if logado() && (staff(resource.data.tid) || (colab(resource.data.tid) && resource.data.colabId == meuColab()));
+    }
+    // erros de tela de todos os sistemas: só o conector grava; a equipe da NEXUM lê e marca como resolvido
+    match /errosTela/{id} {
+      allow read: if superadmin() || equipeWa();
+      allow update: if (superadmin() || equipeWa()) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolvido', 'resolvidoEm', 'resolvidoPor']);
+    }
+    match /depoimentos/{tid} {
+      allow read, write: if superadmin();
+      allow get: if admin(tid);
+      allow create, update: if admin(tid) && request.resource.data.tid == tid && request.resource.data.status == 'novo'
+        && request.resource.data.keys().hasOnly(['tid', 'empresa', 'nota', 'em', 'status', 'nome', 'cargo', 'texto', 'melhorar', 'autoriza'])
+        && request.resource.data.nota is int && request.resource.data.nota >= 0 && request.resource.data.nota <= 10
+        && request.resource.data.texto.size() <= 400 && request.resource.data.melhorar.size() <= 600
+        && (resource == null || resource.data.status == 'novo');
+    }
+    // Mensagens do NEXUM Recrutamento para o WhatsApp do candidato: o Recrutamento grava (uma por candidato e etapa), a equipe envia pelo CRM
+    match /recrutWa/{id} {
+      allow read, update: if equipeWa();
+      allow create: if request.auth != null && request.resource.data.id == id && request.resource.data.status == 'pendente'
+        && request.resource.data.keys().hasOnly(['id', 'eid', 'appId', 'nome', 'numero', 'empresa', 'vaga', 'etapa', 'texto', 'status', 'em', 'origem'])
+        && request.resource.data.numero is string && request.resource.data.numero.matches('^55[0-9]{10,11}$')
+        && request.resource.data.texto is string && request.resource.data.texto.size() <= 1000
+        && request.resource.data.get('nome', '').size() <= 120 && request.resource.data.get('empresa', '').size() <= 120 && request.resource.data.get('vaga', '').size() <= 120
+        && request.resource.data.etapa in ['inscrito', 'teste', 'entrevista', 'aprovado', 'reprovado'];
+    }
+    match /plataforma/{doc} {
+      // [14/12] plataforma/ia: as chaves da IA saíram do banco e ficam no servidor (worker nexum-rh); só o dono lê e grava (para o "Apagar chaves antigas")
+      // os outros documentos, por quem estiver logado
+      allow read: if doc in ['publico', 'status', 'demoAgenda', 'salaMeet'] || superadmin() || (!(doc in ['ia', 'equipe', 'presenca', 'vendasEquipe', 'metasVendas', 'nex', 'comissao']) && logado())
+        || (doc in ['presenca', 'vendasEquipe'] && equipeWa())
+        || (doc == 'equipe' && request.auth != null && request.auth.token.email != null && request.auth.token.email.lower() in resource.data.get('membros', {}));
+      // crm: configurações do CRM; presenca: status de cada pessoa da equipe (cada um só mexe no próprio)
+      allow write: if superadmin() || (doc == 'crm' && equipeWa())
+        || (doc == 'presenca' && equipeWa() && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly([request.auth.uid]));
+    }
+    // ---------- Atendimento WhatsApp do Painel do Dono (kanban: só a equipe da NEXUM) ----------
+    // histórico de ações da equipe: cada um grava as próprias ações; só a proprietária lê
+    match /logEquipe/{id} {
+      allow create: if (superadmin() || equipeWa()) && request.resource.data.uid == request.auth.uid && request.resource.data.txt is string && request.resource.data.txt.size() <= 300;
+      allow read, delete: if superadmin();
+    }
+    // agenda de retorno: cada pessoa vê e mexe nos seus; a proprietária vê todos
+    match /retornos/{id} {
+      allow create: if (superadmin() || equipeWa()) && request.resource.data.uid == request.auth.uid;
+      allow read, update, delete: if superadmin() || (equipeWa() && resource.data.uid == request.auth.uid);
+    }
+    // mural de recados: a proprietária escreve para a equipe; a equipe escreve para a proprietária
+    match /recados/{id} {
+      allow read: if superadmin() || equipeWa();
+      allow create: if superadmin() || (equipeWa() && request.resource.data.de == 'equipe' && request.resource.data.autorUid == request.auth.uid && request.resource.data.texto is string && request.resource.data.texto.size() <= 1000);
+      allow update, delete: if superadmin();
+    }
+    // pedidos da equipe para a proprietária (bloquear, suspender, liberar prazo, renovar...)
+    match /pedidosEquipe/{id} {
+      allow create: if equipeWa() && request.resource.data.porUid == request.auth.uid && request.resource.data.status == 'pendente'
+        && request.resource.data.motivo is string && request.resource.data.motivo.size() <= 1000;
+      allow read: if superadmin() || (equipeWa() && resource.data.porUid == request.auth.uid);
+      allow update, delete: if superadmin();
+    }
+    // aviso ao contador quando a folha fecha: só o admin da empresa, uma vez por mês, e só para o WhatsApp
+    // do contador cadastrado na própria empresa. O texto é montado pelo programa NEXUM WhatsApp.
+    match /wa_avisos/{id} {
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['tid', 'comp', 'numero', 'tipo', 'por', 'em'])
+        && request.resource.data.tipo == 'contador' && request.resource.data.tid is string && admin(request.resource.data.tid)
+        && request.resource.data.comp is string && request.resource.data.comp.matches('^[0-9]{4}-[0-9]{2}$')
+        && id == request.resource.data.tid + '_' + request.resource.data.comp
+        && request.resource.data.numero is string && request.resource.data.numero.matches('^[0-9]{10,11}$')
+        && get(/databases/$(database)/documents/tenants/$(request.resource.data.tid)/meta/config).data.contabil.whatsapp == request.resource.data.numero;
+      allow read, update, delete: if superadmin();
+    }
+    // fila de saída do WhatsApp conectado pelo QR code: a equipe grava, o programa NEXUM WhatsApp envia e apaga
+    match /wa_fila/{id} {
+      allow create: if equipeWa() && request.resource.data.por == request.auth.token.email.lower() && request.resource.data.texto is string && request.resource.data.texto.size() <= 4000;
+      allow read, update, delete: if superadmin();
+    }
+    match /wa_conversas/{id} {
+      allow read, create, update: if equipeWa();
+      allow delete: if superadmin();
+      match /msgs/{m} {
+        allow read, create, update: if equipeWa();
+        allow delete: if superadmin();
+      }
+    }
+
+    // ---------- Notificações no celular ----------
+    // código do aparelho (FCM): cada pessoa grava o seu, da empresa dela; só o conector (conta de serviço) lê todos para enviar
+    match /pushTokens/{id} {
+      allow create, update: if temPerfil() && request.resource.data.uid == request.auth.uid && request.resource.data.tid == eu().tenantId
+        && request.resource.data.token is string && request.resource.data.token.size() < 600 && request.resource.data.tipo == eu().tipo;
+      allow read, delete: if logado() && resource.data.uid == request.auth.uid;
+    }
+    // agenda dos lembretes do ponto (próximos 7 dias), gravada pelo portal do próprio funcionário
+    // consulta pelo WhatsApp: o RH grava o resumo de cada funcionário (saldo, holerite, férias, escala); só o programa do WhatsApp lê
+    match /waConsulta/{id} {
+      allow create, update: if temPerfil() && staff(request.resource.data.tid) && eu().role in ['admin', 'rh'] && id == request.resource.data.tel + '_' + request.resource.data.tid
+        && request.resource.data.tel is string && request.resource.data.tel.matches('^55[0-9]{10,11}$')
+        && request.resource.data.keys().hasOnly(['tel', 'tid', 'colabId', 'nome', 'empresa', 'cpfFim', 'bh', 'ferias', 'holerite', 'escala', 'atualizadoEm', 'holPdf'])
+        && request.resource.data.get('holPdf', '').size() < 12000;
+      allow delete: if temPerfil() && staff(resource.data.tid) && eu().role in ['admin', 'rh'];
+    }
+    // consulta do dono pelo WhatsApp: o admin da empresa cadastra até 3 números com senha; só o programa do WhatsApp lê
+    match /waDono/{id} {
+      allow create, update: if temPerfil() && admin(request.resource.data.tid) && id == request.resource.data.tel + '_' + request.resource.data.tid
+        && request.resource.data.tel is string && request.resource.data.tel.matches('^55[0-9]{10,11}$')
+        && request.resource.data.keys().hasOnly(['tel', 'tid', 'empresa', 'nome', 'pin', 'em']) && (!('pin' in request.resource.data) || request.resource.data.pin.matches('^[0-9]{4}$'));
+      allow delete: if temPerfil() && admin(resource.data.tid);
+    }
+    // comunicados agendados: o RH (admin ou rh) da empresa cria e cancela; o conector publica na hora marcada
+    match /agendaAvisos/{id} {
+      allow read, delete: if superadmin() || (temPerfil() && staff(resource.data.tid) && eu().role in ['admin', 'rh']);
+      allow create: if temPerfil() && staff(request.resource.data.tid) && eu().role in ['admin', 'rh'] && id == request.resource.data.tid + '_' + request.resource.data.id
+        && request.resource.data.enviado == false && request.resource.data.quando is string && request.resource.data.titulo is string && request.resource.data.titulo.size() <= 120
+        && request.resource.data.texto is string && request.resource.data.texto.size() <= 3000
+        && request.resource.data.keys().hasOnly(['tid', 'id', 'titulo', 'texto', 'fixado', 'exigeCiencia', 'quando', 'por', 'criadoEm', 'enviado']);
+    }
+    match /pushAgenda/{uid} {
+      allow read, delete: if logado() && uid == request.auth.uid;
+      allow create, update: if temPerfil() && uid == request.auth.uid && request.resource.data.uid == request.auth.uid && request.resource.data.tid == eu().tenantId
+        && request.resource.data.itens is list && request.resource.data.itens.size() <= 40;
+    }
+
+    // ---------- Índice de login do portal (CPF → versão da conta) ----------
+    // A chave é SHA-256(código:CPF): não expõe o CPF e não permite listar.
+    // pedido de nova senha feito pelo próprio funcionário na tela de entrada; só o RH lê, e o pedido é apagado ao aprovar
+    match /pedidosSenha/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['tid', 'cpf', 'senha', 'em']) && request.resource.data.tid is string
+        && exists(/databases/$(database)/documents/tenants/$(request.resource.data.tid)) && request.resource.data.cpf is string && request.resource.data.cpf.size() == 11
+        && request.resource.data.senha is string && request.resource.data.senha.size() >= 6 && request.resource.data.senha.size() <= 30;
+      allow read, delete: if logado() && staff(resource.data.tid) && eu().role in ['admin', 'rh'];
+      allow update: if false;
+    }
+    // pedido de contratação feito no site, com o registro do aceite do contrato; só o dono da plataforma lê
+    // avisos do dono da plataforma para o RH das empresas, com ciência registrada
+    match /avisosPlataforma/{id} {
+      allow read: if logado() || superadmin();
+      allow write: if superadmin();
+    }
+    match /avisosAceites/{id} {
+      allow create: if temPerfil() && eu().tipo == 'rh' && request.resource.data.uid == request.auth.uid
+        && request.resource.data.tid == eu().tenantId && id == request.resource.data.avisoId + '_' + request.auth.uid;
+      allow read: if superadmin() || (logado() && resource.data.uid == request.auth.uid);
+      allow update, delete: if superadmin();
+    }
+    // chat de suporte: só o usuário do RH que abriu o protocolo e o dono da plataforma veem; concluir e cancelar é só com o dono
+    match /suporte/{prot} {
+      // RH do NEXUM (usuário com perfil) ou recrutador do NEXUM Recrutamento (login anônimo, origem 'recrutamento')
+      allow create: if request.resource.data.uid == request.auth.uid && request.resource.data.status == 'bot' && request.resource.data.protocolo == prot
+        && request.resource.data.msgs is list && request.resource.data.msgs.size() < 3
+        && ((temPerfil() && eu().tipo == 'rh' && request.resource.data.tid == eu().tenantId)
+            // NEXUM PAY: financeiro ou contador convidado pelo administrador da empresa
+            || (logado() && request.resource.data.origem == 'pay' && request.auth.token.email != null
+                && (get(/databases/$(database)/documents/payAcessos/$(request.auth.token.email.lower())).data.tid == request.resource.data.tid
+                    || request.resource.data.tid in get(/databases/$(database)/documents/payAcessos/$(request.auth.token.email.lower())).data.get('empresas', {})))
+            || (anonimo() && request.resource.data.origem == 'recrutamento' && request.resource.data.tid is string && request.resource.data.tid.size() < 60
+                && request.resource.data.keys().hasOnly(['protocolo', 'origem', 'tid', 'empresa', 'uid', 'rsUid', 'nome', 'email', 'status', 'criadoEm', 'atualizadoEm', 'naoLidoDono', 'naoLidoRh', 'msgs'])));
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || superadmin() || nx(['suporte', 'selecao']));
+      allow update: if superadmin() || nx(['suporte', 'selecao']) || (request.auth != null && resource.data.uid == request.auth.uid && resource.data.status in ['bot', 'analise']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['msgs', 'naoLidoDono', 'naoLidoRh', 'status', 'atualizadoEm'])
+        && (request.resource.data.status == resource.data.status || request.resource.data.status == 'analise')
+        && request.resource.data.msgs.size() <= 400)
+        // avaliação do atendimento: o cliente dá a nota uma vez, depois que o protocolo é concluído
+        || (request.auth != null && resource.data.uid == request.auth.uid && resource.data.status == 'concluido' && !('avaliacao' in resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avaliacao'])
+            && request.resource.data.avaliacao.nota is int && request.resource.data.avaliacao.nota >= 1 && request.resource.data.avaliacao.nota <= 5
+            && request.resource.data.avaliacao.get('comentario', '').size() <= 300);
+      allow delete: if superadmin();
+      // anexos do chat (foto, PDF, documento) ficam fora do documento da conversa, um por documento
+      match /anexos/{aid} {
+        allow read: if request.auth != null && (superadmin() || nx(['suporte', 'selecao']) || get(/databases/$(database)/documents/suporte/$(prot)).data.uid == request.auth.uid);
+        allow create: if request.auth != null && (superadmin() || nx(['suporte', 'selecao']) || get(/databases/$(database)/documents/suporte/$(prot)).data.uid == request.auth.uid)
+          && request.resource.data.keys().hasOnly(['nome', 'tipo', 'data', 'em', 'de']) && request.resource.data.data is string && request.resource.data.data.size() < 1000000
+          && request.resource.data.nome is string && request.resource.data.nome.size() < 200;
+        allow delete: if superadmin();
+      }
+    }
+    match /contratacoes/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['numero', 'plano', 'recrutamento', 'meses', 'forma', 'total', 'tipoDoc', 'doc', 'nome', 'responsavel', 'email', 'whatsapp', 'cidade', 'contratoVersao', 'aceiteContrato', 'aceiteBloqueio', 'aceiteEm', 'navegador', 'status', 'indicacao', 'tenantId', 'revenda', 'cupom', 'desconto'])
+        && request.resource.data.aceiteContrato == true && request.resource.data.aceiteBloqueio == true && request.resource.data.status == 'aguardando_pagamento'
+        && request.resource.data.plano in ['essencial', 'profissional', 'empresa', 'recrutamento'] && request.resource.data.meses in [1, 3, 6, 12]
+        && request.resource.data.doc is string && request.resource.data.doc.size() in [11, 14] && request.resource.data.nome is string && request.resource.data.nome.size() < 301
+        && request.resource.data.navegador is string && request.resource.data.navegador.size() < 301
+        && (!('indicacao' in request.resource.data) || (request.resource.data.indicacao is string && request.resource.data.indicacao.size() < 31))
+        && (!('tenantId' in request.resource.data) || (request.resource.data.tenantId is string && request.resource.data.tenantId.size() < 41))
+        && (!('revenda' in request.resource.data) || (request.resource.data.revenda is string && request.resource.data.revenda.size() < 13))
+        && (!('cupom' in request.resource.data) || (request.resource.data.cupom is string && request.resource.data.cupom.size() < 21 && exists(/databases/$(database)/documents/cupons/$(request.resource.data.cupom))));
+      allow read: if superadmin() || nx(['comercial', 'financeiro']);
+      allow update, delete: if superadmin() || nx(['financeiro']);
+    }
+    match /logins/{k} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if staff(request.resource.data.tid) && eu().role in ['admin', 'rh'];
+      allow delete: if superadmin();
+    }
+
+    // ---------- Asaas: cobranças e assinaturas são gravadas só pelo conector (Cloudflare Worker, com a conta de serviço) ----------
+    // o RH (administrador) vê as cobranças da própria empresa; o dono e o financeiro veem todas
+    match /cobrancas/{id} {
+      allow read: if superadmin() || nx(['financeiro']) || (logado() && 'tid' in resource.data && resource.data.tid != '' && admin(resource.data.tid));
+      allow write: if false;
+    }
+    match /assinaturasAsaas/{id} {
+      allow write: if false;
+    }
+    // NEXUM PAY: autorizações do PIX Automático (só o conector grava). Os cupons são os mesmos do site (match /cupons acima)
+    // Saldo NEXUM: saldo pré-pago de cada empresa e os movimentos (só o conector grava; o app lê pelo conector)
+    match /carteiras/{tid} {
+      allow read: if superadmin() || nx(['financeiro']);
+      allow write: if false;
+      match /movs/{m} {
+        allow read: if superadmin() || nx(['financeiro']);
+        allow write: if false;
+      }
+    }
+    match /pixAuto/{id} {
+      allow read: if superadmin() || nx(['financeiro']);
+      allow write: if false;
+    }
+    // licença do NEXUM Recrutamento por e-mail de quem comprou: o sistema de recrutamento confere (só um documento por vez); só o conector grava
+    match /licencasRS/{email} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+    // a chave da API do Asaas: ninguém grava pelo navegador (o conector grava com a conta de serviço)
+    match /segredos/{doc} {
+      allow write: if false;
+    }
+    // ---------- Pagamentos (Painel do Dono) — só o proprietário ----------
+    match /pagamentos/{id} {
+      allow read, write: if superadmin() || nx(['financeiro']);
+    }
+
+    // ---------- Empresa ----------
+    // Demonstração agendada pelo site: o horário ocupado é público (sem dados); os dados do lead só a equipe lê
+    match /demoSlots/{id} {
+      allow get: if true;
+      allow create: if id.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{4}') && request.resource.data.keys().hasOnly(['ocupado', 'em']) && request.resource.data.ocupado == true;
+      allow delete: if superadmin() || equipeWa();
+    }
+    match /demos/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nome', 'whatsapp', 'empresa', 'funcionarios', 'obs', 'quando', 'slot', 'status', 'criadoEm', 'indicadoPor', 'email'])
+        && request.resource.data.get('email', '').size() <= 120
+        && request.resource.data.status == 'agendada' && request.resource.data.nome is string && request.resource.data.nome.size() > 1 && request.resource.data.nome.size() <= 80
+        && request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() >= 10 && request.resource.data.whatsapp.size() <= 13
+        && request.resource.data.get('obs', '').size() <= 300 && request.resource.data.get('empresa', '').size() <= 120
+        && existsAfter(/databases/$(database)/documents/demoSlots/$(request.resource.data.slot));
+      allow read, update: if superadmin() || equipeWa();
+      allow delete: if superadmin();
+    }
+
+    // Reuniões de treinamento ao vivo (Google Meet): o convite abre sem login pelo código; a presença e a avaliação só são criadas
+    match /reunioesTreino/{id} {
+      allow get: if true;
+      allow list: if superadmin() || equipeWa() || (logado() && temPerfil() && resource.data.tids.hasAny([eu().tenantId]));
+      allow create, update: if superadmin() || equipeWa();
+      allow delete: if superadmin();
+      match /presenca/{p} {
+        allow create: if get(/databases/$(database)/documents/reunioesTreino/$(id)).data.status != 'cancelada'
+          && request.resource.data.keys().hasOnly(['tipo', 'nome', 'empresa', 'tid', 'em', 'nota', 'comentario'])
+          && request.resource.data.tipo in ['confirmou', 'entrou', 'avaliou']
+          && request.resource.data.nome is string && request.resource.data.nome.size() <= 80
+          && (!('comentario' in request.resource.data) || request.resource.data.comentario.size() <= 800);
+        allow read: if superadmin() || equipeWa();
+      }
+    }
+
+    // Links de videoaulas mandados pelo CRM (Portal ou Recrutamento): quem tem o link abre sem login
+    // e só consegue gravar o próprio progresso. Listar e criar é só da equipe.
+    match /treinoLinks/{id} {
+      allow get: if true;
+      // o NEXUM Recrutamento cria o link de aulas do próprio recrutador (só aulas do Recrutamento, sem progresso)
+      allow create: if request.resource.data.mod == 'rs' && request.resource.data.origem == 'rs-app' && id.size() == 18
+        && request.resource.data.keys().hasOnly(['mod', 'origem', 'nome', 'empresa', 'tid', 'rsEmp', 'criadoEm', 'ativo', 'feitas', 'pos', 'pct', 'concluido', 'visitas'])
+        && request.resource.data.ativo == true && request.resource.data.feitas.size() == 0 && request.resource.data.pct == 0 && request.resource.data.concluido == false
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 80 && request.resource.data.empresa.size() <= 120;
+      allow list: if superadmin() || equipeWa() || (logado() && membroOk(resource.data.tid)); // [14/12 noite]
+      allow create: if superadmin() || equipeWa();
+      allow update: if superadmin() || equipeWa()
+        || (resource.data.ativo == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feitas', 'pos', 'pct', 'concluido', 'concluidoEm', 'atualizado', 'abertoEm', 'visitas', 'duvidas', 'duvidaEm', 'quiz']));
+      allow delete: if superadmin();
+
+      // Dúvidas de quem assiste pelo link: Portal (com empresa) vai para o RH da empresa; Recrutamento vai para a NEXUM
+      match /duvidas/{d} {
+        allow get, list: if true;
+        allow create: if get(/databases/$(database)/documents/treinoLinks/$(id)).data.ativo == true
+          && request.resource.data.keys().hasOnly(['texto', 'aula', 'aulaTitulo', 'aulaN', 'em', 'nome', 'tid', 'mod', 'para'])
+          && request.resource.data.texto is string && request.resource.data.texto.size() <= 1500
+          && request.resource.data.tid == get(/databases/$(database)/documents/treinoLinks/$(id)).data.tid
+          && request.resource.data.mod == get(/databases/$(database)/documents/treinoLinks/$(id)).data.mod;
+        allow update: if (superadmin() || equipeWa()
+            || (logado() && get(/databases/$(database)/documents/treinoLinks/$(id)).data.mod == 'portal' && staff(get(/databases/$(database)/documents/treinoLinks/$(id)).data.tid)))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resposta', 'respondidoPor', 'respondidoEm']);
+        allow delete: if superadmin();
+      }
+    }
+
+    // Avaliação da experiência pelo gerente: link com código secreto (sem login); o gerente só responde uma vez
+    match /avalExp/{tok} {
+      allow get: if tok.size() >= 20;
+      allow list: if superadmin() || (logado() && staff(resource.data.tid));
+      allow create: if logado() && staff(request.resource.data.tid) && tok.size() >= 20 && request.resource.data.status == 'aberta'
+        && request.resource.data.colabId is string && request.resource.data.marco in [30, 60, 90];
+      allow update: if (logado() && staff(resource.data.tid))
+        || (resource.data.status == 'aberta' && resource.data.expira > request.time && request.resource.data.status == 'respondida'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notas', 'media', 'recomendacao', 'obs', 'avaliador', 'respondidoEm', 'status'])
+          && request.resource.data.notas is map && request.resource.data.notas.size() <= 12
+          && request.resource.data.media is number && request.resource.data.media >= 0 && request.resource.data.media <= 10
+          && request.resource.data.recomendacao in ['prorrogar', 'efetivar', 'encerrar']
+          && request.resource.data.obs is string && request.resource.data.obs.size() <= 1500
+          && request.resource.data.avaliador is string && request.resource.data.avaliador.size() >= 2 && request.resource.data.avaliador.size() <= 80);
+      allow delete: if logado() && staff(resource.data.tid);
+    }
+
+    match /tenants/{t} {
+      allow read: if superadmin() || membroOk(t) || contador(t) || nx(['suporte', 'selecao', 'comercial', 'financeiro']); // [14/12 noite]
+      // autocadastro: sempre em teste grátis de no máximo 15 dias
+      allow create: if logado() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.trial == true
+        && request.resource.data.plano in ['essencial', 'profissional', 'empresa']
+        && !('completo' in request.resource.data)
+        && request.resource.data.expiraTs <= request.time + duration.value(15, 'd');
+      // o cliente só muda nome/CNPJ; plano e validade só você (superadmin)
+      allow update: if superadmin() || (admin(t) && so(['nome', 'cnpj']));
+      allow delete: if superadmin();
+
+      match /meta/{doc} {
+        allow read: if superadmin() || membroOk(t) || contador(t) || (doc == 'config' && nx(['financeiro'])) || (doc == 'treinamento' && nx(['suporte', 'comercial']));
+        allow write: if superadmin() || (editor(t) && ativa(t));
+      }
+
+      // Reunião por vídeo: sinalização WebRTC e bate-papo, só a equipe do RH e o funcionário convidado
+      match /reunioes/{rid}/{sub}/{doc} {
+        allow read, write: if staff(t) || (colab(t) && get(/databases/$(database)/documents/tenants/$(t)/reunioes/$(rid)).data.colabId == meuColab());
+      }
+      // o contador registra quando abriu os arquivos da folha (o RH vê "o contador baixou")
+      match /contadorLog/{id} {
+        allow create, update: if contador(t) && request.resource.data.keys().hasOnly(['comp', 'oque', 'em', 'uid', 'email'])
+          && request.resource.data.uid == request.auth.uid && id == request.resource.data.comp + '_' + request.resource.data.oque + '_' + request.auth.uid;
+      }
+      // ---- [14/12] Biometria (LGPD): o funcionário dá ou retira o consentimento do uso do rosto ----
+      // Ficam em blocos próprios de propósito: o Firestore conta no máximo 1000 contas por pedido e as regras do portal
+      // já estão perto disso; aqui elas só são lidas para estas duas coleções e não pesam nas outras gravações.
+      // Vale mesmo desligado ou com a empresa em atraso: retirar o consentimento é direito dele.
+      match /consentimentos/{id} {
+        allow create, update: if id == meuColab() && colab(t)
+          && request.resource.data.id == id && request.resource.data.colabId == meuColab()
+          && (resource == null || resource.data.colabId == meuColab())
+          && request.resource.data.keys().hasOnly(['id', 'colabId', 'biometria', 'versao', 'em', 'aparelho'])
+          && request.resource.data.biometria in ['aceito', 'recusado', 'revogado']
+          && request.resource.data.get('versao', '') is string && request.resource.data.get('versao', '').size() <= 10
+          && request.resource.data.get('aparelho', '') is string && request.resource.data.get('aparelho', '').size() <= 120;
+      }
+      // ao retirar o consentimento, o próprio funcionário apaga o cadastro do rosto
+      match /faces/{id} {
+        allow delete: if id == meuColab() && colab(t) && resource.data.colabId == meuColab();
+      }
+      match /{col}/{id} {
+        // ---- leitura ----
+        allow read: if superadmin() || (staff(t) && (col != 'denuncias' || eu().role in ['admin', 'rh'])) || (colab(t) && (
+             (col in ['ponto', 'ferias', 'solic', 'docs', 'metas', 'chat', 'atend', 'bh', 'assin', 'holerites', 'acessos', 'faces', 'bioFalhas', 'dispositivos', 'externos', 'logins', 'ocorr', 'comissoes', 'reunioes', 'onb', 'compras', 'consig', 'quebras', 'saidas', 'pushTokens', 'pdi', 'conversas', 'checklists', 'consentimentos']
+                && resource.data.colabId == meuColab())
+          || col in ['avisos', 'pesq', 'diretorio', 'escdom', 'elogios', 'ranking', 'mural', 'qrTotem', 'muralFotos', 'muralImg', 'turnos']
+          || (col == 'convites' && meuColab() in resource.data.partes)
+          || (col == 'av360' && meuColab() in resource.data.partes)
+          || (col == 'av360r' && resource.data.de == meuColab())
+          || (col == 'colab' && id == meuColab())
+          || (col == 'emergencia' && id == meuColab())
+          || (col == 'comport' && id == meuColab())
+          || (col == 'vagas' && resource.data.get('interna', false) == true)))
+          || (contador(t) && !(col in ['denuncias', 'faces', 'bioFalhas', 'integ', 'admRec', 'atend', 'chat', 'reunioes', 'psi', 'psiResp']));
+
+        // ---- Aprovado no Recrutamento vira admissão: o NEXUM Recrutamento grava com a chave de integração da empresa ----
+        allow create, update: if anonimo() && col == 'admRec' && request.resource.data.id == id && request.resource.data.status == 'novo'
+          && (resource == null || resource.data.status == 'novo')
+          && request.resource.data.token is string && request.resource.data.token == get(/databases/$(database)/documents/tenants/$(t)/integ/rh).data.token
+          && request.resource.data.keys().hasOnly(['id', 'token', 'status', 'origem', 'recebidoEm', 'teste', 'nome', 'cpf', 'pix', 'email', 'telefone', 'cidade', 'cargo', 'area', 'contrato', 'salario', 'local', 'inicio', 'horario', 'beneficios', 'exame', 'resumo', 'indicacao', 'docs', 'aprovadoEm', 'aprovadoPor', 'empresaRS', 'appRef', 'ficha', 'comport'])
+          && (!('comport' in request.resource.data) || (request.resource.data.comport is map && request.resource.data.comport.size() <= 6))
+          && (!('ficha' in request.resource.data) || (request.resource.data.ficha is map && request.resource.data.ficha.size() <= 16))
+          && request.resource.data.get('resumo', '').size() < 1300 && request.resource.data.get('nome', '').size() < 170;
+
+        // ---- RH (licença ativa; usuários do RH só o admin) ----
+        // nxAssin: documentos da NEXUM assinados pelo cliente; só o conector grava a assinatura (com o IP)
+        allow write: if superadmin() || (col != 'nxAssin' && ativa(t) && ((editor(t) && col != 'users' && (col != 'denuncias' || eu().role in ['admin', 'rh'])) || admin(t))
+          && !(col == 'colab' && resource == null && limiteCheio(t))); // [14/12] funcionário novo só abaixo do limite do plano
+
+        // ---- Canal de ética: relato anônimo (sem nome, CPF ou id do colaborador); o autor consulta só pelo protocolo ----
+        allow create: if colab(t) && ativa(t) && col == 'denuncias' && request.resource.data.id == id && id.size() == 8
+          && request.resource.data.keys().hasOnly(['id', 'categoria', 'texto', 'quando', 'onde', 'envolvidos', 'anexo', 'status', 'em', 'atualizadoEm', 'mensagens'])
+          && request.resource.data.status == 'recebida' && request.resource.data.texto is string && request.resource.data.texto.size() < 5000
+          && (request.resource.data.get('anexo', null) == null || request.resource.data.anexo.get('data', '').size() < 750000);
+        allow get: if colab(t) && col == 'denuncias';
+        // chat anônimo: quem tem o protocolo só acrescenta UMA mensagem própria; não altera nem apaga o que já foi escrito
+        allow update: if colab(t) && ativa(t) && col == 'denuncias' && resource.data.get('status', 'recebida') != 'concluida' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mensagens', 'atualizadoEm'])
+          && request.resource.data.mensagens.size() == resource.data.get('mensagens', []).size() + 1
+          && (resource.data.get('mensagens', []).size() == 0 || request.resource.data.mensagens[0:resource.data.mensagens.size()] == resource.data.mensagens)
+          && request.resource.data.mensagens[request.resource.data.mensagens.size() - 1].de == 'anon'
+          && request.resource.data.mensagens[request.resource.data.mensagens.size() - 1].t is string && request.resource.data.mensagens[request.resource.data.mensagens.size() - 1].t.size() < 3000;
+
+        // ---- Avaliação psicossocial (NR-1): resposta anônima (sem nome nem id do funcionário), uma por pessoa ----
+        // a resposta só vale junto com a marcação "respondeu" na rodada, no mesmo envio (batch)
+        allow create: if colab(t) && ativa(t) && col == 'psiResp' && request.resource.data.id == id
+          && request.resource.data.keys().hasOnly(['id', 'rodada', 'notas', 'comentario', 'loja'])
+          && request.resource.data.notas is list && request.resource.data.notas.size() <= 40
+          && request.resource.data.get('comentario', '').size() <= 1200
+          && get(/databases/$(database)/documents/tenants/$(t)/pesq/$(request.resource.data.rodada)).data.get('tipo', '') == 'nr1'
+          && get(/databases/$(database)/documents/tenants/$(t)/pesq/$(request.resource.data.rodada)).data.ativa == true
+          && !(meuColab() in get(/databases/$(database)/documents/tenants/$(t)/pesq/$(request.resource.data.rodada)).data.get('responderam', []))
+          && meuColab() in getAfter(/databases/$(database)/documents/tenants/$(t)/pesq/$(request.resource.data.rodada)).data.get('responderam', []);
+
+        // ---- Avaliação 360°: quem foi convidado responde uma vez por rodada (o avaliado vê só a média, sem nomes) ----
+        allow create, update: if colab(t) && ativa(t) && col == 'av360r' && request.resource.data.de == meuColab()
+          && id == request.resource.data.rodada + '_' + meuColab() && request.resource.data.id == id
+          && request.resource.data.keys().hasOnly(['id', 'rodada', 'avaliadoId', 'de', 'tipo', 'notas', 'comentario', 'em'])
+          && request.resource.data.tipo == (request.resource.data.avaliadoId == meuColab() ? 'auto' : 'colega')
+          && request.resource.data.notas is map && request.resource.data.notas.size() <= 12 && request.resource.data.get('comentario', '').size() <= 600
+          && meuColab() in get(/databases/$(database)/documents/tenants/$(t)/av360/$(request.resource.data.rodada)).data.partes
+          && get(/databases/$(database)/documents/tenants/$(t)/av360/$(request.resource.data.rodada)).data.ativa == true
+          && get(/databases/$(database)/documents/tenants/$(t)/av360/$(request.resource.data.rodada)).data.colabId == request.resource.data.avaliadoId;
+
+        // ---- Página pública de vagas: qualquer pessoa vê as vagas publicadas e se candidata ----
+        allow read: if col == 'vagas' && resource.data.get('publica', false) == true && resource.data.get('status', '') == 'aberta';
+        allow create: if col == 'cands'
+          && request.resource.data.get('origem', '') == 'Site de vagas' && request.resource.data.get('etapa', '') == 'triagem'
+          && request.resource.data.keys().hasOnly(['id', 'vagaId', 'nome', 'telefone', 'email', 'cidade', 'notas', 'origem', 'etapa', 'criado', 'curriculo', 'lgpd', 'respostas', 'eliminado'])
+          && request.resource.data.nome is string && request.resource.data.nome.size() > 2 && request.resource.data.nome.size() < 120
+          && request.resource.data.get('notas', '').size() < 3000 && request.resource.data.get('lgpd', false) == true
+          && (request.resource.data.get('curriculo', null) == null || request.resource.data.curriculo.get('data', '').size() < 750000)
+          && get(/databases/$(database)/documents/tenants/$(t)/vagas/$(request.resource.data.vagaId)).data.get('publica', false) == true;
+
+        // ---- Carta-proposta e admissão digital: link secreto (código aleatório de 18 caracteres) enviado pelo RH ----
+        allow get: if col == 'propostas';
+        allow update: if col == 'propostas' && resource.data.status == 'enviada' && request.resource.data.status in ['aceita', 'recusada']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'aceite', 'recusaMotivo', 'respondidaEm']);
+        allow create, update: if col == 'admdocs' && request.resource.data.keys().hasOnly(['id', 'token', 'item', 'nome', 'tipo', 'data', 'em'])
+          && id == request.resource.data.token + '_' + string(request.resource.data.item) && request.resource.data.data is string && request.resource.data.data.size() < 750000
+          && get(/databases/$(database)/documents/tenants/$(t)/propostas/$(request.resource.data.token)).data.status == 'aceita';
+
+        // ---- Histórico de acessos: qualquer usuário da empresa registra o próprio login ----
+        allow create: if membro(t) && col == 'logins' && request.resource.data.get('uid', '') == request.auth.uid;
+
+        // ---- Colaborador pelo portal ----
+        allow create: if colab(t) && ativa(t) && request.resource.data.colabId == meuColab() && (
+             (col == 'solic' && request.resource.data.status == 'pendente' && emServico(t))
+          || (col == 'chat' && request.resource.data.de in ['colab', 'ia'] && emServico(t))
+          // mural de trocas: o funcionário anuncia o próprio dia, sempre aberto e sem interessados
+          || (col == 'mural' && request.resource.data.de == meuColab() && request.resource.data.id == id && request.resource.data.status == 'aberta'
+                && request.resource.data.interessados is list && request.resource.data.interessados.size() == 0
+                && request.resource.data.keys().hasOnly(['id', 'colabId', 'de', 'nomeDe', 'loja', 'dia', 'diaTroca', 'turno', 'obs', 'status', 'interessados', 'em'])
+                && request.resource.data.get('obs', '').size() <= 120)
+          // mural de reconhecimento: o funcionário publica o próprio elogio (o RH pode ocultar)
+          || (col == 'elogios' && request.resource.data.de == meuColab() && request.resource.data.oculto == false && request.resource.data.id == id
+                && request.resource.data.keys().hasOnly(['id', 'colabId', 'de', 'deNome', 'para', 'paraNome', 'texto', 'selo', 'em', 'oculto'])
+                && request.resource.data.texto is string && request.resource.data.texto.size() <= 280)
+          // aparelho para notificações no celular: um registro por funcionário
+          || (col == 'pushTokens' && id == meuColab() && emServico(t))
+          || (col == 'atend' && request.resource.data.status == 'bot' && request.resource.data.id == id && request.resource.data.msgs is list && request.resource.data.msgs.size() < 3 && emServico(t))
+          || col == 'assin'
+          || col == 'bioFalhas'
+          || col == 'logins'
+          // convite de troca de turno: criado por quem pede, para um colega, sempre 'aguardando'
+          || (col == 'convites' && request.resource.data.de == meuColab() && request.resource.data.status == 'aguardando'
+                && request.resource.data.partes.size() == 2 && meuColab() in request.resource.data.partes && request.resource.data.para in request.resource.data.partes)
+          // biometria facial: o colaborador cadastra o próprio rosto, que fica pendente até o RH aprovar
+          || (col == 'faces' && id == meuColab() && request.resource.data.status == 'pendente' && emServico(t))
+          // contato de emergência: o funcionário cadastra o próprio (até 3 contatos); só o RH e ele leem
+          || (col == 'emergencia' && id == meuColab() && request.resource.data.id == id && request.resource.data.keys().hasOnly(['id', 'colabId', 'contatos', 'em'])
+                && request.resource.data.contatos is list && request.resource.data.contatos.size() <= 3)
+          // celular de ponto: no máximo 1 aparelho já aprovado na criação (e só se a empresa permitir); o resto vira pedido
+          || (col == 'dispositivos' && id == meuColab() && request.resource.data.get('aparelhos', {}).size() <= (primeiroAuto(t) ? 1 : 0))
+          || (col == 'ponto' && horaServidor() && request.resource.data.marc is list && request.resource.data.marc.size() == 1 && emServico(t))
+          // checklist da loja: o gerente envia o checklist pronto (com as fotos), uma vez
+          || (col == 'checklists' && request.resource.data.id == id && emServico(t)
+                && request.resource.data.keys().hasOnly(['id', 'colabId', 'por', 'loja', 'modeloId', 'nome', 'data', 'inicio', 'fim', 'itens', 'nota', 'pend', 'obs', 'geo'])
+                && request.resource.data.itens is list && request.resource.data.itens.size() <= 30 && request.resource.data.get('obs', '').size() <= 400));
+
+        allow update: if colab(t) && ativa(t) && (
+             // ponto: só acrescenta UMA marcação, carimbada com a hora do servidor
+             (col == 'ponto' && resource.data.colabId == meuColab() && so(['marc', 'ev', 'ultimaSrv'])
+                && horaServidor() && cresceUm('marc'))
+             // atendimento do portal: o próprio funcionário acrescenta mensagens e pede o RH; concluir e cancelar é só com o RH
+          || (col == 'atend' && resource.data.colabId == meuColab() && resource.data.status in ['bot', 'analise']
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['msgs', 'naoLidoRh', 'naoLidoColab', 'status', 'atualizadoEm', 'lidoRhEm', 'lidoRhPor', 'responsavel', 'responsavelNome'])
+                && (request.resource.data.status == resource.data.status || request.resource.data.status == 'analise')
+                && request.resource.data.msgs.size() >= resource.data.msgs.size() && request.resource.data.msgs.size() <= 400)
+             // atendimento concluído: o funcionário marca como lido e dá a nota (uma vez)
+          || (col == 'atend' && resource.data.colabId == meuColab() && resource.data.status in ['concluido', 'cancelado'] && so(['naoLidoColab']))
+          || (col == 'atend' && resource.data.colabId == meuColab() && resource.data.status == 'concluido' && !('nota' in resource.data)
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nota', 'notaEm', 'notaComentario', 'naoLidoColab'])
+                && request.resource.data.nota is int && request.resource.data.nota >= 1 && request.resource.data.nota <= 5 && request.resource.data.get('notaComentario', '').size() <= 300)
+             // documento: só assina o que está pendente, sem alterar o texto
+          || (col == 'docs' && resource.data.colabId == meuColab() && resource.data.status == 'pendente'
+                && ((request.resource.data.status == 'assinado' && so(['status', 'assinatura'])) || (request.resource.data.status == 'recusado' && so(['status', 'recusa']))))
+          || (col == 'chat' && resource.data.colabId == meuColab() && resource.data.de == 'rh' && so(['lido']))
+             // folga sugerida pelo RH: o funcionário só aceita ou recusa
+          || (col == 'solic' && resource.data.colabId == meuColab() && resource.data.status == 'proposta' && resource.data.tipo == 'folga_bh'
+                && so(['status', 'respondidaEm', 'motivo']) && request.resource.data.status in ['aceita', 'recusada'] && request.resource.data.get('motivo', '').size() <= 200)
+             // pesquisa de desligamento: o próprio funcionário responde uma vez
+          || (col == 'saidas' && resource.data.colabId == meuColab() && resource.data.status == 'enviada' && request.resource.data.status == 'respondida' && so(['respostas', 'status', 'respondidaEm']))
+          || (col == 'pushTokens' && id == meuColab() && request.resource.data.colabId == meuColab())
+          || (col == 'acessos' && resource.data.colabId == meuColab() && so(['ultimoAcesso', 'trocar']))
+          // questionário comportamental: o funcionário só grava as próprias respostas, uma vez
+          || (col == 'comport' && id == meuColab() && resource.data.colabId == meuColab() && !('respondidoEm' in resource.data) && so(['respostas', 'respondidoEm']) && request.resource.data.respostas.size() <= 60)
+          || (col == 'emergencia' && id == meuColab() && resource.data.colabId == meuColab() && request.resource.data.colabId == meuColab() && request.resource.data.id == id
+                && request.resource.data.keys().hasOnly(['id', 'colabId', 'contatos', 'em']) && request.resource.data.contatos is list && request.resource.data.contatos.size() <= 3)
+          || (col == 'dispositivos' && id == meuColab() && so(['pedidos']))
+          // convite: o colega convidado aceita ou recusa; quem pediu pode cancelar
+          || (col == 'convites' && resource.data.para == meuColab() && resource.data.status == 'aguardando' && so(['status', 'respondidaEm'])
+                && request.resource.data.status in ['aceita', 'recusada'])
+          || (col == 'convites' && resource.data.de == meuColab() && resource.data.status == 'aguardando' && so(['status']) && request.resource.data.status == 'cancelada')
+          // mural de trocas: quem anunciou fecha ou cancela; um colega se oferece (acrescenta só o próprio nome)
+          || (col == 'mural' && resource.data.de == meuColab() && resource.data.status == 'aberta' && so(['status']) && request.resource.data.status in ['fechada', 'cancelada'])
+          || (col == 'mural' && resource.data.de != meuColab() && resource.data.status == 'aberta' && so(['interessados']) && cresceUm('interessados')
+                && request.resource.data.interessados[request.resource.data.interessados.size() - 1].id == meuColab()
+                && request.resource.data.interessados.size() <= 20)
+          || (col == 'faces' && id == meuColab() && request.resource.data.status == 'pendente' && request.resource.data.colabId == meuColab())
+          || (col == 'avisos' && so(['lidos']) && cresceUm('lidos') && meuColab() in request.resource.data.lidos)
+          // enquete do comunicado: o funcionário grava ou muda só o próprio voto
+          || (col == 'avisos' && so(['enquete']) && request.resource.data.enquete.diff(resource.data.enquete).affectedKeys().hasOnly(['votos'])
+                && request.resource.data.enquete.votos.diff(resource.data.enquete.get('votos', {})).affectedKeys().hasOnly([meuColab()])
+                && request.resource.data.enquete.votos[meuColab()] is int && request.resource.data.enquete.votos[meuColab()] >= 0 && request.resource.data.enquete.votos[meuColab()] < 6)
+          || (col == 'reunioes' && resource.data.colabId == meuColab() && so(['answer', 'ansRev', 'guestEm']))
+          // PDI: o funcionário só grava o próprio progresso e comentário
+          || (col == 'pdi' && resource.data.colabId == meuColab() && so(['retorno', 'atualizadoEm']) && request.resource.data.retorno is map && request.resource.data.retorno.size() <= 20)
+          // conversa 1:1: o funcionário confirma a leitura (e pode comentar), uma vez
+          || (col == 'conversas' && resource.data.colabId == meuColab() && resource.data.status == 'enviada' && request.resource.data.status == 'confirmada'
+                && so(['status', 'confirmadoEm', 'comentarioColab']) && request.resource.data.get('comentarioColab', '').size() <= 300)
+          // turno vago: quem recebeu a oferta se oferece ou diz que não pode (acrescenta só o próprio nome)
+          || (col == 'turnos' && meuColab() in resource.data.para && resource.data.status == 'aberta' && so(['candidatos']) && cresceUm('candidatos')
+                && request.resource.data.candidatos[request.resource.data.candidatos.size() - 1].id == meuColab())
+          || (col == 'turnos' && meuColab() in resource.data.para && resource.data.status == 'aberta' && so(['recusas']) && cresceUm('recusas')
+                && request.resource.data.recusas[request.resource.data.recusas.size() - 1].id == meuColab())
+          || (col == 'avisos' && so(['cientes']) && cresceUm('cientes') && meuColab() in request.resource.data.cientes)
+          || (col == 'pesq' && resource.data.get('tipo', '') == 'nr1' && resource.data.ativa == true && so(['responderam'])
+                && !(meuColab() in resource.data.get('responderam', [])) && meuColab() in request.resource.data.responderam && cresceUm('responderam'))
+          || (col == 'pesq' && resource.data.ativa == true && so(['respostas', 'responderam'])
+                && !(meuColab() in resource.data.responderam) && meuColab() in request.resource.data.responderam
+                && cresceUm('responderam') && request.resource.data.respostas.size() == resource.data.respostas.size() + 1));
+      }
+    }
+  }
+}
