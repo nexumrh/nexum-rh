@@ -1,7 +1,7 @@
 js/00-NEXUM_IA_URL.js  (679 bytes)
 js/01-SENTRY_DSN.js  (585 bytes)
 js/02-e.js  (3963 bytes)
-js/03-NEXUM/  (1135434 bytes)
+js/03-NEXUM/  (1135483 bytes)
 js/04-PUSH.js  (8482 bytes)
 js/05-ROTAS_PONTO.js  (3408 bytes)
 js/06-FER_UF.js  (17454 bytes)

@@ -487,15 +487,18 @@ function vConfig(a, e = S.cfgAba || "empresa") {
         const e = $("#pl-at", o);
         e && (e.onclick = () => {
             if (FB_ON) return toast("Com a assinatura online, a renovação é liberada pela NEXUM assim que o pagamento é confirmado. Envie o comprovante ao suporte.");
-            const a = validarChave($("#pl-key", o).value, S.tenant.id);
-            if (!a) return toast("Chave inválida para esta empresa. Confira os caracteres.", !0);
-            Object.assign(S.tenant, {
-                plano: a.plano,
-                trial: !1,
-                expira: iso(addD(pd(S.tenant.expira) > hoje() ? pd(S.tenant.expira) : hoje(), a.dias))
-            }), Store.saveTenants(Store.tenants().map(a => a.id === S.tenant.id ? S.tenant : a)), 
-            audit(`Ativou chave: ${NEXUM.planos[a.plano].nome} por ${a.dias} dias`), toast("Licença ativada."), 
-            S.view = "config", renderApp();
+            (async () => {
+                const a = await nxValidarChaveServidor($("#pl-key", o).value, S.tenant.id);
+                if (void 0 === a) return;
+                if (!a) return toast("Chave inválida para esta empresa. Confira os caracteres.", !0);
+                Object.assign(S.tenant, {
+                    plano: a.plano,
+                    trial: !1,
+                    expira: iso(addD(pd(S.tenant.expira) > hoje() ? pd(S.tenant.expira) : hoje(), a.dias))
+                }), Store.saveTenants(Store.tenants().map(a => a.id === S.tenant.id ? S.tenant : a)), 
+                audit(`Ativou chave: ${NEXUM.planos[a.plano].nome} por ${a.dias} dias`), toast("Licença ativada."), 
+                S.view = "config", renderApp();
+            })();
         }), secaoPix(o);
     }
     if ("dados" === e) {
@@ -555,7 +558,7 @@ function vConfig(a, e = S.cfgAba || "empresa") {
     }
 }
 
-const SEGREDO = "nx-fed54b4be9eec3be635eaadb", PL_COD = {
+const SEGREDO = "", PL_COD = {
     essencial: "ES",
     profissional: "PR",
     empresa: "EM"
@@ -568,6 +571,7 @@ function h4(a) {
 }
 
 function validarChave(a, e) {
+    if (!SEGREDO) return null;
     const o = String(a).trim().toUpperCase().match(/^NXM-([A-Z]{2})([0-9A-Z]{2})-([0-9A-Z]{4})-([0-9A-Z]{4})$/);
     if (!o) return null;
     const t = Object.keys(PL_COD).find(a => PL_COD[a] === o[1]);
