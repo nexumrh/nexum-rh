@@ -1,0 +1,16 @@
+{
+  "name": "nexum-rh",
+  "private": true,
+  "description": "Ferramentas para editar o NEXUM RH em partes e testar os cálculos. O site publicado continua sendo o index.html.",
+  "scripts": {
+    "montar": "node ferramentas/montar.mjs src/rh index.html",
+    "conferir": "node ferramentas/montar.mjs src/rh index.html --conferir",
+    "dividir": "node ferramentas/dividir.mjs index.html src/rh",
+    "testar": "node testes/calculos/testar-calculos.mjs index.html"
+  },
+  "devDependencies": {
+    "acorn": "^8.12.0",
+    "acorn-walk": "^8.3.0",
+    "terser": "^5.31.0"
+  }
+}
