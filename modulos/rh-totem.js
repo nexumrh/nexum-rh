@@ -117,18 +117,19 @@
   function botaoConfig() {
     const tt = document.getElementById('tr-totem');
     if (!tt || document.getElementById('tr-tablet')) return;
-    tt.insertAdjacentHTML('beforebegin', `<button class="btn sec" id="tr-tablet">${ico('relogio')} Tablet só de ponto</button>`);
+    tt.insertAdjacentHTML('beforebegin', `<button class="btn sec" id="tr-tablet">${ico('relogio')} Celular de ponto</button>`);
     document.getElementById('tr-tablet').onclick = modalTablet;
   }
 
   function modalTablet() {
     const tem = !!cfg().totemPin;
-    const url = 'https://rh.nexumdp.com.br/totem.html';
-    modal('Tablet só de ponto', `<p>No tablet da loja, abra <b>${url}</b> e entre com o login do RH. Depois disso, o tablet fica só na tela do ponto, mesmo se for desligado e ligado de novo.</p>
-<p>Para sair do totem no tablet, é preciso digitar a senha de saída. Crie uma senha de 4 a 8 números e guarde com o responsável pela loja.</p>
+    const url = 'https://rh.nexumdp.com.br/totem.html', app = 'https://rh.nexumdp.com.br/ponto.html';
+    modal('Celular ou tablet de ponto', `<p><b>Recomendado: app NEXUM Ponto.</b> No celular ou tablet da loja, abra <b>${app}</b>, toque em Instalar e entre com um login do RH (de preferência um usuário só para a loja, perfil Gestor). Ele é leve, confere a localização do aparelho com a da loja e aceita o rosto ou a carteirinha digital do Portal. A loja precisa ter a localização marcada em Configurações > Lojas.</p>
+<p class="hint">Totem completo do RH (mais pesado): ${url}</p>
+<p>Para sair do app ou do totem, é preciso digitar a senha de saída. Crie uma senha de 4 a 8 números e guarde com o responsável pela loja.</p>
 <label class="hint" for="tb-pin">${tem ? 'Trocar a senha de saída' : 'Senha de saída'}</label>
 <input class="inp" id="tb-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" style="font-size:20px;letter-spacing:6px;max-width:220px">
-<p class="hint" style="margin-top:10px">${tem ? 'Já existe uma senha de saída.' : 'Sem senha de saída, qualquer pessoa pode sair do totem no tablet.'} Este aparelho: ${ligado() ? 'está marcado como tablet de ponto.' : 'não é tablet de ponto.'}</p>`, {
+<p class="hint" style="margin-top:10px">${tem ? 'Já existe uma senha de saída.' : 'Sem senha de saída, qualquer pessoa pode trocar a loja ou sair no aparelho.'} Este aparelho: ${ligado() ? 'está marcado como tablet de ponto.' : 'não é tablet de ponto.'}</p>`, {
       size: 'sm',
       foot: `${tem ? '<button class="btn ghost" id="tb-tira">Tirar a senha</button>' : ''}<button class="btn sec" data-close>Fechar</button><button class="btn" id="tb-ok">Salvar a senha</button>`,
       onMount: (m) => {

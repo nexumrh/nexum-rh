@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXUM Ponto</title>
+<meta name="description" content="Ponto da loja: o funcionário bate pelo rosto ou pela carteirinha, só dentro da loja.">
+<meta name="theme-color" content="#0A1733">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NEXUM Ponto">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest-ponto.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--az:#0A1733;--az2:#13254d;--ac:#2f6bff;--ok:#18a058;--bad:#d64545;--warn:#c98a00;--tx:#eef2fb;--mu:#9aa7c4;--card:#112147;--ln:rgba(255,255,255,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--az);color:var(--tx);font:16px/1.4 Onest,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+#app{min-height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.nx-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln)}
+.nx-logo{width:32px;height:32px;border-radius:8px}
+.nx-marca{display:flex;flex-direction:column;line-height:1.05}.nx-marca b{font-weight:800;letter-spacing:.06em}.nx-marca span{font-size:12px;color:var(--mu)}
+.nx-sp{flex:1}
+.nx-loja{font-size:13px;color:var(--mu);max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-ib{background:none;border:0;padding:8px;border-radius:10px;color:var(--tx);cursor:pointer;display:inline-flex}
+.nx-ib:hover,.nx-ib:focus-visible{background:rgba(255,255,255,.08)}
+.nx-centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;gap:14px;text-align:center}
+.nx-card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:22px 20px;width:100%;max-width:420px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.nx-card h1{font-size:20px;margin:0 0 4px}.nx-card p{margin:0}
+.nx-card label{font-size:13px;color:var(--mu);margin-top:6px}
+.nx-card input{background:#0b1a3c;border:1px solid var(--ln);border-radius:10px;padding:12px;font-size:16px;width:100%}
+.nx-card input:focus{outline:2px solid var(--ac);outline-offset:1px}
+.nx-hint{font-size:13px;color:var(--mu)}
+.nx-err{color:#ff8a8a;font-size:14px;min-height:1em}
+.nx-btn{background:var(--ac);border:0;border-radius:12px;padding:13px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;width:100%}
+.nx-btn.sec{background:transparent;border:1px solid var(--ln)}
+.nx-btn:disabled{opacity:.6}
+.nx-linha{display:flex;gap:8px}.nx-linha .nx-btn{flex:1}
+.nx-lista{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.nx-opcao{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#0b1a3c;border:1px solid var(--ln);border-radius:12px;padding:14px;cursor:pointer}
+.nx-opcao span{font-size:13px;color:var(--mu)}.nx-opcao.on{border-color:var(--ac)}.nx-opcao:disabled{opacity:.55;cursor:not-allowed}
+.nx-spin{width:38px;height:38px;border-radius:50%;border:3px solid var(--ln);border-top-color:var(--ac);animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.nx-ic{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 4px}
+.nx-ic.ok{background:rgba(24,160,88,.18);color:#4ee08f}.nx-ic.bad{background:rgba(214,69,69,.18);color:#ff8a8a}
+.nx-txt{max-width:420px}
+.nx-inicio{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px 16px 12px;gap:12px}
+.nx-hora{font-size:clamp(52px,17vw,88px);font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1}
+.nx-data{color:var(--mu)}
+.nx-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 12px;font-size:13px;border:1px solid var(--ln);background:rgba(255,255,255,.04);cursor:pointer}
+.nx-chip.ok{color:#4ee08f;border-color:rgba(78,224,143,.35)}.nx-chip.bad{color:#ff8a8a;border-color:rgba(255,138,138,.35)}.nx-chip.warn{color:#ffd166;border-color:rgba(255,209,102,.35)}
+.nx-acoes{display:grid;grid-template-columns:1fr;gap:12px;width:100%;max-width:520px;margin-top:6px}
+@media (min-width:560px){.nx-acoes{grid-template-columns:1fr 1fr}}
+.nx-grande{display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 14px;border-radius:20px;border:0;background:var(--ac);cursor:pointer;min-height:150px;justify-content:center}
+.nx-grande b{font-size:20px}.nx-grande span{font-size:14px;opacity:.85}
+.nx-grande.sec{background:var(--az2);border:1px solid var(--ln)}
+.nx-grande.esp{opacity:.6;pointer-events:none}
+.nx-grande:active{transform:scale(.98)}
+#nx-aviso{width:100%;max-width:520px;display:flex;flex-direction:column;gap:6px;text-align:center}
+.nx-rec{width:100%;max-width:520px}.nx-rec h2{font-size:13px;color:var(--mu);font-weight:600;margin:6px 0}
+.nx-rec ul{list-style:none;margin:0;padding:0;border:1px solid var(--ln);border-radius:12px}
+.nx-rec li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--ln);font-size:14px}.nx-rec li:first-child{border-top:0}.nx-rec li span{color:var(--mu)}
+.nx-rodape{margin-top:auto;font-size:12px;color:var(--mu)}
+.nx-ov{position:fixed;inset:0;background:rgba(3,8,22,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.nx-ov .nx-card{text-align:center}.nx-ov .nx-card.ok{border-color:rgba(78,224,143,.4)}.nx-ov .nx-card.bad{border-color:rgba(255,138,138,.4)}
+.nx-ov .nx-card p{color:var(--tx);opacity:.9}
+.nx-pin{text-align:center;font-size:24px!important;letter-spacing:.3em}
+.nx-recibo .nx-foto{width:96px;height:128px;object-fit:cover;border-radius:12px;margin:0 auto}
+.nx-rh{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums}.nx-rt{color:var(--mu)}
+.nx-recibo dl{margin:8px 0 0;display:grid;gap:6px;text-align:left}.nx-recibo dl div{display:flex;justify-content:space-between;gap:10px;font-size:13px}.nx-recibo dt{color:var(--mu)}.nx-recibo dd{margin:0;text-align:right}
+.nx-mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.nx-cam{position:fixed;inset:0;background:#000;z-index:40;display:flex;flex-direction:column}
+.nx-cam-top{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:rgba(10,23,51,.9)}
+.nx-vid{position:relative;flex:1;overflow:hidden}
+.nx-vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.nx-vid video.traseira{transform:none}
+.nx-oval{position:absolute;left:50%;top:44%;width:min(62vw,300px);aspect-ratio:3/4;transform:translate(-50%,-50%);border-radius:50%;border:4px solid rgba(255,255,255,.75);box-shadow:0 0 0 200vmax rgba(0,0,0,.35);transition:border-color .2s}
+.nx-oval.ok{border-color:#4ee08f}
+.nx-mira{position:absolute;left:50%;top:46%;width:min(70vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px dashed rgba(255,255,255,.8);border-radius:18px;box-shadow:0 0 0 200vmax rgba(0,0,0,.3)}
+.bio-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.bio-flash.on{animation:flash .35s ease-out}
+@keyframes flash{from{opacity:.7}to{opacity:0}}
+.nx-msg{padding:14px 16px;text-align:center;font-size:18px;font-weight:600;background:rgba(10,23,51,.92);min-height:58px}
+.nx-msg.ok{color:#4ee08f}.nx-msg.bad{color:#ff8a8a}
+.nx-prog{height:5px;background:rgba(255,255,255,.12)}.nx-prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+.nx-prog{margin-bottom:env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><noscript>Ative o JavaScript para usar o NEXUM Ponto.</noscript></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* Reconhecimento facial e prova de vida: cópia exata do BIO do RH (index.html), para o rosto valer igual no totem e no celular. */
+const BIO={URL:"https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/",RIGOR:{rigoroso:.4,padrao:.45,flexivel:.5},LIM_OK:.45,LIM_DUV:.53,MARGEM:.06,SEMELHANTE:.5,TEXTO:{rosto:"Olhe para a câmera",piscar:"Pisque os olhos devagar",esq:"Vire o rosto para a sua ESQUERDA",dir:"Vire o rosto para a sua DIREITA",boca:"Abra bem a boca"},pronto:null,det:null,setRigor(a){BIO.LIM_OK=BIO.RIGOR[a]||BIO.RIGOR.padrao,BIO.LIM_DUV=+(BIO.LIM_OK+.08).toFixed(2)},carregar:()=>(BIO.pronto||(BIO.pronto=new Promise(((a,e)=>{const o=async()=>{try{const e=faceapi.tf;let o=!1;try{o=await e.setBackend("webgl")}catch(a){self.__eng&&__eng(a)}o&&"webgl"===e.getBackend()||await e.setBackend("cpu"),await e.ready();const t=BIO.URL+"model/";await faceapi.nets.tinyFaceDetector.loadFromUri(t),await faceapi.nets.faceLandmark68Net.loadFromUri(t),await faceapi.nets.faceRecognitionNet.loadFromUri(t),await BIO.aquecer(!0),a()}catch(a){BIO.pronto=null,e(a)}};if(window.faceapi)return o();const t=document.createElement("script");t.src=BIO.URL+"dist/face-api.js",t.onload=o,t.onerror=()=>{BIO.pronto=null,e(new Error("download"))},document.head.appendChild(t)}))),BIO.pronto),carregarDetector:()=>(BIO.det||(BIO.det=(async()=>{if(window.faceapi||await new Promise(((a,e)=>{const o=document.createElement("script");o.src=BIO.URL+"dist/face-api.js",o.onload=a,o.onerror=()=>e(new Error("download")),document.head.appendChild(o)})),!faceapi.nets.tinyFaceDetector.isLoaded){const a=faceapi.tf;let e=!1;try{e=await a.setBackend("webgl")}catch(a){self.__eng&&__eng(a)}e&&"webgl"===a.getBackend()||await a.setBackend("cpu"),await a.ready(),await faceapi.nets.tinyFaceDetector.loadFromUri(BIO.URL+"model/"),await BIO.aquecer(!1)}})().catch((a=>{throw BIO.det=null,a}))),BIO.det),previa(a,e){const o=document.createElement("canvas");o.className="cam-cv",o.setAttribute("aria-hidden","true"),a.parentElement===e?a.after(o):e.appendChild(o);const t=o.getContext("2d");let s=!0,i=0;const n=()=>{if(!s)return;requestAnimationFrame(n);const r=a.videoWidth,d=a.videoHeight;if(!r||!d||a.readyState<2)return;const l=Math.min(2,devicePixelRatio||1),c=Math.round(e.clientWidth*l),p=Math.round(e.clientHeight*l);if(!c||!p)return;o.width===c&&o.height===p||(o.width=c,o.height=p);let m=r,u=d;r/d>c/p?m=d*c/p:u=r*p/c;try{t.setTransform(1,0,0,1,0,0),a.classList.contains("traseira")||(t.translate(c,0),t.scale(-1,1)),t.drawImage(a,(r-m)/2,(d-u)/2,m,u,0,0,c,p),i=0}catch(a){++i>30&&(s=!1,o.classList.add("hidden"))}};return requestAnimationFrame(n),()=>{s=!1,o.remove()}},esperarVideo(a,e=6e3){try{const e=a.play();e&&e.catch&&e.catch(__e=>{self.__eng&&__eng(__e)})}catch(a){self.__eng&&__eng(a)}return new Promise((o=>{const t=Date.now(),s=()=>a.videoWidth>0&&a.readyState>=2,i=()=>{if(s()||Date.now()-t>e)return o(s());setTimeout(i,50)};i()}))},async aquecer(a){try{const e=document.createElement("canvas");e.width=128,e.height=128;const o=e.getContext("2d");if(o.fillStyle="#888",o.fillRect(0,0,128,128),a?await faceapi.detectAllFaces(e,BIO.opts(256)).withFaceLandmarks():await faceapi.detectSingleFace(e,BIO.opts(224)),a)try{await faceapi.computeFaceDescriptor(e)}catch(a){self.__eng&&__eng(a)}}catch(a){self.__eng&&__eng(a)}},preCarregar(){if(BIO._pre)return;BIO._pre=!0;const a=()=>BIO.carregar().catch((()=>{BIO._pre=!1}));"requestIdleCallback"in window?requestIdleCallback(a,{timeout:4e3}):setTimeout(a,1500)},detectar:a=>faceapi.detectSingleFace(a,BIO.opts(224)),posicao(a,e){const o=e.videoWidth||640,t=e.videoHeight||480;let s=o,i=t;o/t>.75?s=.75*t:i=o/.75;const n=(o-s)/2,r=(t-i)/2,d=(a.x+a.width/2-n)/s,l=(a.y+a.height/2-r)/i,c=a.width/s;return c<.3?"longe":c>.9?"perto":Math.abs(d-.5)>.14||Math.abs(l-.44)>.16?"centro":"ok"},opts:(a=320)=>new faceapi.TinyFaceDetectorOptions({inputSize:a,scoreThreshold:.5}),ear(a){const e=(a,e)=>Math.hypot(a.x-e.x,a.y-e.y);return(e(a[1],a[5])+e(a[2],a[4]))/(2*e(a[0],a[3])||1)},olhos:a=>(BIO.ear(a.getLeftEye())+BIO.ear(a.getRightEye()))/2,yaw(a){const e=a.getJawOutline(),o=a.getNose(),t=e[16].x-e[0].x;return t>0?(o[3].x-e[0].x)/t:.5},boca(a){const e=a.getMouth(),o=(a,e)=>Math.hypot(a.x-e.x,a.y-e.y),t=o(e[12],e[16]);return t>0?o(e[14],e[18])/t:0},dist(a,e){let o=0;for(let t=0;t<128;t++){const s=a[t]-e[t];o+=s*s}return Math.sqrt(o)},distAmostra(a,e){const o=(e||[]).map((e=>BIO.dist(a,e))).sort(((a,e)=>a-e));if(!o.length)return 1/0;const t=Math.min(2,o.length);return o.slice(0,t).reduce(((a,e)=>a+e),0)/t},mediana(a){const e=a.slice().sort(((a,e)=>a-e)),o=e.length>>1;return e.length%2?e[o]:(e[o-1]+e[o])/2},avaliar(a,e){if(!a.length||!(e||[]).length)return{d:1/0,max:1/0,ok:!1,duvidoso:!1};const o=a.map((a=>BIO.distAmostra(a,e))),t=BIO.mediana(o),s=Math.max(...o),i=t<BIO.LIM_OK&&s<BIO.LIM_DUV;return{d:t,max:s,ok:i,duvidoso:!i&&t<BIO.LIM_DUV}},consistencia(a){let e=0;for(let o=0;o<a.length;o++)for(let t=o+1;t<a.length;t++)e=Math.max(e,BIO.dist(a[o],a[t]));return{max:e,ok:e<=.45}},identificar(a,e){const o=e.map((e=>{const o=a.map((a=>BIO.distAmostra(a,e.descs)));return{f:e,d:BIO.mediana(o),max:Math.max(...o)}})).sort(((a,e)=>a.d-e.d)),t=o[0],s=o[1];if(!t)return null;const i=t.d<BIO.LIM_OK&&t.max<BIO.LIM_DUV,n=s?s.d-t.d:1/0;return{f:t.f,dist:t.d,margem:n,ok:i&&n>=BIO.MARGEM,ambiguo:i&&n<BIO.MARGEM,duvidoso:!i&&t.d<BIO.LIM_DUV}},semelhantes:(a,e,o)=>e.filter((a=>a.colabId!==o&&(a=>{const e="function"==typeof colabById&&colabById(a);return!!e&&"desligado"!==e.status})(a.colabId)&&a.descs&&a.descs.length)).map((e=>({f:e,d:BIO.mediana(a.map((a=>BIO.distAmostra(a,e.descs))))}))).filter((a=>a.d<BIO.SEMELHANTE)).sort(((a,e)=>a.d-e.d)),vetor:a=>Array.from(a,(a=>Math.round(1e4*a)/1e4)),foto(a,e=240){const o=a.videoWidth||640,t=a.videoHeight||480,s=3/4,i=!(a.classList&&a.classList.contains("traseira"));let n=o,r=t;o/t>s?n=t*s:r=o/s;const d=document.createElement("canvas");d.width=e,d.height=Math.round(e/s);const l=d.getContext("2d");i&&(l.translate(e,0),l.scale(-1,1)),l.drawImage(a,(o-n)/2,(t-r)/2,n,r,0,0,d.width,d.height);const c=a.parentElement&&a.parentElement.querySelector(".bio-flash");return c&&(c.classList.remove("on"),c.offsetWidth,c.classList.add("on")),d.toDataURL("image/jpeg",.62)},ler:a=>faceapi.detectAllFaces(a,BIO.opts(256)).withFaceLandmarks(),descrever:a=>faceapi.detectSingleFace(a,BIO.opts(416)).withFaceLandmarks().withFaceDescriptor(),sorteio(a){const e=["piscar","esq","dir","boca"];for(let a=e.length-1;a>0;a--){const o=Math.floor(Math.random()*(a+1));[e[a],e[o]]=[e[o],e[a]]}return e.slice(0,a)},async sessao(a,e={}){const{desafios:o=2,amostras:t=3,timeout:s=5e4,passoMs:i=15e3,ui:n={},parar:r=()=>!1}=e,d=a=>n.msg&&n.msg(a),l=a=>n.oval&&n.oval(a),c=a=>n.prog&&n.prog(a),p=a=>new Promise((e=>setTimeout(e,a))),m=BIO.sorteio(o),u=Date.now(),v=[],b=1+m.length+t;let f="inicio",h=0,g=0,$=!1,x=0,S=null,y=0,A=0,E=0,C=.5,w=.1;const D=a=>({descs:v,foto:S,desafios:m,...a});for(;!r()&&Date.now()-u<s;){let e;try{e=await BIO.ler(a)}catch(a){return D({vivo:!1,erro:"modelo"})}if(r())return null;if(!e.length){A++,l(""),d(A>8?"Não encontrei seu rosto. Centralize e melhore a luz.":BIO.TEXTO.rosto),await p(60);continue}if(A=0,e.length>1){l(""),d("Só uma pessoa pode aparecer na câmera."),await p(150);continue}const{detection:o,landmarks:s}=e[0],n=BIO.olhos(s),u=BIO.yaw(s),k=BIO.posicao(o.box,a);g=Math.max(n,.995*g);const I=!(g>0)||n>.86*g,M=u>.4&&u<.6;if("inicio"===f)if(l("ok"===k&&M?"ok":""),"ok"!==k)d({longe:"Aproxime o rosto",perto:"Afaste um pouco a câmera",centro:"Centralize o rosto no oval"}[k]);else if(M)if(I){if(d("Olhe para a câmera e fique parado"),Date.now()-y>250){y=Date.now();const e=await BIO.descrever(a);e&&e.detection.score>.6&&(v.push(BIO.vetor(e.descriptor)),S=BIO.foto(a),C=u,w=BIO.boca(s),f="desafio",E=Date.now(),g=0,$=!1,x=0)}}else d("Mantenha os olhos abertos");else d("Olhe de frente para a câmera");else if("desafio"===f){l("ok");const a=m[h];d(`Desafio ${h+1} de ${m.length}: ${BIO.TEXTO[a]}`);let e=!1;if("piscar"===a?!$&&g>.2&&n<.74*g?$=!0:$&&n>.88*g&&(e=!0):"esq"===a?(x=u>Math.max(.64,C+.12)?x+1:0,e=x>=2):"dir"===a?(x=u<Math.min(.36,C-.12)?x+1:0,e=x>=2):"boca"===a&&(x=BIO.boca(s)>Math.max(.38,w+.22)?x+1:0,e=x>=2),e)h++,x=0,$=!1,E=Date.now(),h>=m.length&&(f="amostras",d("Perfeito! Olhe de frente e fique parado"));else if(Date.now()-E>i)return D({vivo:!1,erro:"vivo"})}else if(l(M&&I?"ok":""),M)if(I){if(d("Fique parado…"),Date.now()-y>250){y=Date.now();const e=await BIO.descrever(a);e&&e.detection.score>.6&&v.push(BIO.vetor(e.descriptor))}if(v.length>=1+t){const a=BIO.consistencia(v);return c(100),D({vivo:!0,erro:a.ok?null:"troca",consist:+a.max.toFixed(3)})}}else d("Mantenha os olhos abertos");else d("Olhe de frente para a câmera");c(Math.round((("inicio"===f?0:1)+("desafio"===f?h:"amostras"===f?m.length+Math.max(0,v.length-1):0))/b*100)),await p(40)}return D({vivo:"amostras"===f,erro:"amostras"===f?"amostras":"desafio"===f?"vivo":"rosto"})},tela({titulo:a="Tire sua foto",onCancelar:e}={}){const o=a=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${a}</svg>`,t=document.createElement("div");t.className="cam-tela",t.setAttribute("role","dialog"),t.setAttribute("aria-modal","true"),t.setAttribute("aria-label",a),t.innerHTML=`<header class="cam-topo"><button class="cam-voltar" type="button" aria-label="Voltar">${o('<path d="M19 12H5M12 19l-7-7 7-7"/>')}</button><span>${a}</span></header>\n      <div class="cam-aviso" id="bd" role="status" aria-live="polite">Abrindo a câmera…</div>\n      <div class="cam-meio"><div class="cam-oval" id="bo"><video id="bv" autoplay playsinline muted></video><div class="bio-flash"></div></div><div class="cam-prog" aria-hidden="true"><i id="bp"></i></div></div>\n      <div class="cam-base"><button class="btn cam-acao hidden" type="button"></button><span class="sp"></span>\n        <button class="cam-bt" type="button" id="cam-troca">${o('<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/>')}<span>Câmera</span></button>\n        <button class="cam-bt" type="button" id="cam-som" aria-pressed="false">${o('<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>')}<span>Som</span></button></div>`,document.body.appendChild(t);const s=t.querySelector("#bv"),i=t.querySelector("#bd"),n=t.querySelector("#bo"),r=t.querySelector("#cam-som"),d=t.querySelector(".cam-acao");let l=null,c=!0,p="1"===localStorage.getItem("nexum:som"),m="",u=0,v=!1,b=null;const f=()=>{r.setAttribute("aria-pressed",p),r.classList.toggle("on",p)};f();const h=a=>{if(p&&window.speechSynthesis&&a!==m&&!(Date.now()-u<1400)){m=a,u=Date.now();try{speechSynthesis.cancel();const e=new SpeechSynthesisUtterance(a.replace(/^Desafio \d+ de \d+: /,""));e.lang="pt-BR",e.rate=1.05,speechSynthesis.speak(e)}catch(a){self.__eng&&__eng(a)}}},g={el:t,v:s,msg(a){i.textContent!==a&&(i.textContent=a),h(a)},oval(a){n.className="cam-oval"+("ok"===a?" ok":"")},prog(a){const e=t.querySelector("#bp");e&&(e.style.width=a+"%")},acao(a,e){d.textContent=a,d.classList.remove("hidden"),d.onclick=e},async abrirCamera(a="user"){const e=await navigator.mediaDevices.getUserMedia({video:{facingMode:a,width:{ideal:640},height:{ideal:480}},audio:!1});v?e.getTracks().forEach((a=>a.stop())):(l&&l.getTracks().forEach((a=>a.stop())),l=e,c="user"===a,s.classList.toggle("traseira",!c),s.srcObject=l,await BIO.esperarVideo(s),b||(b=BIO.previa(s,n)))},fechar(){if(!v){v=!0,b&&b(),l&&l.getTracks().forEach((a=>a.stop()));try{window.speechSynthesis&&speechSynthesis.cancel()}catch(a){self.__eng&&__eng(a)}document.removeEventListener("keydown",$),t.remove()}}},$=a=>{"Escape"===a.key&&e&&e()};return document.addEventListener("keydown",$),t.querySelector(".cam-voltar").onclick=()=>e&&e(),t.querySelector("#cam-troca").onclick=async()=>{try{await g.abrirCamera(c?"environment":"user")}catch(a){g.msg("Este aparelho não tem outra câmera disponível.")}},r.onclick=()=>{if(p=!p,localStorage.setItem("nexum:som",p?"1":"0"),f(),m="",u=0,p)h(i.textContent);else try{speechSynthesis.cancel()}catch(a){self.__eng&&__eng(a)}},setTimeout((()=>t.querySelector(".cam-voltar").focus()),30),g},capturar:({titulo:a="Tire sua foto",amostras:e=3,desafios:o=2,timeout:t=5e4}={})=>new Promise((async s=>{let i=!1;const n=BIO.tela({titulo:a,onCancelar:()=>r(null)}),r=a=>{i||(i=!0,n.fechar(),s(a))};n.msg("Abrindo a câmera…");const d=BIO.carregar();try{await n.abrirCamera("user")}catch(a){return r({erro:"camera",descs:[]})}if(i)return;window.faceapi&&faceapi.nets.faceRecognitionNet.isLoaded||n.msg("Preparando o reconhecimento facial…");try{await Promise.race([d,new Promise(((a,e)=>setTimeout((()=>e(new Error("tempo"))),9e4)))])}catch(a){return r({erro:"modelo",descs:[]})}if(i)return;const l=await BIO.sessao(n.v,{desafios:o,amostras:e,timeout:t,parar:()=>i,ui:{msg:a=>n.msg(a),oval:a=>n.oval(a),prog:a=>n.prog(a)}});l&&r(l)}))};
+window.BIO=BIO;
+</script>
+<script>
+/* NEXUM Ponto (14/12): app só de ponto para o celular (ou tablet) da loja.
+   - Instala pelo link rh.nexumdp.com.br/ponto.html. Entra uma vez com um login do RH e escolhe a loja.
+   - O funcionário bate pelo rosto (mesmo reconhecimento e mesma prova de vida do totem) ou mostrando a
+     carteirinha digital do Portal (QR que muda a cada 30 segundos, então print não vale) ou o crachá.
+   - Antes de qualquer batida, o app confere a localização do aparelho com a da loja (raio cadastrado no RH).
+     Fora da loja, sem GPS ou com localização imprecisa, o ponto não é registrado.
+   - É leve de propósito: só carrega a configuração, os funcionários e os rostos (o totem do RH abria o sistema
+     inteiro, com todas as fotos de ponto, e deixava a câmera analisando o tempo todo). A câmera só liga no toque.
+   - Hora oficial: a do servidor NEXUM, no fuso da empresa. As marcações seguem o formato do RH e do Portal. */
+(function () {
+  'use strict';
+  const FIREBASE_CONFIG = { apiKey: 'AIzaSyDdcLJdO2qnmiGsR1EsKFu-uJfs4FRNvA4', authDomain: 'nexum-30044.firebaseapp.com', projectId: 'nexum-30044', storageBucket: 'nexum-30044.firebasestorage.app', messagingSenderId: '988792881104', appId: '1:988792881104:web:c0517c2b62b6e9f14603d5' };
+  const SERVIDOR = 'https://nexumrh.wevellenerrera21.workers.dev';
+  const DEMO = location.hash === '#demo';
+  const CH = { loja: 'nxp:loja', recentes: 'nxp:recentes', camera: 'nxp:camera' };
+  const ROT = ['Entrada', 'Saída para o intervalo', 'Volta do intervalo', 'Saída'];
+  const A = { tid: null, perfil: null, tenant: null, cfg: {}, colab: [], faces: [], unsubs: [], geo: null, geoErr: '', geoWatch: null, ocupado: false, dif: null, difEm: 0, cracha: false, backend: '' };
+  window.__NXP = A; // usado pelos testes
+
+  // ---------- utilidades ----------
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  const minutos = (h) => { const [a, b] = String(h).split(':').map(Number); return a * 60 + b; };
+  const primeiro = (n) => String(n || '').trim().split(/\s+/)[0] || '';
+  const ler = (k, p) => { try { const v = localStorage.getItem(k); return v == null ? p : JSON.parse(v); } catch (e) { return p; } };
+  const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } };
+  window.colabById = (id) => A.colab.find((c) => c.id === id); // o reconhecimento facial usa para ignorar desligados
+  async function sha(txt) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+    return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  const distM = (a, e) => { const o = (x) => x * Math.PI / 180, t = o(e.lat - a.lat), s = o(e.lng - a.lng), i = Math.sin(t / 2) ** 2 + Math.cos(o(a.lat)) * Math.cos(o(e.lat)) * Math.sin(s / 2) ** 2; return 12742e3 * Math.asin(Math.sqrt(i)); };
+  const fmtDist = (m) => (m >= 1000 ? `${(m / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km` : `${Math.round(m)} m`);
+
+  // ícones (sem emoji)
+  const IC = {
+    rosto: '<circle cx="12" cy="10" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/>',
+    qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
+    pino: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    ok: '<path d="M5 12l4 4 10-10"/>',
+    alerta: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/>',
+    voltar: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+    camera: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/>',
+    baixar: '<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>',
+    relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  };
+  const ico = (n, t) => `<svg width="${t || 22}" height="${t || 22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
+
+  // ---------- formato dos dados do NEXUM (o mesmo do RH: listas com objetos viram texto) ----------
+  const _aa = (a) => (Array.isArray(a) ? a.some((x) => Array.isArray(x) || _aa(x)) : !(!a || typeof a !== 'object') && Object.values(a).some(_aa));
+  const _ts = (a) => { if (a && typeof a.toDate === 'function') return a.toDate().toISOString(); if (Array.isArray(a)) return a.map(_ts); if (a && typeof a === 'object') { const e = {}; for (const k in a) e[k] = _ts(a[k]); return e; } return a; };
+  const encVal = (v) => (_aa(v) ? '\x01J' + JSON.stringify(v) : JSON.parse(JSON.stringify(v)));
+  const enc = (o) => { const e = {}; for (const k in o) if (o[k] !== undefined) e[k] = encVal(o[k]); return e; };
+  const dec = (o) => { const e = {}; for (const k in o) { const t = o[k]; e[k] = typeof t === 'string' && t.startsWith('\x01J') ? JSON.parse(t.slice(2)) : _ts(t); } return e; };
+
+  // ---------- hora oficial (servidor) no fuso da empresa ----------
+  const fuso = () => { try { const f = A.cfg && A.cfg.nx && A.cfg.nx.fuso; if (f) { new Intl.DateTimeFormat('pt-BR', { timeZone: f }); return f; } } catch (e) { /* fuso inválido */ } return 'America/Sao_Paulo'; };
+  function partes(d) {
+    const o = {};
+    try { new Intl.DateTimeFormat('en-CA', { timeZone: fuso(), year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(d).forEach((p) => { o[p.type] = p.value; }); } catch (e) { return null; }
+    if (o.hour === '24') o.hour = '00';
+    return o;
+  }
+  const hhmm = (d) => { const o = partes(d); return o ? `${o.hour}:${o.minute}` : d.toTimeString().slice(0, 5); };
+  const diaIso = (d) => { const o = partes(d); return o ? `${o.year}-${o.month}-${o.day}` : d.toISOString().slice(0, 10); };
+  const agora = () => new Date(Date.now() + (A.dif || 0) * 1000);
+  async function acertarHora() {
+    if (DEMO) { A.dif = 0; A.difEm = Date.now(); return; }
+    try {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 5000), t0 = Date.now();
+      const r = await fetch(SERVIDOR + '/saude', { signal: c.signal, cache: 'no-store' });
+      const t1 = Date.now(); clearTimeout(t);
+      const j = await r.json();
+      if (j && j.agora && isFinite(Date.parse(j.agora))) { A.dif = Math.round((Date.parse(j.agora) - (t0 + t1) / 2) / 1000); A.difEm = Date.now(); return; }
+    } catch (e) { /* tenta pelo login */ }
+    try {
+      const u = A.auth && A.auth.currentUser;
+      if (u) { const t0 = Date.now(), tk = await u.getIdToken(true), t1 = Date.now(); const iat = JSON.parse(atob(tk.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).iat; if (isFinite(iat)) { A.dif = Math.round(iat - (t0 + t1) / 2000); A.difEm = Date.now(); } }
+    } catch (e) { /* fica com a hora do aparelho */ }
+  }
+  async function horaOficial() {
+    if (A.dif == null || Date.now() - A.difEm > 10 * 60000) await acertarHora();
+    const ap = new Date();
+    return { data: new Date(ap.getTime() + (A.dif || 0) * 1000), aparelho: ap, dif: A.dif, fonte: A.dif == null ? 'aparelho' : 'servidor' };
+  }
+
+  // ---------- loja e localização ----------
+  const temCoord = (l) => l && isFinite(+l.lat) && +l.lat && isFinite(+l.lng) && +l.lng;
+  const lojas = () => (A.cfg.lojas || []).filter((l) => l && l.id);
+  const lojaAtual = () => lojas().find((l) => String(l.id) === String(ler(CH.loja, '')));
+  function vigiarGeo() {
+    if (!navigator.geolocation || A.geoWatch != null) return;
+    try {
+      A.geoWatch = navigator.geolocation.watchPosition((p) => {
+        A.geo = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0), ts: Date.now() }; A.geoErr = ''; pintarLocal();
+      }, (e) => { A.geoErr = e && e.code === 1 ? 'negado' : 'falhou'; pintarLocal(); }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+    } catch (e) { A.geoErr = 'falhou'; }
+  }
+  function pegarGeo(ms) {
+    return new Promise((res) => {
+      if (!navigator.geolocation) { A.geoErr = 'sem'; return res(null); }
+      const t = setTimeout(() => res(null), ms + 500);
+      navigator.geolocation.getCurrentPosition((p) => { clearTimeout(t); A.geo = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0), ts: Date.now() }; A.geoErr = ''; res(A.geo); },
+        (e) => { clearTimeout(t); A.geoErr = e && e.code === 1 ? 'negado' : 'falhou'; res(null); }, { enableHighAccuracy: true, timeout: ms, maximumAge: 10000 });
+    });
+  }
+  // devolve {ok, estado, msg, geo, cerca}
+  function avaliarLocal(g) {
+    const lj = lojaAtual();
+    if (!lj) return { ok: false, estado: 'sem', msg: 'Escolha a loja deste aparelho nos ajustes.' };
+    if (!temCoord(lj)) return { ok: false, estado: 'sem', msg: `A ${lj.nome} não tem localização cadastrada. No RH: Configurações > Lojas > Editar > "Estou na loja agora".` };
+    if (!g) {
+      if (A.geoErr === 'negado') return { ok: false, estado: 'sem', msg: 'A localização está bloqueada neste aparelho. Ligue o GPS e permita a localização para este site nas configurações do navegador.' };
+      return { ok: false, estado: 'sem', msg: 'Não consegui a localização do aparelho. Confira se o GPS está ligado e tente de novo perto da porta ou de uma janela.' };
+    }
+    const raio = Math.max(30, +lj.raio || 150), d = distM(g, { lat: +lj.lat, lng: +lj.lng }), acc = Math.round(g.acc || 0);
+    const cerca = { loja: lj.nome, dist: Math.round(d), dentro: false, raio };
+    if (acc > 400) return { ok: false, estado: 'impreciso', msg: `A localização está imprecisa agora (margem de ${fmtDist(acc)}). Ligue o GPS no modo de alta precisão e o Wi-Fi, e tente de novo.`, cerca, d, acc };
+    if (d > raio + Math.min(acc, 100)) return { ok: false, estado: 'fora', msg: `Este aparelho está a ${fmtDist(d)} da ${lj.nome}. O ponto só pode ser batido dentro da loja.`, cerca, d, acc };
+    cerca.dentro = true;
+    return { ok: true, estado: 'ok', geo: { lat: +g.lat.toFixed(6), lng: +g.lng.toFixed(6), acc }, cerca, d, acc };
+  }
+  async function conferirLocal() {
+    let g = A.geo;
+    if (!g || Date.now() - g.ts > 60000 || g.acc > 100) g = (await pegarGeo(12000)) || (g && Date.now() - g.ts < 180000 ? g : null);
+    return avaliarLocal(g);
+  }
+  function pintarLocal() {
+    const el = $('#nx-local'); if (!el) return;
+    const r = avaliarLocal(A.geo && Date.now() - A.geo.ts < 180000 ? A.geo : null);
+    const lj = lojaAtual();
+    let txt = '', cls = '';
+    if (r.ok) { txt = `Na loja · ${fmtDist(r.d)} do ponto marcado`; cls = 'ok'; }
+    else if (r.estado === 'fora') { txt = `Fora da loja · ${fmtDist(r.d)} da ${lj ? lj.nome : 'loja'}`; cls = 'bad'; }
+    else if (r.estado === 'impreciso') { txt = `Localização imprecisa (margem de ${fmtDist(r.acc)})`; cls = 'warn'; }
+    else if (lj && !temCoord(lj)) { txt = 'Loja sem localização cadastrada no RH'; cls = 'bad'; }
+    else { txt = A.geoErr === 'negado' ? 'Localização bloqueada: toque para permitir' : 'Procurando a localização…'; cls = 'warn'; }
+    el.className = 'nx-chip ' + cls;
+    el.innerHTML = `${ico('pino', 16)}<span>${esc(txt)}</span>`;
+  }
+
+  // ---------- telas ----------
+  const raiz = () => $('#app');
+  function topo(extra) {
+    const lj = lojaAtual();
+    return `<header class="nx-top"><img src="icon-192.png" alt="" class="nx-logo"><div class="nx-marca"><b>NEXUM</b><span>Ponto</span></div><span class="nx-sp"></span>${extra || ''}${lj ? `<span class="nx-loja">${esc(lj.nome)}</span>` : ''}</header>`;
+  }
+  function telaCarregando(msg) { raiz().innerHTML = `${topo()}<main class="nx-centro"><div class="nx-spin" aria-hidden="true"></div><p role="status">${esc(msg || 'Abrindo…')}</p></main>`; }
+  function telaErro(msg, botao, acao) {
+    raiz().innerHTML = `${topo()}<main class="nx-centro"><div class="nx-ic bad">${ico('alerta', 34)}</div><p class="nx-txt" role="alert">${esc(msg)}</p>${botao ? `<button class="nx-btn" id="nx-e">${esc(botao)}</button>` : ''}</main>`;
+    if (botao) $('#nx-e').onclick = acao;
+  }
+
+  function telaLogin(msg) {
+    raiz().innerHTML = `${topo()}<main class="nx-centro"><form class="nx-card" id="nx-f" autocomplete="on">
+<h1>Celular de ponto</h1><p class="nx-hint">Entre uma vez com um login do RH da empresa. Depois, este aparelho fica só com o ponto.</p>
+<label for="nx-em">E-mail do RH</label><input id="nx-em" type="email" autocomplete="username" required>
+<label for="nx-se">Senha</label><input id="nx-se" type="password" autocomplete="current-password" required>
+<p class="nx-err" id="nx-er" role="alert">${esc(msg || '')}</p>
+<button class="nx-btn" type="submit">Entrar</button>
+<p class="nx-hint" style="margin-top:14px">Dica: crie no RH um usuário só para o celular da loja (perfil Gestor), assim a senha do administrador não fica no aparelho.</p></form></main>`;
+    $('#nx-f').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const b = $('#nx-f button'); b.disabled = true; $('#nx-er').textContent = '';
+      try { await A.auth.signInWithEmailAndPassword($('#nx-em').value.trim(), $('#nx-se').value); }
+      catch (e) { $('#nx-er').textContent = erroFB(e); b.disabled = false; }
+    };
+  }
+  function erroFB(e) {
+    const c = (e && e.code) || '';
+    return ({ 'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/invalid-login-credentials': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'Senha incorreta.', 'auth/user-not-found': 'Usuário não encontrado.', 'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.', 'auth/network-request-failed': 'Sem internet. Confira o Wi-Fi ou os dados móveis.', 'permission-denied': 'Sem permissão. A licença pode estar vencida ou este login não pode registrar ponto.', unavailable: 'Sem conexão com o servidor. Tente de novo.' })[c] || ('Erro: ' + ((e && e.message) || c));
+  }
+
+  async function api(rota, corpo) {
+    const u = A.auth.currentUser, h = { 'Content-Type': 'application/json' };
+    if (u) h.Authorization = 'Bearer ' + (await u.getIdToken());
+    const r = await fetch(SERVIDOR + rota, { method: 'POST', headers: h, body: JSON.stringify(corpo || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((j.error && j.error.message) || 'O servidor não respondeu.');
+    return j;
+  }
+  function telaCodigo(email) {
+    return new Promise((res) => {
+      raiz().innerHTML = `${topo()}<main class="nx-centro"><form class="nx-card" id="nx-cf"><h1>Verificação em duas etapas</h1>
+<p class="nx-hint" id="nx-cm">A empresa pede um código a cada entrada. Ele chega no e-mail ${esc(email || '')}.</p>
+<label for="nx-cc">Código de 6 números</label><input id="nx-cc" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+<p class="nx-err" id="nx-ce" role="alert"></p><button class="nx-btn" type="submit">Entrar</button>
+<div class="nx-linha"><button type="button" class="nx-btn sec" id="nx-cr">Mandar outro código</button><button type="button" class="nx-btn sec" id="nx-cs">Sair</button></div></form></main>`;
+      const enviar = async () => { $('#nx-ce').textContent = ''; try { const r = await api('/api/dupla/enviar', { sistema: 'rh' }); $('#nx-cm').textContent = `Mandamos um código para ${r.para}. Ele vale por 10 minutos.`; } catch (e) { $('#nx-ce').textContent = e.message; } };
+      $('#nx-cr').onclick = enviar; $('#nx-cs').onclick = () => A.auth.signOut();
+      $('#nx-cf').onsubmit = async (ev) => {
+        ev.preventDefault(); const c = $('#nx-cc').value.replace(/\D/g, '');
+        if (c.length !== 6) { $('#nx-ce').textContent = 'Digite os 6 números do código.'; return; }
+        try { await api('/api/dupla/confirmar', { sistema: 'rh', codigo: c }); res(true); } catch (e) { $('#nx-ce').textContent = e.message || 'Código não conferido.'; }
+      };
+      enviar();
+    });
+  }
+
+  function telaLoja() {
+    const ls = lojas();
+    if (!ls.length) return telaErro('Nenhuma loja cadastrada. No RH, cadastre a loja com a localização no mapa (Configurações > Lojas) e abra este app de novo.', 'Tentar de novo', () => location.reload());
+    const atual = ler(CH.loja, '');
+    raiz().innerHTML = `${topo()}<main class="nx-centro"><div class="nx-card"><h1>Qual loja é esta?</h1><p class="nx-hint">O ponto só é aceito quando este aparelho estiver dentro do raio da loja escolhida.</p>
+<div class="nx-lista">${ls.map((l) => `<button class="nx-opcao${String(l.id) === String(atual) ? ' on' : ''}" data-l="${esc(l.id)}" ${temCoord(l) ? '' : 'disabled'}><b>${esc(l.nome)}</b><span>${temCoord(l) ? `Raio de ${Math.max(30, +l.raio || 150)} m` : 'Sem localização no RH: cadastre em Configurações > Lojas'}</span></button>`).join('')}</div></div></main>`;
+    raiz().querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => { gravar(CH.loja, b.dataset.l); telaInicio(); }; });
+  }
+
+  let relogioT = null;
+  function telaInicio() {
+    if (!lojaAtual() || !temCoord(lojaAtual())) return telaLoja();
+    const recentes = ler(CH.recentes, []).filter((r) => r.dia === diaIso(agora())).slice(0, 5);
+    raiz().innerHTML = `${topo(`<button class="nx-ib" id="nx-aj" aria-label="Ajustes">${ico('engrenagem')}</button>`)}
+<main class="nx-inicio"><div class="nx-hora" id="nx-h" aria-live="off"></div><div class="nx-data" id="nx-d"></div>
+<button class="nx-chip warn" id="nx-local" type="button"></button>
+<div class="nx-acoes"><button class="nx-grande" id="nx-rosto">${ico('rosto', 40)}<b>Bater pelo rosto</b><span>Olhe para a câmera</span></button>
+<button class="nx-grande sec" id="nx-qr">${ico('qr', 40)}<b>Ler a carteirinha</b><span>QR do Portal ou crachá</span></button></div>
+<div id="nx-aviso"></div>
+${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho</h2><ul>${recentes.map((r) => `<li><b>${esc(r.nome)}</b><span>${esc(r.rot)} · ${esc(r.h)}</span></li>`).join('')}</ul></section>` : ''}
+<p class="nx-rodape">Hora oficial do servidor NEXUM · ${fuso() === 'America/Sao_Paulo' ? 'horário de Brasília' : esc(fuso().split('/').pop().replace(/_/g, ' '))}</p></main>`;
+    const tic = () => { const d = agora(), o = partes(d); const h = $('#nx-h'); if (!h) return clearInterval(relogioT); h.textContent = o ? `${o.hour}:${o.minute}:${o.second}` : d.toLocaleTimeString('pt-BR'); const dt = d.toLocaleDateString('pt-BR', { timeZone: fuso(), weekday: 'long', day: 'numeric', month: 'long' }); $('#nx-d').textContent = dt.charAt(0).toUpperCase() + dt.slice(1); };
+    clearInterval(relogioT); tic(); relogioT = setInterval(tic, 1000);
+    $('#nx-rosto').onclick = () => bater('rosto');
+    $('#nx-qr').onclick = () => bater('qr');
+    $('#nx-aj').onclick = ajustes;
+    $('#nx-local').onclick = async () => { await pegarGeo(12000); pintarLocal(); };
+    pintarLocal(); vigiarGeo(); avisos();
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { /* sem wake lock */ }
+  }
+  function avisos() {
+    const el = $('#nx-aviso'); if (!el) return;
+    const m = [];
+    if (A.instalar) m.push(`<button class="nx-btn sec" id="nx-inst">${ico('baixar', 18)} Instalar o app neste aparelho</button>`);
+    if (A.backend === 'cpu') m.push('<p class="nx-hint">Este aparelho está sem aceleração de vídeo, então o rosto pode demorar. A carteirinha continua rápida.</p>');
+    if (!((A.cfg.nx || {}).totemPin)) m.push('<p class="nx-hint">Sem senha de saída: qualquer pessoa pode trocar a loja ou sair. Crie a senha no RH em Ponto > Tablet só de ponto.</p>');
+    el.innerHTML = m.join('');
+    const bi = $('#nx-inst'); if (bi) bi.onclick = async () => { try { A.instalar.prompt(); await A.instalar.userChoice; } catch (e) { /* segue */ } A.instalar = null; avisos(); };
+  }
+
+  // ---------- ajustes (protegidos pela senha de saída do totem) ----------
+  async function pedirSenha() {
+    const h = (A.cfg.nx || {}).totemPin;
+    if (!h) return true;
+    return new Promise((res) => {
+      const d = document.createElement('div'); d.className = 'nx-ov';
+      d.innerHTML = `<form class="nx-card" id="nx-pf"><h1>Senha de saída</h1><p class="nx-hint">A mesma senha do tablet de ponto, criada pelo RH.</p><input id="nx-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" class="nx-pin" aria-label="Senha de saída"><p class="nx-err" id="nx-pe" role="alert"></p><div class="nx-linha"><button type="button" class="nx-btn sec" id="nx-pv">Voltar</button><button class="nx-btn" type="submit">Continuar</button></div></form>`;
+      document.body.appendChild(d); $('#nx-pin', d).focus();
+      let erros = 0;
+      $('#nx-pv', d).onclick = () => { d.remove(); res(false); };
+      $('#nx-pf', d).onsubmit = async (ev) => {
+        ev.preventDefault();
+        if ((await sha('nx-totem:' + $('#nx-pin', d).value.replace(/\D/g, ''))) === h) { d.remove(); return res(true); }
+        erros++; $('#nx-pin', d).value = ''; $('#nx-pe', d).textContent = erros >= 3 ? 'Senha errada. Peça a senha ao RH.' : 'Senha errada.';
+      };
+    });
+  }
+  async function ajustes() {
+    if (!(await pedirSenha())) return;
+    const d = document.createElement('div'); d.className = 'nx-ov';
+    d.innerHTML = `<div class="nx-card"><h1>Ajustes do aparelho</h1><p class="nx-hint">Login: ${esc((A.perfil && A.perfil.email) || '')}</p>
+<button class="nx-btn" id="nx-a1">Trocar a loja</button><button class="nx-btn sec" id="nx-a2">Atualizar os rostos e funcionários</button><button class="nx-btn sec" id="nx-a3">Sair deste aparelho</button><button class="nx-btn sec" id="nx-a4">Fechar</button></div>`;
+    document.body.appendChild(d);
+    $('#nx-a1', d).onclick = () => { d.remove(); telaLoja(); };
+    $('#nx-a2', d).onclick = () => { d.remove(); location.reload(); };
+    $('#nx-a3', d).onclick = async () => { d.remove(); localStorage.removeItem(CH.loja); if (DEMO) return location.reload(); await A.auth.signOut(); };
+    $('#nx-a4', d).onclick = () => d.remove();
+  }
+
+  // ---------- câmera ----------
+  function telaCamera(tipo) {
+    const d = document.createElement('div'); d.className = 'nx-cam'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', tipo === 'rosto' ? 'Ponto pelo rosto' : 'Ponto pela carteirinha');
+    d.innerHTML = `<div class="nx-cam-top"><button class="nx-ib" id="nx-cx" aria-label="Voltar">${ico('voltar')}</button><b>${tipo === 'rosto' ? 'Ponto pelo rosto' : 'Mostre a carteirinha'}</b><span class="nx-sp"></span><button class="nx-ib" id="nx-ct" aria-label="Trocar câmera">${ico('camera')}</button></div>
+<div class="nx-vid ${tipo}"><video id="nx-v" autoplay playsinline muted></video>${tipo === 'rosto' ? '<div class="nx-oval" id="nx-o"></div>' : '<div class="nx-mira"></div>'}<div class="bio-flash"></div></div>
+<div class="nx-msg" id="nx-m" role="status" aria-live="polite">Abrindo a câmera…</div><div class="nx-prog" aria-hidden="true"><i id="nx-p"></i></div>`;
+    document.body.appendChild(d);
+    const v = $('#nx-v', d);
+    const cam = { el: d, v, fechado: false, stream: null, frente: ler(CH.camera, 'user') !== 'environment' };
+    cam.msg = (t, c) => { const m = $('#nx-m', d); if (m) { if (m.textContent !== t) m.textContent = t; m.className = 'nx-msg' + (c ? ' ' + c : ''); } };
+    cam.oval = (s) => { const o = $('#nx-o', d); if (o) o.className = 'nx-oval' + (s === 'ok' ? ' ok' : ''); };
+    cam.prog = (p) => { const i = $('#nx-p', d); if (i) i.style.width = p + '%'; };
+    cam.abrir = async () => {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cam.frente ? 'user' : 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      if (cam.fechado) { s.getTracks().forEach((t) => t.stop()); return; }
+      if (cam.stream) cam.stream.getTracks().forEach((t) => t.stop());
+      cam.stream = s; v.srcObject = s; v.classList.toggle('traseira', !cam.frente);
+      await BIO.esperarVideo(v);
+    };
+    cam.fechar = () => { if (cam.fechado) return; cam.fechado = true; if (cam.stream) cam.stream.getTracks().forEach((t) => t.stop()); d.remove(); };
+    $('#nx-cx', d).onclick = () => { cam.cancelado = true; cam.fechar(); A.ocupado = false; }; // libera um novo toque na hora
+    $('#nx-ct', d).onclick = async () => { cam.frente = !cam.frente; gravar(CH.camera, cam.frente ? 'user' : 'environment'); try { await cam.abrir(); } catch (e) { cam.msg('Este aparelho não tem outra câmera.', 'bad'); } };
+    return cam;
+  }
+
+  // ---------- batida ----------
+  const recentes = {};
+  async function bater(tipo) {
+    if (A.ocupado) return;
+    A.ocupado = true;
+    try {
+      const btn = $(tipo === 'rosto' ? '#nx-rosto' : '#nx-qr'); if (btn) btn.classList.add('esp');
+      // 1) localização do aparelho, antes de tudo
+      const loc = await conferirLocal();
+      pintarLocal();
+      if (btn) btn.classList.remove('esp');
+      if (!loc.ok) { aviso('bad', 'Ponto não registrado', loc.msg); falar('Ponto não registrado. ' + (loc.estado === 'fora' ? 'Este aparelho está fora da loja.' : 'Confira a localização.')); return; }
+      if (tipo === 'rosto') await porRosto(loc); else await porQR(loc);
+    } catch (e) { console.error(e); aviso('bad', 'Erro', (e && e.message) || String(e)); }
+    finally { A.ocupado = false; }
+  }
+
+  function facesOk() { return A.faces.filter((f) => f && f.status === 'aprovado' && f.vivo === true && (f.descs || []).length && colabById(f.colabId) && colabById(f.colabId).status !== 'desligado'); }
+  async function registrarFalha(motivo, foto, dist, colabId) {
+    try { await A.db.falha({ id: uid(), colabId: colabId || null, em: new Date().toISOString(), motivo, dist: dist != null && isFinite(dist) ? +dist.toFixed(3) : null, foto: foto || null }); } catch (e) { /* não atrapalha a tela */ }
+  }
+
+  async function porRosto(loc) {
+    const bio = A.cfg.bio || {}, revisar = bio.falha === 'revisar';
+    BIO.setRigor(bio.rigor);
+    const lista = facesOk();
+    if (!lista.length) return aviso('bad', 'Nenhum rosto liberado', 'O RH ainda não aprovou nenhum rosto com prova de vida (Ponto Biométrico > Biometria). Use a carteirinha.');
+    const cam = telaCamera('rosto');
+    const modelo = BIO.carregar();
+    try { await cam.abrir(); } catch (e) { cam.fechar(); return aviso('bad', 'Câmera indisponível', 'Libere a câmera para este site nas configurações do navegador.'); }
+    if (cam.fechado) return;
+    if (!(window.faceapi && faceapi.nets.faceRecognitionNet.isLoaded)) cam.msg('Preparando o reconhecimento facial…');
+    try { await Promise.race([modelo, espera(90000).then(() => { throw new Error('tempo'); })]); } catch (e) { cam.fechar(); return aviso('bad', 'Reconhecimento facial não carregou', 'Confira a internet e tente de novo, ou use a carteirinha.'); }
+    marcarBackend();
+    if (cam.fechado) return;
+    const o = await BIO.sessao(cam.v, { desafios: 1, amostras: 2, timeout: 30000, parar: () => cam.fechado, ui: { msg: (t) => cam.msg(t), oval: cam.oval, prog: cam.prog } });
+    if (cam.fechado || o === null) return cam.fechar();
+    if (o.erro === 'modelo') { cam.fechar(); return aviso('bad', 'Reconhecimento facial falhou', 'Feche e abra o app de novo.'); }
+    if (o.erro === 'rosto' || !o.descs.length) { cam.fechar(); return aviso('bad', 'Rosto não encontrado', 'Fique de frente para a câmera, num lugar com boa luz, e tente de novo.'); }
+    if (!o.vivo || o.erro) {
+      cam.fechar();
+      registrarFalha(o.erro === 'troca' ? 'Troca de rosto durante a verificação no celular de ponto' : 'Prova de vida não concluída no celular de ponto (possível foto ou vídeo)', o.foto);
+      return aviso('bad', 'Não foi possível confirmar', 'Siga o movimento pedido na tela e tente de novo.');
+    }
+    const t = BIO.identificar(o.descs, lista);
+    if (!t || !(t.ok || (t.duvidoso && revisar))) {
+      cam.fechar();
+      registrarFalha(t && t.ambiguo ? 'Rosto parecido com mais de uma pessoa no celular de ponto' : 'Rosto não reconhecido no celular de ponto', o.foto, t && t.dist);
+      return aviso('bad', 'Rosto não reconhecido', 'Tente de novo, use a carteirinha do Portal ou procure o RH.');
+    }
+    const c = colabById(t.f.colabId);
+    cam.msg('Registrando…', 'ok');
+    const ev = { origem: 'totem', metodo: 'rosto', aparelho: 'Celular de ponto · ' + loc.cerca.loja, loja: loc.cerca.loja, foto: o.foto, semFoto: !o.foto, geo: loc.geo, cerca: loc.cerca, bio: { status: t.ok ? 'ok' : 'duvidoso', dist: +t.dist.toFixed(3), vivo: true, desafios: o.desafios }, revisao: t.ok ? null : 'Reconhecimento com baixa confiança no celular de ponto', por: (A.perfil && A.perfil.nome) || '' };
+    await concluir(cam, c, ev, o.foto);
+  }
+
+  // carteirinha digital do Portal (N + código + 6 números que mudam a cada 30 s) ou crachá impresso (C + código + versão)
+  const crachaCfg = () => Object.assign({ impresso: true, foto: true }, A.cfg.cracha || {});
+  async function totp(seg, passo) {
+    const k = await crypto.subtle.importKey('raw', new Uint8Array(seg.match(/../g).map((x) => parseInt(x, 16))), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const a = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(String(passo))));
+    return String((((a[0] << 24) >>> 0) + (a[1] << 16) + (a[2] << 8) + a[3]) % 1e6).padStart(6, '0');
+  }
+  async function validarCodigo(bruto) {
+    const e = String(bruto || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''), cf = crachaCfg();
+    const m = e.match(/^N([A-Z0-9]{6})(\d{6})$/) || e.match(/^C([A-Z0-9]{6})(\d{1,3})$/);
+    if (!m) return { erro: 'Código não reconhecido. Use a carteirinha digital do Portal ou o crachá NEXUM.' };
+    const c = A.colab.find((x) => x.cracha && x.cracha.cod === m[1]);
+    if (!c) return { erro: 'Carteirinha de outra empresa ou desativada.' };
+    if (c.status === 'desligado') return { erro: `${primeiro(c.nome)} está desligado(a).`, c };
+    if (e[0] === 'C') {
+      if (!cf.impresso) return { erro: 'Esta empresa só aceita a carteirinha digital. Abra a carteirinha no Portal.', c };
+      return +m[2] !== +(c.cracha.v || 1) ? { erro: 'Crachá antigo: o código foi trocado. Peça um crachá novo ao RH.', c } : { c, tipo: 'impresso' };
+    }
+    const passo = Math.floor(Date.now() / 3e4);
+    for (const d of [0, -1, 1, -2, 2]) if ((await totp(c.cracha.seg, passo + d)) === m[2]) return { c, tipo: 'digital' };
+    return { erro: 'Código vencido. Abra a carteirinha de novo no celular (print não vale).', c };
+  }
+  const libs = {};
+  function script(src, nome) {
+    if (window[nome]) return Promise.resolve(window[nome]);
+    return libs[src] || (libs[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(window[nome]); s.onerror = () => { libs[src] = null; rej(new Error('download')); }; document.head.appendChild(s); }));
+  }
+  const pareceCodigo = (t) => /^[NC][A-HJ-NP-Z2-9]{6}\d{1,6}$/.test(String(t || '').trim().toUpperCase());
+  async function porQR(loc) {
+    const cam = telaCamera('qr');
+    try { await cam.abrir(); } catch (e) { cam.fechar(); return aviso('bad', 'Câmera indisponível', 'Libere a câmera para este site nas configurações do navegador.'); }
+    cam.msg('Mostre o QR da carteirinha digital (Portal > Carteirinha digital) ou o crachá, a um palmo da câmera.');
+    let det = null, zx = null, n = 0;
+    if ('BarcodeDetector' in window) { try { const fs = await BarcodeDetector.getSupportedFormats(); const f = ['qr_code', 'code_128'].filter((x) => fs.includes(x)); if (f.length) det = new BarcodeDetector({ formats: f }); } catch (e) { /* usa o jsQR */ } }
+    if (!det) script('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js', 'jsQR').catch(() => { });
+    script('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js', 'ZXing').then(() => { const h = new Map(); h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.CODE_128]); h.set(ZXing.DecodeHintType.TRY_HARDER, true); zx = new ZXing.MultiFormatReader(); zx.setHints(h); }).catch(() => { });
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    const inicio = Date.now();
+    const ler1 = async () => {
+      const v = cam.v; if (!v.videoWidth) return '';
+      const k = Math.min(1, 800 / Math.max(v.videoWidth, v.videoHeight));
+      cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k);
+      cx.drawImage(v, 0, 0, cv.width, cv.height);
+      if (det) { try { const r = (await det.detect(cv)).find((x) => pareceCodigo(x.rawValue)); if (r) return r.rawValue; } catch (e) { /* segue */ } }
+      if (window.jsQR) { const im = cx.getImageData(0, 0, cv.width, cv.height); const r = jsQR(im.data, im.width, im.height, { inversionAttempts: 'attemptBoth' }); if (r && pareceCodigo(r.data)) return r.data; }
+      if (zx && ++n % 2 === 0) { try { const t = zx.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv)))).getText(); if (pareceCodigo(t)) return t; } catch (e) { /* nada lido */ } }
+      return '';
+    };
+    while (!cam.fechado && Date.now() - inicio < 45000) {
+      const t = A.lerCodigoTeste ? A.lerCodigoTeste() : await ler1();
+      if (t) {
+        const r = await validarCodigo(t);
+        if (cam.fechado) return;
+        if (r.erro) { cam.msg(r.erro, 'bad'); vibrar(false); await espera(2200); if (!cam.fechado) cam.msg('Mostre o QR da carteirinha digital ou o crachá.'); continue; }
+        const cf = crachaCfg();
+        const foto = (cf.foto || r.tipo === 'impresso') ? BIO.foto(cam.v, 240) : '';
+        const ev = { origem: 'codigo', via: 'loja', metodo: 'qr', aparelho: 'Celular de ponto · ' + loc.cerca.loja, loja: loc.cerca.loja, cracha: r.tipo, foto: foto || '', semFoto: !foto, geo: loc.geo, cerca: loc.cerca, por: (A.perfil && A.perfil.nome) || '', revisao: r.tipo === 'impresso' && !foto ? 'Crachá impresso sem foto' : null };
+        cam.msg('Registrando…', 'ok');
+        return concluir(cam, r.c, ev, foto);
+      }
+      await espera(150);
+    }
+    if (!cam.fechado) { cam.fechar(); aviso('bad', 'Nenhum código lido', 'Aproxime a carteirinha da câmera, com o brilho da tela do celular no máximo, e tente de novo.'); }
+  }
+
+  async function concluir(cam, c, ev, foto) {
+    if (recentes[c.id] && Date.now() - recentes[c.id] < 12e4) { cam.fechar(); vibrar(true); aviso('ok', `${primeiro(c.nome)}, já registramos`, 'A batida de agora há pouco já está no ponto.'); falar(`${primeiro(c.nome)}, seu ponto já foi registrado.`); return; }
+    let r;
+    try {
+      const hs = await horaOficial();
+      Object.assign(ev, { em: hs.data.toISOString(), emAparelho: hs.aparelho.toISOString(), difSeg: hs.dif, horaFonte: hs.fonte, srv: DEMO ? null : '__SRV__' });
+      if (hs.fonte !== 'servidor') ev.revisao = [ev.revisao, 'Hora do aparelho (o servidor não respondeu)'].filter(Boolean).join('; ');
+      r = await A.db.ponto(c.id, diaIso(hs.data), hhmm(hs.data), ev);
+      r.dia = diaIso(hs.data);
+    } catch (e) {
+      cam.fechar(); vibrar(false);
+      const off = !navigator.onLine || (e && /unavailable|network/i.test(e.code || e.message || ''));
+      return aviso('bad', 'Ponto não registrado', off ? 'Sem internet. Confira o Wi-Fi ou os dados móveis e tente de novo.' : erroFB(e));
+    }
+    cam.fechar();
+    recentes[c.id] = Date.now();
+    if (r.repetido) { vibrar(true); aviso('ok', `${primeiro(c.nome)}, já registramos`, 'A batida de agora há pouco já está no ponto.'); falar(`${primeiro(c.nome)}, seu ponto já foi registrado.`); return; }
+    const rot = ROT[r.pos] || 'Marcação';
+    const lista = ler(CH.recentes, []).filter((x) => x.dia === r.dia);
+    lista.unshift({ nome: c.nome.split(' ').slice(0, 2).join(' '), rot, h: r.h, dia: r.dia });
+    gravar(CH.recentes, lista.slice(0, 20));
+    vibrar(true);
+    await recibo(c, r, rot, ev, foto);
+    const hh = +r.h.slice(0, 2), mm = +r.h.slice(3);
+    falar(`${hh < 12 ? 'Bom dia' : hh < 18 ? 'Boa tarde' : 'Boa noite'}, ${primeiro(c.nome)}. ${rot} às ${hh} ${hh === 1 ? 'hora' : 'horas'}${mm ? ' e ' + mm : ''}.`);
+    avisarPortal(c, r, rot, ev.loja);
+  }
+
+  async function recibo(c, r, rot, ev, foto) {
+    let aut = '';
+    try { aut = (await sha(`${A.tid}|${c.cpf || ''}|${r.dia}T${r.h}`)).slice(0, 32).toUpperCase().match(/.{4}/g).join('-'); } catch (e) { /* sem código */ }
+    const emp = (A.cfg.empresa || {}).nome || (A.tenant && A.tenant.nome) || '';
+    const [y, mo, da] = r.dia.split('-');
+    const d = document.createElement('div'); d.className = 'nx-ov nx-recibo'; d.setAttribute('role', 'status');
+    d.innerHTML = `<div class="nx-card ok"><div class="nx-ic ok">${ico('ok', 30)}</div>${foto ? `<img class="nx-foto" src="${foto}" alt="">` : ''}<h1>${esc(c.nome)}</h1><div class="nx-rh">${esc(r.h)}</div><div class="nx-rt">${esc(rot)} · ${da}/${mo}/${y}</div>
+<dl><div><dt>Empresa</dt><dd>${esc(emp)}</dd></div><div><dt>Local</dt><dd>${esc(ev.loja || '')}</dd></div><div><dt>Forma</dt><dd>${ev.metodo === 'rosto' ? 'Reconhecimento facial' : ev.cracha === 'impresso' ? 'Crachá' : 'Carteirinha digital'}</dd></div><div><dt>Autenticação</dt><dd class="nx-mono">${esc(aut)}</dd></div></dl>
+<p class="nx-hint">O comprovante fica no Portal do Colaborador (Ponto).</p></div>`;
+    document.body.appendChild(d);
+    d.onclick = () => d.remove();
+    setTimeout(() => d.remove(), 6500);
+    telaInicio();
+  }
+  async function avisarPortal(c, r, rot, loja) {
+    if (DEMO) return;
+    try {
+      const pub = await A.fs.doc('plataforma/publico').get();
+      const url = String((pub.exists && pub.data().asaasUrl) || '').replace(/\/+$/, '');
+      if (!url) return;
+      const tk = await A.auth.currentUser.getIdToken();
+      const [y, mo, da] = r.dia.split('-');
+      fetch(url + '/api/push', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ tid: A.tid, para: { colabs: [c.id] }, titulo: 'Ponto registrado', corpo: `${rot} às ${r.h} de ${da}/${mo}/${y}${loja ? ' · ' + loja : ''}. Toque para ver o comprovante.`, url: 'nexum_portal.html', tag: 'ponto-codigo' }) }).catch(() => { });
+    } catch (e) { /* o aviso no celular é opcional */ }
+  }
+
+  // mensagem grande sobre a tela inicial
+  function aviso(tipo, titulo, texto) {
+    const d = document.createElement('div'); d.className = 'nx-ov'; d.setAttribute('role', 'alert');
+    d.innerHTML = `<div class="nx-card ${tipo}"><div class="nx-ic ${tipo}">${ico(tipo === 'ok' ? 'ok' : 'alerta', 30)}</div><h1>${esc(titulo)}</h1><p>${esc(texto)}</p><button class="nx-btn" type="button">Entendi</button></div>`;
+    document.body.appendChild(d);
+    const fechar = () => d.remove();
+    $('button', d).onclick = fechar; setTimeout(fechar, tipo === 'ok' ? 5000 : 9000);
+    if (tipo !== 'ok') vibrar(false);
+  }
+  function vibrar(ok) { try { navigator.vibrate && navigator.vibrate(ok ? 80 : [120, 80, 120]); } catch (e) { /* sem vibração */ } }
+  function falar(t) {
+    if (A.cfg.totemVoz === false || !window.speechSynthesis) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = 1.02; const v = speechSynthesis.getVoices().find((x) => /pt[-_]BR/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { /* sem voz */ }
+  }
+  function marcarBackend() { try { A.backend = window.faceapi ? faceapi.tf.getBackend() : ''; } catch (e) { A.backend = ''; } }
+
+  // carteirinha: quem ainda não tem código ganha um (como o leitor do RH faz)
+  function garantirCrachas() {
+    if (A.cracha || !A.colab.length || !A.db.cracha) return;
+    A.cracha = true;
+    const alfa = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', usados = new Set(A.colab.map((c) => c.cracha && c.cracha.cod).filter(Boolean));
+    const novo = () => { const t = crypto.getRandomValues(new Uint8Array(26)); return { cod: Array.from(t.slice(0, 6)).map((x) => alfa[x % alfa.length]).join(''), seg: Array.from(t.slice(6)).map((x) => x.toString(16).padStart(2, '0')).join(''), v: 1, em: new Date().toISOString() }; };
+    A.colab.filter((c) => c.status !== 'desligado' && c.status !== 'admissao' && c.tipo !== 'pj' && !(c.cracha && c.cracha.cod && c.cracha.seg)).forEach((c) => {
+      let k = novo(); while (usados.has(k.cod)) k = novo(); usados.add(k.cod);
+      A.db.cracha(c.id, k).catch((e) => console.warn('[ponto] crachá', c.id, e && e.code));
+    });
+  }
+
+  // ---------- banco de dados: Firebase (e um modo de demonstração local para testes) ----------
+  function bancoFirebase() {
+    const col = (n) => A.fs.collection('tenants').doc(A.tid).collection(n);
+    return {
+      async ponto(colabId, dia, h, ev) {
+        const q = await col('ponto').where('colabId', '==', colabId).where('data', '==', dia).limit(3).get();
+        const ref = q.empty ? col('ponto').doc(uid()) : q.docs[0].ref;
+        return A.fs.runTransaction(async (tx) => {
+          const s = await tx.get(ref);
+          if (!s.exists) {
+            tx.set(ref, Object.assign(enc({ id: ref.id, colabId, data: dia, marc: [h], ev: { [h]: ev } }), { ultimaSrv: firebase.firestore.FieldValue.serverTimestamp() }));
+            return { h, pos: 0 };
+          }
+          const d = dec(s.data()), marc = (d.marc || []).filter(Boolean);
+          if (marc.some((m) => Math.abs(minutos(m) - minutos(h)) < 2)) return { repetido: true, h };
+          marc.push(h); marc.sort();
+          const evs = Object.assign({}, d.ev || {}); evs[h] = ev;
+          tx.update(ref, { marc, ev: encVal(evs), ultimaSrv: firebase.firestore.FieldValue.serverTimestamp() });
+          return { h, pos: marc.indexOf(h) };
+        });
+      },
+      falha: (item) => col('bioFalhas').doc(item.id).set(enc(item)),
+      cracha: (id, k) => col('colab').doc(id).update({ cracha: k }),
+    };
+  }
+  function bancoDemo() {
+    const k = (n) => `nexum:${A.tid}:${n}`;
+    return {
+      async ponto(colabId, dia, h, ev) {
+        const lista = ler(k('ponto'), []);
+        let d = lista.find((x) => x.colabId === colabId && x.data === dia);
+        if (!d) { d = { id: uid(), colabId, data: dia, marc: [] }; lista.push(d); }
+        if (d.marc.some((m) => Math.abs(minutos(m) - minutos(h)) < 2)) return { repetido: true, h };
+        d.marc.push(h); d.marc.sort(); d.ev = d.ev || {}; d.ev[h] = ev;
+        gravar(k('ponto'), lista);
+        return { h, pos: d.marc.indexOf(h) };
+      },
+      async falha(item) { const l = ler(k('bioFalhas'), []); l.push(item); gravar(k('bioFalhas'), l.slice(-300)); },
+      async cracha(id, cr) { const l = ler(k('colab'), []); const c = l.find((x) => x.id === id); if (c) { c.cracha = cr; gravar(k('colab'), l); } const m = A.colab.find((x) => x.id === id); if (m) m.cracha = cr; },
+    };
+  }
+
+  function fecharDados() { A.unsubs.forEach((u) => { try { u(); } catch (e) { /* segue */ } }); A.unsubs = []; }
+  async function entrar(u) {
+    telaCarregando('Conferindo o acesso…');
+    try {
+      let p = await A.fs.doc(`users/${u.uid}`).get();
+      if (!p.exists || p.data().tipo !== 'rh') { await A.auth.signOut(); return telaLogin('Use um login do RH. Funcionários batem o ponto aqui pelo rosto ou pela carteirinha, sem login.'); }
+      let perfil = p.data();
+      if (perfil.ativo === false) { await A.auth.signOut(); return telaLogin('Este login foi bloqueado pelo administrador.'); }
+      if (perfil.exige2 === true) {
+        let at = 0; try { at = Number((await u.getIdTokenResult()).claims.auth_time) || 0; } catch (e) { /* segue */ }
+        if (!at || perfil.ok2 !== at) { await telaCodigo(u.email); p = await A.fs.doc(`users/${u.uid}`).get(); perfil = p.data(); }
+      }
+      if (!['admin', 'rh', 'gestor'].includes(perfil.role)) { await A.auth.signOut(); return telaLogin('Este login é "somente leitura" e não pode registrar ponto. Use um login com perfil Gestor, RH ou Administrador.'); }
+      A.perfil = Object.assign({ email: u.email }, perfil); A.tid = perfil.tenantId;
+      const t = await A.fs.doc(`tenants/${A.tid}`).get();
+      A.tenant = Object.assign({ id: t.id }, t.data() || {});
+      if (A.tenant.bloqueado || A.tenant.suspenso) return telaErro('O acesso desta empresa ao NEXUM está bloqueado. Fale com o administrador da empresa.', 'Tentar de novo', () => location.reload());
+      telaCarregando('Carregando funcionários e rostos…');
+      await carregarFirebase();
+      acertarHora();
+      telaInicio();
+      setTimeout(garantirCrachas, 3000);
+      setTimeout(() => BIO.preCarregar(), 2500);
+    } catch (e) { console.error(e); telaErro(erroFB(e), 'Tentar de novo', () => location.reload()); }
+  }
+  function carregarFirebase() {
+    fecharDados();
+    const base = A.fs.collection('tenants').doc(A.tid);
+    const ouvir = (ref, fn) => new Promise((res) => {
+      let primeiro = true;
+      A.unsubs.push(ref.onSnapshot((s) => { fn(s); if (primeiro) { primeiro = false; res(); } else if ($('#nx-local')) pintarLocal(); }, (e) => { console.warn('[ponto]', e && e.code); if (primeiro) { primeiro = false; res(); } }));
+    });
+    return Promise.all([
+      ouvir(base.collection('meta').doc('config'), (s) => { A.cfg = s.exists ? dec(s.data()) : {}; }),
+      ouvir(base.collection('colab'), (s) => { A.colab = s.docs.map((d) => dec(d.data())); }),
+      ouvir(base.collection('faces'), (s) => { A.faces = s.docs.map((d) => dec(d.data())); }),
+    ]);
+  }
+
+  async function iniciarDemo() {
+    A.tid = 'demonexum';
+    const k = (n) => `nexum:${A.tid}:${n}`;
+    A.cfg = ler(k('config'), {}); A.colab = ler(k('colab'), []); A.faces = ler(k('faces'), []);
+    A.tenant = { id: A.tid, nome: 'Loja Exemplo (demonstração)' }; A.perfil = { nome: 'Demonstração', email: 'demo@nexum.app' };
+    A.db = bancoDemo();
+    if (!A.colab.length) return telaErro('A demonstração usa os dados do RH em modo demonstração. Abra index.html#demo primeiro neste navegador.', 'Tentar de novo', () => location.reload());
+    telaInicio(); garantirCrachas();
+  }
+
+  function iniciar() {
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); A.instalar = e; avisos(); });
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+    window.addEventListener('online', pintarLocal);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#nx-h')) { acertarHora(); pegarGeo(12000).then(pintarLocal); } });
+    if (DEMO) return iniciarDemo();
+    if (typeof firebase === 'undefined') return telaErro('Não consegui abrir o NEXUM. Confira a internet.', 'Tentar de novo', () => location.reload());
+    const app = firebase.initializeApp(FIREBASE_CONFIG, 'nexum-ponto');
+    A.auth = app.auth(); A.fs = app.firestore(); A.auth.languageCode = 'pt-BR';
+    A.db = bancoFirebase();
+    telaCarregando('Abrindo…');
+    A.auth.onAuthStateChanged((u) => { fecharDados(); A.cracha = false; if (u) entrar(u); else telaLogin(); });
+  }
+  iniciar();
+})();
+</script>
+</body>
+</html>
