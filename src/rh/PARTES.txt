@@ -1,6 +1,6 @@
 js/00-SENTRY_DSN.js  (585 bytes)
 js/01-e.js  (3963 bytes)
-js/02-NEXUM/  (1136281 bytes)
+js/02-NEXUM/  (1136279 bytes)
 js/03-PUSH.js  (8482 bytes)
 js/04-ROTAS_PONTO.js  (3408 bytes)
 js/05-FER_UF.js  (17454 bytes)
