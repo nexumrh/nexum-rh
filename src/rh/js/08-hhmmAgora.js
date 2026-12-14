@@ -121,11 +121,10 @@ async function lerDocumentosIA(a) {
     const o = 'Você lê documentos brasileiros (RG, CNH, CPF, Carteira de Trabalho física ou digital, comprovante de residência, certidão) para preencher o cadastro de um funcionário. Responda SOMENTE com JSON, sem comentários, no formato {"nome":"","cpf":"","rg":"","orgao":"","pis":"","nascimento":"AAAA-MM-DD","mae":"","pai":"","naturalidade":"","cep":"","endereco":"","cidade":"","uf":"","ctps":"","serieCtps":"","cnh":"","tituloEleitor":""}. Deixe vazio o que não estiver legível. Não invente dados. Números só com dígitos.', e = `Leia ${a.length > 1 ? "os documentos" : "o documento"} das imagens e preencha o JSON.`, t = iaChave();
     let s, n = "", i = "";
     if (t) for (const s of [ "meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct" ]) try {
-        const c = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        const c = await iaFetch("/ia/groq", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
-                Authorization: "Bearer " + t
+                "Content-Type": "application/json"
             },
             body: JSON.stringify({
                 model: s,
@@ -155,24 +154,14 @@ async function lerDocumentosIA(a) {
         i = "Sem conexão com a IA.";
     }
     if (!n) {
-        const t = "undefined" != typeof S && S.iaPlatC || {}, s = {
-            ...NEXUM.ia,
-            ...t.claude ? {
-                claude: t.claude,
-                workspace: t.workspace || ""
-            } : {}
+        const s = {
+            ...NEXUM.ia
         };
-        if (s.claude) try {
-            const t = await fetch("https://api.anthropic.com/v1/messages", {
+        try {
+            const t = await iaFetch("/ia/claude", {
                 method: "POST",
                 headers: {
-                    "content-type": "application/json",
-                    "x-api-key": s.claude,
-                    "anthropic-version": "2023-06-01",
-                    "anthropic-dangerous-direct-browser-access": "true",
-                    ...s.workspace ? {
-                        "anthropic-workspace-id": s.workspace
-                    } : {}
+                    "content-type": "application/json"
                 },
                 body: JSON.stringify({
                     model: s.modeloClaude || "claude-sonnet-5-5",

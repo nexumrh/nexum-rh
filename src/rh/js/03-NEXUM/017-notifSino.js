@@ -247,16 +247,15 @@ setInterval(() => {
     } catch (a) {}
 }, 2500);
 
-const iaChave = () => localStorage.getItem("nexum:iaKey") || void 0 !== S && S.iaPlat || NEXUM.ia.groq || "", iaModelo = () => localStorage.getItem("nexum:iaModelo") || "openai/gpt-oss-120b";
+const iaChave = () => localStorage.getItem("nexum:iaKey") || "servidor", iaModelo = () => localStorage.getItem("nexum:iaModelo") || "openai/gpt-oss-120b";
 
 async function perguntarGroq(a, e) {
     const o = iaChave();
     if (!o) throw new Error("SEM_CHAVE");
-    const t = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const t = await iaFetch("/ia/groq", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + o
+            "Content-Type": "application/json"
         },
         body: JSON.stringify({
             model: iaModelo(),
@@ -277,29 +276,18 @@ async function perguntarGroq(a, e) {
 }
 
 async function perguntarClaude(a, e) {
-    const o = void 0 !== S && S.iaPlatC || {}, t = {
-        ...NEXUM.ia,
-        ...o.claude ? {
-            claude: o.claude,
-            workspace: o.workspace || ""
-        } : {}
+    const t = {
+        ...NEXUM.ia
     };
-    if (!t.claude) throw new Error("SEM_CHAVE");
     const s = a.filter(a => a.content).map(a => ({
         role: "assistant" === a.role ? "assistant" : "user",
         content: String(a.content)
     }));
     for (;s.length && "user" !== s[0].role; ) s.shift();
-    const i = await fetch("https://api.anthropic.com/v1/messages", {
+    const i = await iaFetch("/ia/claude", {
         method: "POST",
         headers: {
-            "content-type": "application/json",
-            "x-api-key": t.claude,
-            "anthropic-version": "2023-06-01",
-            "anthropic-dangerous-direct-browser-access": "true",
-            ...t.workspace ? {
-                "anthropic-workspace-id": t.workspace
-            } : {}
+            "content-type": "application/json"
         },
         body: JSON.stringify({
             model: t.modeloClaude || "claude-sonnet-5-5",
@@ -319,7 +307,7 @@ async function perguntarIA(a, e) {
     try {
         return await perguntarGroq(a, e);
     } catch (o) {
-        if (NEXUM.ia.claude) try {
+        try {
             return await perguntarClaude(a, e);
         } catch (a) {}
         throw o;

@@ -10,9 +10,6 @@ const NEXUM = {
     suporte: "45998524338",
     site: "https://vendas.nexumdp.com.br/",
     ia: {
-        groq: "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",
-        claude: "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",
-        workspace: "wrkspc_01YArvhE44tmUyNbKgyKBTn7",
         modeloClaude: "claude-sonnet-5-5"
     },
     planos: {

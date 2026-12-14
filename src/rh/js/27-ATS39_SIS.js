@@ -15,11 +15,10 @@ async function ats39Ler(a, t) {
     const o = await ats39Comprimir(a);
     let e = "";
     for (const a of [ "meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct" ]) try {
-        const s = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        const s = await iaFetch("/ia/groq", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
-                Authorization: "Bearer " + t
+                "Content-Type": "application/json"
             },
             body: JSON.stringify({
                 model: a,

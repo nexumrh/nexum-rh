@@ -489,7 +489,7 @@ function vPsi(a, e = S.psiAba || "res") {
                 o && (o.innerHTML = `<div style="line-height:1.6">${mdLeve(e)}</div><p class="note">Resumo gerado por IA. Confira com os comentários originais antes de decidir.</p>`);
             } catch (a) {
                 const e = $("#ps-ir");
-                e && (e.innerHTML = NEXUM.ia && (NEXUM.ia.groq || NEXUM.ia.claude) ? `<p style="color:var(--bad)">${esc(a.message || "Falha na IA.")}</p>` : semChaveIA());
+                e && (e.innerHTML = NEXUM.ia ? `<p style="color:var(--bad)">${esc(a.message || "Falha na IA.")}</p>` : semChaveIA());
             }
         });
     }

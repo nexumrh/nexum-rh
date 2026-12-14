@@ -314,7 +314,7 @@ function vRisco(a) {
                 t && (t.innerHTML = `<div style="line-height:1.6">${mdLeve(e)}</div><p class="note">Sugestões geradas por IA a partir dos sinais do sistema. Use como ponto de partida.</p>`);
             } catch (a) {
                 const e = $("#rk-r");
-                e && (e.innerHTML = NEXUM.ia && (NEXUM.ia.groq || NEXUM.ia.claude) ? `<p style="color:var(--bad)">${esc(a.message || "Falha na IA.")}</p>` : semChaveIA());
+                e && (e.innerHTML = NEXUM.ia ? `<p style="color:var(--bad)">${esc(a.message || "Falha na IA.")}</p>` : semChaveIA());
             }
         };
         $("#rk-ia", a).onclick = () => {
@@ -375,7 +375,7 @@ function vLeis(a) {
             } ], "Você é um especialista em direito do trabalho brasileiro que ajuda o RH de pequenas empresas. Responda em português do Brasil, em até 8 linhas, de forma prática. Sempre cite o artigo e a lei (CLT, Constituição, leis específicas, NRs). Se a resposta depender da convenção coletiva ou de detalhes do caso, diga isso. Se não tiver certeza, diga que não tem certeza e recomende consultar um advogado trabalhista. Não invente números de artigos.");
             s.innerHTML = `<section class="panel" style="border-color:var(--pri)"><b>Resposta da IA</b><div style="margin-top:6px;line-height:1.6">${mdLeve(a)}</div><p class="note" style="margin-bottom:0">Gerado por IA. Confira no texto oficial antes de aplicar.</p></section>`;
         } catch (a) {
-            s.innerHTML = NEXUM.ia && (NEXUM.ia.groq || NEXUM.ia.claude) ? `<section class="panel"><p style="color:var(--bad);margin:0">${esc(a.message || "Falha na IA.")}</p></section>` : semChaveIA();
+            s.innerHTML = NEXUM.ia ? `<section class="panel"><p style="color:var(--bad);margin:0">${esc(a.message || "Falha na IA.")}</p></section>` : semChaveIA();
         }
     }, s(), setTimeout(() => o.focus(), 50);
 }

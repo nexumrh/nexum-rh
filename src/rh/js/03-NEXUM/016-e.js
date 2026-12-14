@@ -617,7 +617,7 @@ function supRender() {
         e !== t && (t = e, s += `<div class="sp-dia">${e}</div>`), s += `<div class="sp-m ${a.de}">${"rh" !== a.de ? `<span class="mini">${supN(18)}</span>` : ""}<div class="bb">${"dono" === a.de ? `<b style="display:block;font-size:12px;color:#1F5FE8">Atendente NEXUM${a.por && ![ "NEXUM", "Proprietária" ].includes(a.por) ? " · " + esc(String(a.por).split(" ")[0]) : ""}</b>` : ""}${esc(a.t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}${a.anexo ? supAnexoChip(o.protocolo, a.anexo) : ""}${a.pagamento && a.pagamento.fatura ? supPagCard(a.pagamento) : ""}</div></div><div class="sp-hr">${supHora(a.em)}</div>`;
     });
     const i = [ "concluido", "cancelado" ].includes(o.status);
-    if (SUP.dig ? s += `<div class="sp-m bot"><span class="mini">${supN(18)}</span><div class="bb sp-dig"><i></i><i></i><i></i></div></div>` : s += i ? `<div class="sp-dia">Atendimento ${SUP_ST[o.status].toLowerCase()}. </div>${"concluido" === o.status ? o.avaliacao ? `<div class="sp-av-ok">Você avaliou este atendimento: <b>${"★★★★★".slice(0, o.avaliacao.nota)}${"☆☆☆☆☆".slice(0, 5 - o.avaliacao.nota)}</b>. Obrigado!</div>` : `<div class="sp-aval"><b>Como foi o atendimento?</b><div class="sp-est" role="group" aria-label="Nota de 1 a 5">${[ 1, 2, 3, 4, 5 ].map(a => `<button type="button" data-spnota="${a}" aria-label="${a} estrela${a > 1 ? "s" : ""}">★</button>`).join("")}</div><textarea id="sp-com" rows="2" maxlength="300" placeholder="Quer deixar um comentário? (opcional)"></textarea><button type="button" class="sp-ini" id="sp-avok" disabled>Enviar avaliação</button></div>` : ""}<button class="sp-ini" data-sp="novo">Iniciar novo chat</button>` : `<div class="sp-ops">${"bot" === o.status && NEXUM.ia.claude && (o.msgs || []).length > 2 && "bot" === (o.msgs || []).slice(-1)[0].de ? '<button data-sp="completa">Quero uma resposta mais completa</button>' : ""}${"bot" === o.status ? '<button data-sp="atendente">Falar com atendente</button>' : ""}<button data-sp="lista">Meus atendimentos</button></div>`, 
+    if (SUP.dig ? s += `<div class="sp-m bot"><span class="mini">${supN(18)}</span><div class="bb sp-dig"><i></i><i></i><i></i></div></div>` : s += i ? `<div class="sp-dia">Atendimento ${SUP_ST[o.status].toLowerCase()}. </div>${"concluido" === o.status ? o.avaliacao ? `<div class="sp-av-ok">Você avaliou este atendimento: <b>${"★★★★★".slice(0, o.avaliacao.nota)}${"☆☆☆☆☆".slice(0, 5 - o.avaliacao.nota)}</b>. Obrigado!</div>` : `<div class="sp-aval"><b>Como foi o atendimento?</b><div class="sp-est" role="group" aria-label="Nota de 1 a 5">${[ 1, 2, 3, 4, 5 ].map(a => `<button type="button" data-spnota="${a}" aria-label="${a} estrela${a > 1 ? "s" : ""}">★</button>`).join("")}</div><textarea id="sp-com" rows="2" maxlength="300" placeholder="Quer deixar um comentário? (opcional)"></textarea><button type="button" class="sp-ini" id="sp-avok" disabled>Enviar avaliação</button></div>` : ""}<button class="sp-ini" data-sp="novo">Iniciar novo chat</button>` : `<div class="sp-ops">${"bot" === o.status && NEXUM.ia && (o.msgs || []).length > 2 && "bot" === (o.msgs || []).slice(-1)[0].de ? '<button data-sp="completa">Quero uma resposta mais completa</button>' : ""}${"bot" === o.status ? '<button data-sp="atendente">Falar com atendente</button>' : ""}<button data-sp="lista">Meus atendimentos</button></div>`, 
     e.innerHTML = s, e.scrollTop = e.scrollHeight, supEntrada(!i && !SUP.dig), supThumbs(e, o.protocolo), 
     $(".sp-aval", e)) {
         const a = SUP.av = SUP.av && SUP.av.prot === o.protocolo ? SUP.av : {
@@ -903,13 +903,7 @@ function suporteIniciar() {
         }
         !FB_ON && SUP.prot && (SUP.doc = a.find(a => a.protocolo === SUP.prot) || SUP.doc), 
         SUP.aberto && supRender();
-    }), FB_ON && !S.iaPlat && FB.db.doc("plataforma/ia").get().then(a => {
-        const e = a.data() || {};
-        S.iaPlat = e.groqKey || "", S.iaPlatC = {
-            claude: e.claudeKey || "",
-            workspace: e.workspace || ""
-        };
-    }).catch(() => {}), supRender();
+    }), supRender();
 }
 
 document.addEventListener("click", async a => {
