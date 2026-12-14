@@ -4,7 +4,7 @@
    - nxCfg: chaves novas guardadas na config da empresa (S.data.config.nx). */
 (function () {
   'use strict';
-  const URL_PADRAO = 'https://nexum-rh.nexumrh1.workers.dev';
+  const URL_PADRAO = 'https://nexumrh.wevellenerrera21.workers.dev';
   window.nxServidor = function () { return (typeof NEXUM_IA_URL === 'string' && NEXUM_IA_URL) || URL_PADRAO; };
   window.nxApi = async function (rota, corpo, opt) {
     const h = { 'Content-Type': 'application/json' };

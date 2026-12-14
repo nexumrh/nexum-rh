@@ -1,4 +1,4 @@
-/* IA do NEXUM RH: as chaves ficam guardadas no servidor (Cloudflare), nunca nesta página. */ var NEXUM_IA_URL = "https://nexum-rh.nexumrh1.workers.dev";
+/* IA do NEXUM RH: as chaves ficam guardadas no servidor (Cloudflare), nunca nesta página. */ var NEXUM_IA_URL = "https://nexumrh.wevellenerrera21.workers.dev";
 
 async function iaFetch(r, o) {
     o = o || {};
