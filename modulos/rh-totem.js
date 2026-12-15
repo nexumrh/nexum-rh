@@ -33,7 +33,7 @@
 <ol style="margin:0 0 10px;padding-left:20px;line-height:1.6">
 <li>Abra o link abaixo (ou aponte a câmera para o QR).</li>
 <li>Toque em <b>Instalar</b> (no iPhone: Compartilhar &gt; Adicionar à Tela de Início).</li>
-<li>Entre uma vez com um login do RH e escolha a loja. Sugestão: um usuário só para a loja, perfil Gestor.</li>
+<li>Entre uma vez com um login do perfil <b>Só ponto</b> e escolha a loja. Crie esse login em Configurações &gt; Usuários, perfil "Só ponto (celular da loja)": ele só bate o ponto e não abre o RH nem vê folha e holerites.</li>
 <li>Permita a câmera e a localização.</li>
 </ol>
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="inp" id="ap-url" value="${APP}" readonly aria-label="Link do app de ponto" style="flex:1;min-width:200px"><button class="btn sm" id="ap-cp">Copiar link</button><a class="btn sec sm" href="${APP}" target="_blank" rel="noopener">Abrir</a><a class="btn sec sm" href="https://wa.me/?text=${encodeURIComponent('App de ponto da loja (NEXUM Ponto): ' + APP)}" target="_blank" rel="noopener">WhatsApp</a></div>

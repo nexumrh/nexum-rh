@@ -1,4 +1,4 @@
-const REGRAS_V37 = "2026-12-14b";
+const REGRAS_V37 = "2026-12-15a";
 
 !function() {
     const a = document.createElement("style");
@@ -261,3 +261,64 @@ function at37Espera(a) {
         return t;
     };
 }
+
+
+/* [15/12] Aviso para o dono da plataforma quando as regras do Firebase publicadas estão mais velhas que as deste RH.
+   Confere uma vez ao entrar e de novo a cada 30 minutos. Só aparece para o dono (o mesmo e-mail das regras), porque só ele publica as regras. */
+const RG37_DONO = [ "wevellenerrera21@gmail.com" ];
+
+const RG37 = {
+    ultima: 0,
+    fechado: !1
+};
+
+function rg37Dono() {
+    try {
+        const a = FB.auth && FB.auth.currentUser, e = a && a.email ? String(a.email).toLowerCase() : "";
+        return !!e && RG37_DONO.includes(e);
+    } catch (a) {
+        return !1;
+    }
+}
+
+function rg37Tirar() {
+    const a = document.getElementById("rg37-av");
+    a && a.remove();
+}
+
+function rg37Mostrar() {
+    if (RG37.fechado || document.getElementById("rg37-av")) return;
+    const a = document.createElement("div");
+    a.id = "rg37-av", a.setAttribute("role", "alert"), a.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:9000;max-width:min(640px,calc(100vw - 24px));display:flex;gap:12px;align-items:flex-start;background:#FFF7E0;color:#5B3B00;border:1px solid #F2C14E;border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(11,30,74,.18);font-size:14px;line-height:1.45", 
+    a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>' + `<div style="flex:1"><b>Regras do Firebase desatualizadas</b><br>As regras publicadas no Firebase são mais velhas que as deste sistema (versão ${esc(REGRAS_V37)}). Cole o arquivo de regras mais novo em Firestore Database &gt; Regras e clique em Publicar. Até lá, o portal e o app de ponto podem ter batidas e envios recusados.` + '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="rg37-v">Verificar sistema</button><button class="btn ghost sm" type="button" id="rg37-x">Fechar por agora</button></div></div>', 
+    document.body.appendChild(a), document.getElementById("rg37-v").onclick = () => {
+        rg37Tirar();
+        try {
+            go("diag");
+        } catch (a) {
+            self.__eng && __eng(a);
+        }
+    }, document.getElementById("rg37-x").onclick = () => {
+        RG37.fechado = !0, rg37Tirar();
+    };
+}
+
+async function rg37Conferir() {
+    if (!FB_ON || !S.tenant || !S.user || !rg37Dono()) return;
+    if (Date.now() - RG37.ultima < 18e5) return;
+    RG37.ultima = Date.now();
+    try {
+        await FB.db.doc(`regrasVersao/${REGRAS_V37}`).get(), rg37Tirar();
+    } catch (a) {
+        const e = a && a.code || "";
+        "permission-denied" === e && rg37Mostrar();
+    }
+}
+
+setInterval(() => {
+    try {
+        rg37Conferir();
+    } catch (a) {
+        self.__eng && __eng(a);
+    }
+}, 8e3);

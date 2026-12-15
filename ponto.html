@@ -67,6 +67,7 @@ button,input{font:inherit;color:inherit}
 .nx-rec ul{list-style:none;margin:0;padding:0;border:1px solid var(--ln);border-radius:12px}
 .nx-rec li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--ln);font-size:14px}.nx-rec li:first-child{border-top:0}.nx-rec li span{color:var(--mu)}
 .nx-rodape{margin-top:auto;font-size:12px;color:var(--mu)}
+.nx-fila{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:14px;color:#ffd166;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.3)}.nx-fila svg{flex:none}
 .nx-ov{position:fixed;inset:0;background:rgba(3,8,22,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .nx-ov .nx-card{text-align:center}.nx-ov .nx-card.ok{border-color:rgba(78,224,143,.4)}.nx-ov .nx-card.bad{border-color:rgba(255,138,138,.4)}
 .nx-ov .nx-card p{color:var(--tx);opacity:.9}
@@ -117,7 +118,7 @@ window.BIO=BIO;
   const FIREBASE_CONFIG = { apiKey: 'AIzaSyDdcLJdO2qnmiGsR1EsKFu-uJfs4FRNvA4', authDomain: 'nexum-30044.firebaseapp.com', projectId: 'nexum-30044', storageBucket: 'nexum-30044.firebasestorage.app', messagingSenderId: '988792881104', appId: '1:988792881104:web:c0517c2b62b6e9f14603d5' };
   const SERVIDOR = 'https://nexumrh.wevellenerrera21.workers.dev';
   const DEMO = location.hash === '#demo';
-  const CH = { loja: 'nxp:loja', recentes: 'nxp:recentes', camera: 'nxp:camera' };
+  const CH = { loja: 'nxp:loja', recentes: 'nxp:recentes', camera: 'nxp:camera', fila: 'nxp:fila' };
   const ROT = ['Entrada', 'Saída para o intervalo', 'Volta do intervalo', 'Saída'];
   const A = { tid: null, perfil: null, tenant: null, cfg: {}, colab: [], faces: [], unsubs: [], geo: null, geoErr: '', geoWatch: null, ocupado: false, dif: null, difEm: 0, cracha: false, backend: '' };
   window.__NXP = A; // usado pelos testes
@@ -130,7 +131,7 @@ window.BIO=BIO;
   const minutos = (h) => { const [a, b] = String(h).split(':').map(Number); return a * 60 + b; };
   const primeiro = (n) => String(n || '').trim().split(/\s+/)[0] || '';
   const ler = (k, p) => { try { const v = localStorage.getItem(k); return v == null ? p : JSON.parse(v); } catch (e) { return p; } };
-  const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } };
+  const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; /* sem armazenamento */ } };
   window.colabById = (id) => A.colab.find((c) => c.id === id); // o reconhecimento facial usa para ignorar desligados
   async function sha(txt) {
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
@@ -323,7 +324,7 @@ window.BIO=BIO;
 <button class="nx-chip warn" id="nx-local" type="button"></button>
 <div class="nx-acoes"><button class="nx-grande" id="nx-rosto">${ico('rosto', 40)}<b>Bater pelo rosto</b><span>Olhe para a câmera</span></button>
 <button class="nx-grande sec" id="nx-qr">${ico('qr', 40)}<b>Ler a carteirinha</b><span>QR do Portal ou crachá</span></button></div>
-<div id="nx-aviso"></div>
+<div id="nx-aviso"></div>${avisoFila()}
 ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho</h2><ul>${recentes.map((r) => `<li><b>${esc(r.nome)}</b><span>${esc(r.rot)} · ${esc(r.h)}</span></li>`).join('')}</ul></section>` : ''}
 <p class="nx-rodape">Hora oficial do servidor NEXUM · ${fuso() === 'America/Sao_Paulo' ? 'horário de Brasília' : esc(fuso().split('/').pop().replace(/_/g, ' '))}</p></main>`;
     const tic = () => { const d = agora(), o = partes(d); const h = $('#nx-h'); if (!h) return clearInterval(relogioT); h.textContent = o ? `${o.hour}:${o.minute}:${o.second}` : d.toLocaleTimeString('pt-BR'); const dt = d.toLocaleDateString('pt-BR', { timeZone: fuso(), weekday: 'long', day: 'numeric', month: 'long' }); $('#nx-d').textContent = dt.charAt(0).toUpperCase() + dt.slice(1); };
@@ -332,7 +333,7 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
     $('#nx-qr').onclick = () => bater('qr');
     $('#nx-aj').onclick = ajustes;
     $('#nx-local').onclick = async () => { await pegarGeo(12000); pintarLocal(); };
-    pintarLocal(); vigiarGeo(); avisos();
+    pintarLocal(); vigiarGeo(); avisos(); setTimeout(enviarFila, 1500);
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { /* sem wake lock */ }
   }
   function avisos() {
@@ -522,16 +523,19 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
 
   async function concluir(cam, c, ev, foto) {
     if (recentes[c.id] && Date.now() - recentes[c.id] < 12e4) { cam.fechar(); vibrar(true); aviso('ok', `${primeiro(c.nome)}, já registramos`, 'A batida de agora há pouco já está no ponto.'); falar(`${primeiro(c.nome)}, seu ponto já foi registrado.`); return; }
-    let r;
+    let r, hs;
     try {
-      const hs = await horaOficial();
+      hs = await horaOficial();
       Object.assign(ev, { em: hs.data.toISOString(), emAparelho: hs.aparelho.toISOString(), difSeg: hs.dif, horaFonte: hs.fonte, srv: DEMO ? null : '__SRV__' });
       if (hs.fonte !== 'servidor') ev.revisao = [ev.revisao, 'Hora do aparelho (o servidor não respondeu)'].filter(Boolean).join('; ');
-      r = await A.db.ponto(c.id, diaIso(hs.data), hhmm(hs.data), ev);
+      if (semInternet()) throw Object.assign(new Error('sem internet'), { code: 'unavailable' });
+      r = await comPrazo(A.db.ponto(c.id, diaIso(hs.data), hhmm(hs.data), ev), 15000);
       r.dia = diaIso(hs.data);
     } catch (e) {
-      cam.fechar(); vibrar(false);
-      const off = !navigator.onLine || (e && /unavailable|network/i.test(e.code || e.message || ''));
+      cam.fechar();
+      const off = semInternet() || (e && /unavailable|network|deadline|prazo/i.test((e.code || '') + ' ' + (e.message || '')));
+      if (off && hs) return guardarNaFila(c, hs, ev, foto);
+      vibrar(false);
       return aviso('bad', 'Ponto não registrado', off ? 'Sem internet. Confira o Wi-Fi ou os dados móveis e tente de novo.' : erroFB(e));
     }
     cam.fechar();
@@ -546,6 +550,58 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
     const hh = +r.h.slice(0, 2), mm = +r.h.slice(3);
     falar(`${hh < 12 ? 'Bom dia' : hh < 18 ? 'Boa tarde' : 'Boa noite'}, ${primeiro(c.nome)}. ${rot} às ${hh} ${hh === 1 ? 'hora' : 'horas'}${mm ? ' e ' + mm : ''}.`);
     avisarPortal(c, r, rot, ev.loja);
+  }
+
+  // ---------- sem internet: a batida fica guardada neste aparelho e vai sozinha quando a conexão voltar ----------
+  function semInternet() { return navigator.onLine === false; }
+  function comPrazo(p, ms) { return Promise.race([p, new Promise((_, n) => setTimeout(() => n(Object.assign(new Error('prazo'), { code: 'deadline-exceeded' })), ms))]); }
+  function filaDaEmpresa() { return ler(CH.fila, []).filter((x) => x.tid === A.tid); }
+  function guardarNaFila(c, hs, ev, foto) {
+    const dia = diaIso(hs.data), h = hhmm(hs.data);
+    const ev2 = Object.assign({}, ev, { offline: true, srv: null, revisao: [ev.revisao, hs.fonte === 'servidor' ? 'Registrado sem internet (hora do aparelho corrigida pelo último acerto com o servidor)' : 'Registrado sem internet (horário do aparelho)'].filter(Boolean).join('; ') });
+    if (ev2.foto && ev2.foto.length > 60000) { ev2.foto = ''; ev2.semFoto = true; } // foto grande não cabe na memória do aparelho; a batida segue sem ela
+    const fila = ler(CH.fila, []);
+    if (!fila.some((x) => x.tid === A.tid && x.colabId === c.id && x.dia === dia && Math.abs(minutos(x.h) - minutos(h)) < 2)) {
+      fila.push({ id: uid(), tid: A.tid, colabId: c.id, nome: c.nome, dia, h, ev: ev2, guardadoEm: new Date().toISOString() });
+      if (!gravar(CH.fila, fila.slice(-200))) { vibrar(false); return aviso('bad', 'Ponto não registrado', 'Sem internet e sem espaço neste aparelho para guardar a batida. Confira o Wi-Fi ou os dados móveis e tente de novo.'); }
+    }
+    recentes[c.id] = Date.now();
+    const lista = ler(CH.recentes, []).filter((x) => x.dia === dia);
+    lista.unshift({ nome: c.nome.split(' ').slice(0, 2).join(' '), rot: 'Guardada sem internet', h, dia });
+    gravar(CH.recentes, lista.slice(0, 20));
+    vibrar(true);
+    aviso('ok', `${primeiro(c.nome)}, ponto guardado`, `Estamos sem internet agora. A batida das ${h} ficou guardada neste celular e vai sozinha para o ponto quando a conexão voltar. O RH confere as batidas feitas sem internet.`);
+    falar(`${primeiro(c.nome)}, seu ponto das ${+h.slice(0, 2)} ${h.slice(3) === '00' ? 'horas' : 'e ' + +h.slice(3)} ficou guardado. Vai sozinho quando a internet voltar.`);
+    if ($('#nx-h')) telaInicio();
+  }
+  let enviandoFila = false;
+  async function enviarFila() {
+    if (enviandoFila || !A.db || !A.tid || semInternet()) return;
+    const itens = filaDaEmpresa(); if (!itens.length) return;
+    enviandoFila = true; let n = 0;
+    try {
+      for (const it of itens) {
+        try {
+          const ev = Object.assign({}, it.ev, { srv: DEMO ? null : '__SRV__', enviadoEm: new Date().toISOString() });
+          await comPrazo(A.db.ponto(it.colabId, it.dia, it.h, ev), 15000);
+          n++;
+        } catch (e) {
+          if (semInternet() || /unavailable|network|deadline|prazo/i.test(((e && e.code) || '') + ' ' + ((e && e.message) || ''))) break; // a internet caiu de novo: tenta depois
+          console.warn('[ponto] fila', e && e.code);
+          if (e && e.code === 'permission-denied') { it.tentativas = (it.tentativas || 0) + 1; const f = ler(CH.fila, []).map((x) => x.id === it.id ? it : x); gravar(CH.fila, f); if (it.tentativas < 20) continue; }
+        }
+        gravar(CH.fila, ler(CH.fila, []).filter((x) => x.id !== it.id));
+      }
+    } finally { enviandoFila = false; }
+    if (n) {
+      const dia = diaIso(agora());
+      gravar(CH.recentes, ler(CH.recentes, []).map((x) => x.dia === dia && x.rot === 'Guardada sem internet' && !filaDaEmpresa().some((f) => f.h === x.h && primeiro(f.nome) === primeiro(x.nome)) ? Object.assign({}, x, { rot: 'Enviada depois' }) : x));
+      if ($('#nx-h')) telaInicio();
+    }
+  }
+  function avisoFila() {
+    const f = filaDaEmpresa(); if (!f.length) return '';
+    return `<p class="nx-fila" role="status">${ico('alerta', 18)} ${f.length === 1 ? '1 batida guardada' : f.length + ' batidas guardadas'} sem internet: ${semInternet() ? 'vão sozinhas quando a conexão voltar' : 'enviando agora'}.</p>`;
   }
 
   async function recibo(c, r, rot, ev, foto) {
@@ -649,20 +705,21 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
     telaCarregando('Conferindo o acesso…');
     try {
       let p = await A.fs.doc(`users/${u.uid}`).get();
-      if (!p.exists || p.data().tipo !== 'rh') { await A.auth.signOut(); return telaLogin('Use um login do RH. Funcionários batem o ponto aqui pelo rosto ou pela carteirinha, sem login.'); }
+      if (!p.exists || !['rh', 'ponto'].includes(p.data().tipo)) { await A.auth.signOut(); return telaLogin('Use um login do RH. Funcionários batem o ponto aqui pelo rosto ou pela carteirinha, sem login.'); }
       let perfil = p.data();
       if (perfil.ativo === false) { await A.auth.signOut(); return telaLogin('Este login foi bloqueado pelo administrador.'); }
       if (perfil.exige2 === true) {
         let at = 0; try { at = Number((await u.getIdTokenResult()).claims.auth_time) || 0; } catch (e) { /* segue */ }
         if (!at || perfil.ok2 !== at) { await telaCodigo(u.email); p = await A.fs.doc(`users/${u.uid}`).get(); perfil = p.data(); }
       }
-      if (!['admin', 'rh', 'gestor'].includes(perfil.role)) { await A.auth.signOut(); return telaLogin('Este login é "somente leitura" e não pode registrar ponto. Use um login com perfil Gestor, RH ou Administrador.'); }
+      if (perfil.tipo !== 'ponto' && !['admin', 'rh', 'gestor'].includes(perfil.role)) { await A.auth.signOut(); return telaLogin('Este login é "somente leitura" e não pode registrar ponto. Use um login com perfil Gestor, RH ou Administrador.'); }
       A.perfil = Object.assign({ email: u.email }, perfil); A.tid = perfil.tenantId;
       const t = await A.fs.doc(`tenants/${A.tid}`).get();
       A.tenant = Object.assign({ id: t.id }, t.data() || {});
       if (A.tenant.bloqueado || A.tenant.suspenso) return telaErro('O acesso desta empresa ao NEXUM está bloqueado. Fale com o administrador da empresa.', 'Tentar de novo', () => location.reload());
       telaCarregando('Carregando funcionários e rostos…');
       await carregarFirebase();
+      if (perfil.tipo === 'ponto' && A.semPermissao) return telaErro('Este login é do perfil Só ponto, mas as regras do banco publicadas ainda não aceitam esse perfil. Peça ao administrador do RH para publicar as regras novas e abra o app de novo.', 'Tentar de novo', () => location.reload());
       acertarHora();
       telaInicio();
       setTimeout(garantirCrachas, 3000);
@@ -674,7 +731,7 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
     const base = A.fs.collection('tenants').doc(A.tid);
     const ouvir = (ref, fn) => new Promise((res) => {
       let primeiro = true;
-      A.unsubs.push(ref.onSnapshot((s) => { fn(s); if (primeiro) { primeiro = false; res(); } else if ($('#nx-local')) pintarLocal(); }, (e) => { console.warn('[ponto]', e && e.code); if (primeiro) { primeiro = false; res(); } }));
+      A.unsubs.push(ref.onSnapshot((s) => { fn(s); if (primeiro) { primeiro = false; res(); } else if ($('#nx-local')) pintarLocal(); }, (e) => { console.warn('[ponto]', e && e.code); if (e && e.code === 'permission-denied') A.semPermissao = true; if (primeiro) { primeiro = false; res(); } }));
     });
     return Promise.all([
       ouvir(base.collection('meta').doc('config'), (s) => { A.cfg = s.exists ? dec(s.data()) : {}; }),
@@ -696,7 +753,9 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
   function iniciar() {
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); A.instalar = e; avisos(); });
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
-    window.addEventListener('online', pintarLocal);
+    window.addEventListener('online', () => { pintarLocal(); setTimeout(enviarFila, 1500); });
+    window.addEventListener('offline', () => { if ($('#nx-h')) telaInicio(); });
+    setInterval(enviarFila, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#nx-h')) { acertarHora(); pegarGeo(12000).then(pintarLocal); } });
     if (DEMO) return iniciarDemo();
     if (typeof firebase === 'undefined') return telaErro('Não consegui abrir o NEXUM. Confira a internet.', 'Tentar de novo', () => location.reload());
@@ -708,6 +767,4 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
   }
   iniciar();
 })();
-</script>
-</body>
-</html>
+</script></body></html>

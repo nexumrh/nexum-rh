@@ -10,7 +10,10 @@ rules_version = '2';
 //   5. regrasVersao aceita 2026-12-14a (e continua aceitando 2026-11-04a)
 //   6. [14/12 tarde] verificação em duas etapas (RH e equipe do Painel): com exige2 ligado, só vale o login confirmado pelo código; ok2 só o servidor grava
 //   7. [14/12 noite] com a verificação ligada, o usuário do RH também não lê o cadastro da empresa, as configurações
-//      nem a lista de links de treinamento antes do código; regrasVersao aceita 2026-12-14b (o RH confere esta versão)
+//      nem a lista de links de treinamento antes do código; regrasVersao aceita 2026-12-14b
+//   8. [15/12] campanhas e metas do NEX (app da equipe da NEXUM)
+//   9. [15/12] perfil Só ponto: o login do celular de ponto da loja só lê o que o app NEXUM Ponto precisa
+//      (configurações, funcionários e rostos) e só acrescenta batidas; regrasVersao aceita 2026-12-15a (o RH confere esta versão)
 // Cole em: Firebase Console > Firestore Database > Regras > Publicar
 //
 // Isolamento: cada empresa fica em tenants/{id}. Ninguém lê nem grava
@@ -53,6 +56,8 @@ service cloud.firestore {
     function editor(t) { return staff(t) && eu().role in ['admin', 'rh', 'gestor']; }
     function admin(t) { return staff(t) && eu().role == 'admin'; }
     function colab(t) { return membro(t) && eu().tipo == 'colab'; }
+    // [15/12] perfil Só ponto: login do celular de ponto da loja (app NEXUM Ponto), criado pelo administrador do RH
+    function soPonto(t) { return membro(t) && eu().tipo == 'ponto'; }
     function meuColab() { return eu().colabId; }
     // escritório de contabilidade aceito pela empresa: lê os dados dela (somente leitura)
     function contador(t) { return logado() && exists(/databases/$(database)/documents/contadorAcessos/$(t + '_' + request.auth.uid)); }
@@ -84,7 +89,8 @@ service cloud.firestore {
     // RH (admin ou rh) cria/gerencia logins de colaboradores; só admin gerencia usuários do RH
     function podeGerir(d) {
       return (d.tipo == 'colab' && staff(d.tenantId) && eu().role in ['admin', 'rh'])
-          || (d.tipo == 'rh' && admin(d.tenantId));
+          || (d.tipo == 'rh' && admin(d.tenantId))
+          || (d.tipo == 'ponto' && d.get('role', '') == 'ponto' && admin(d.tenantId)); // [15/12]
     }
 
     // ---------- Perfil de login (liga o usuário do Auth à empresa) ----------
@@ -237,7 +243,7 @@ service cloud.firestore {
     }
     // Marcador de versão: o "Verificar sistema" do RH tenta ler regrasVersao/<data>; só funciona se estas regras estiverem publicadas
     match /regrasVersao/{v} {
-      allow get: if v in ['2026-11-04a', '2026-12-14a', '2026-12-14b']; // [14/12]
+      allow get: if v in ['2026-11-04a', '2026-12-14a', '2026-12-14b', '2026-12-15a']; // [15/12]
     }
     // Gravações recusadas no portal: o conector registra (com o motivo); o RH da empresa e a equipe da NEXUM leem e marcam como resolvido
     match /falhas/{id} {
@@ -305,6 +311,27 @@ service cloud.firestore {
       allow read: if superadmin() || equipeWa();
       allow create: if superadmin() || (equipeWa() && request.resource.data.de == 'equipe' && request.resource.data.autorUid == request.auth.uid && request.resource.data.texto is string && request.resource.data.texto.size() <= 1000);
       allow update, delete: if superadmin();
+    }
+    // [15/12] campanhas do NEX (app da equipe da NEXUM): a proprietária cria, cancela e põe imagem; a equipe só vê.
+    // O prêmio é calculado na tela do NEX e pago à parte pela proprietária. Campanha não é apagada (só cancelada).
+    match /nexCampanhas/{id} {
+      allow read: if superadmin() || equipeWa();
+      allow create, update: if superadmin() && request.resource.data.nome is string && request.resource.data.nome.size() <= 60
+        && request.resource.data.mes is string && request.resource.data.mes.matches('^[0-9]{4}-[0-9]{2}$')
+        && request.resource.data.fonte in ['vendas', 'recrut', 'vagas', 'valor'] && request.resource.data.tipoPremio in ['ALVO', 'CADA'];
+    }
+    match /nexCampanhaImagens/{id} {
+      allow read: if superadmin() || equipeWa();
+      allow create, update: if superadmin() && request.resource.data.imagem is string && request.resource.data.imagem.size() <= 700000;
+      allow delete: if superadmin();
+    }
+    // [15/12] metas do NEX por pessoa e por mês (avaliações no CRM, valor vendido, Recrutamento, retornos, meta livre).
+    // A proprietária (ou o financeiro) define no Painel do Dono; cada pessoa da equipe só lê a própria. Nada é apagado.
+    match /nexMetas/{id} {
+      allow read: if superadmin() || nx(['financeiro']) || (equipeWa() && request.auth.token.email != null && resource.data.email == request.auth.token.email.lower());
+      allow create, update: if (superadmin() || nx(['financeiro'])) && request.resource.data.email is string
+        && request.resource.data.mes is string && request.resource.data.mes.matches('^[0-9]{4}-[0-9]{2}$')
+        && request.resource.data.itens is list && request.resource.data.itens.size() <= 12;
     }
     // pedidos da equipe para a proprietária (bloquear, suspender, liberar prazo, renovar...)
     match /pedidosEquipe/{id} {
@@ -580,7 +607,8 @@ service cloud.firestore {
       allow delete: if superadmin();
 
       match /meta/{doc} {
-        allow read: if superadmin() || membroOk(t) || contador(t) || (doc == 'config' && nx(['financeiro'])) || (doc == 'treinamento' && nx(['suporte', 'comercial']));
+        // [15/12] o perfil Só ponto lê só as configurações
+        allow read: if superadmin() || (membroOk(t) && (eu().tipo != 'ponto' || doc == 'config')) || contador(t) || (doc == 'config' && nx(['financeiro'])) || (doc == 'treinamento' && nx(['suporte', 'comercial']));
         allow write: if superadmin() || (editor(t) && ativa(t));
       }
 
@@ -609,6 +637,24 @@ service cloud.firestore {
       // ao retirar o consentimento, o próprio funcionário apaga o cadastro do rosto
       match /faces/{id} {
         allow delete: if id == meuColab() && colab(t) && resource.data.colabId == meuColab();
+      }
+      // ---- [15/12] perfil Só ponto (celular de ponto da loja, app NEXUM Ponto) ----
+      // Blocos próprios pelo mesmo motivo: cada regra começa conferindo o perfil, então não pesa nas gravações do portal.
+      // Lê funcionários e rostos (para reconhecer quem bate) e o ponto (para não repetir a batida); só acrescenta batidas
+      // carimbadas com a hora do servidor e grava a carteirinha de quem não tem
+      match /faces/{id} {
+        allow read: if eu().tipo == 'ponto' && soPonto(t);
+      }
+      match /colab/{id} {
+        allow read: if eu().tipo == 'ponto' && soPonto(t);
+        allow update: if eu().tipo == 'ponto' && soPonto(t) && ativa(t) && so(['cracha']) && !('cracha' in resource.data);
+      }
+      match /ponto/{id} {
+        allow read: if eu().tipo == 'ponto' && soPonto(t);
+        allow create: if eu().tipo == 'ponto' && soPonto(t) && ativa(t) && horaServidor()
+          && request.resource.data.marc is list && request.resource.data.marc.size() == 1
+          && request.resource.data.colabId is string && exists(/databases/$(database)/documents/tenants/$(t)/colab/$(request.resource.data.colabId));
+        allow update: if eu().tipo == 'ponto' && soPonto(t) && ativa(t) && so(['marc', 'ev', 'ultimaSrv']) && horaServidor() && cresceUm('marc');
       }
       match /{col}/{id} {
         // ---- leitura ----
