@@ -40,23 +40,15 @@
     el.innerHTML = `<span style="flex:none;color:var(--pri,#1A5CFF)">${ico('escudo', 22)}</span>
       <div style="flex:1 1 260px;min-width:0"><b>Atualizamos o contrato, os termos de uso e a política de privacidade.</b>
       <div class="hint" style="margin:2px 0 0">Versão ${VERSAO}, publicada em ${PUBLICADA}. Para quem já é cliente, ela vale a partir de ${VIGENCIA} ou do seu aceite.</div></div>
-      <button class="btn sm" id="tm13-v">Ver o que mudou</button>`;
+      <button class="btn sm" id="tm13-v">Ler e aceitar</button>`;
     view.parentNode.insertBefore(el, view);
     el.querySelector('#tm13-v').onclick = abrir;
   }
 
   function abrir() {
     const empresa = (S.tenant && S.tenant.nome) || 'a empresa';
-    modal(`O que mudou na versão ${VERSAO}`, `
-      <ul style="margin:0 0 12px;padding-left:18px;line-height:1.55">
-        <li><b>App NEXUM Ponto:</b> o ponto pelo celular ou tablet da loja, com rosto, carteirinha ou crachá, só dentro da loja.</li>
-        <li><b>Assinatura com foto:</b> o funcionário assina documentos com uma foto tirada na hora, e a foto fica guardada com o documento.</li>
-        <li><b>Biometria:</b> o Portal pede o consentimento antes do cadastro do rosto. Quem não autoriza bate o ponto sem o rosto.</li>
-        <li><b>E-mail e WhatsApp:</b> documentos enviados aos funcionários pelo e-mail (Brevo) e a escala pelo WhatsApp.</li>
-        <li><b>Desligamento:</b> o Portal fica aberto por 72 horas para o funcionário baixar os documentos.</li>
-        <li><b>OLIVIA e escala 5x2:</b> a assistente virtual do suporte e a jornada e o divisor da lei em cada data.</li>
-        <li><b>Guarda e exclusão:</b> prazos dos dados, exclusão do rosto no desligamento e anonimização de ex-funcionários, que a empresa pode ligar.</li>
-      </ul>
+    modal(`Contrato, termos de uso e privacidade`, `
+      <p style="margin:0 0 12px">O Contrato de Prestação de Serviços, os Termos de Uso e a Política de Privacidade foram atualizados na versão ${VERSAO}.</p>
       <p style="margin:0 0 12px">Leia os textos completos: <a href="contrato.html" target="_blank" rel="noopener">Contrato</a> · <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> · <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>
       <label class="check-row" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="tm13-c" style="margin-top:4px"><span>Li e aceito o Contrato de Prestação de Serviços, os Termos de Uso e a Política de Privacidade, versão ${VERSAO}, em nome de ${esc(empresa)}.</span></label>`, {
       foot: '<button class="btn sec" data-close>Depois</button><button class="btn" id="tm13-ok">Aceitar a versão ' + VERSAO + '</button>',
