@@ -2,7 +2,7 @@
    Páginas: abrem sempre a versão mais nova da internet; sem internet (ou se demorar), a última salva.
    As abas abertas também se atualizam sozinhas (o sistema confere a versão a cada 5 minutos).
    Reconhecimento facial (jsdelivr) e os arquivos do Firebase: baixa uma vez e guarda. Os dados do Firebase nunca passam pelo cache. */
-const VERSAO = 'nexum-v9';
+const VERSAO = 'nexum-v10';
 const BASE = ['./', './index.html', './nexum_portal.html', './manifest-rh.webmanifest', './manifest-portal.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSAO).then(c => Promise.all(BASE.map(u => c.add(u).catch(() => { })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

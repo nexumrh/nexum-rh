@@ -14,7 +14,7 @@ async function ats39Ler(a, t) {
     if (!t) throw new Error("A leitura automática não está disponível agora. Preencha os campos.");
     const o = await ats39Comprimir(a);
     let e = "";
-    for (const a of [ "meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct" ]) try {
+    for (const a of [ "qwen/qwen3.8-27b" ]) try {
         const s = await iaFetch("/ia/groq", {
             method: "POST",
             headers: {
