@@ -462,29 +462,9 @@ const IC66 = {
 };
 
 function totens66() {
-    const t = (S.data.ponto || []).filter(t => t.data === iso(hoje())).reduce((t, e) => (Object.values(e.ev || {}).forEach(e => {
-        e && "codigo" === e.origem ? t.c++ : e && "totem" === e.origem && t.f++;
-    }), t), {
-        c: 0,
-        f: 0
-    }), e = can("admin", "rh");
-    modal("Totens de ponto", `<p class="hint" style="margin-top:0">Escolha como o ponto vai ser batido neste celular ou tablet da loja.</p>\n    <div class="tt66g">\n      <div class="tt66c f"><div class="tt66t"><div class="ic">${IC66.face}</div><div><h3>Biometria facial</h3><p class="d">O funcionário olha para a câmera e o sistema reconhece o rosto, com prova de vida.</p></div></div>\n        <div class="hj"><b>${t.f}</b> batida(s) hoje pelo rosto</div>\n        <div class="ac"><button class="btn" id="tt-f">${IC66.seta}Abrir totem facial</button></div></div>\n      <div class="tt66c"><div class="tt66t"><div class="ic">${IC66.barras}</div><div><h3>Código de barras</h3><p class="d">O funcionário mostra a carteirinha do Portal (o código muda a cada 30 s) ou o crachá impresso.</p></div></div>\n        <div class="hj"><b>${t.c}</b> batida(s) hoje pelo código</div>\n        <div class="ac"><button class="btn" id="tt-c">${IC66.cam}Abrir totem com câmera</button><div class="lk"><button class="btn sec" id="tt-b">${IC66.bip}Leitor de bipagem</button>${e ? `<button class="btn sec" id="tt-k">${IC66.imp}Imprimir crachás</button>` : ""}</div></div></div>\n    </div><p class="hint" style="margin:14px 0 0">Deixe o aparelho logado como gestor ou RH e com a tela ligada.</p>`, {
-        size: "lg",
-        foot: '<button class="btn sec" data-close>Fechar</button>',
-        onMount: t => {
-            $("#tt-f", t).onclick = () => {
-                closeModal(), modoTotem();
-            }, $("#tt-c", t).onclick = () => {
-                closeModal(), abrirLeitor66("loja");
-            }, $("#tt-b", t).onclick = () => {
-                closeModal(), abrirLeitor66("rh");
-            };
-            const e = $("#tt-k", t);
-            e && (e.onclick = () => {
-                closeModal(), imprimirCrachas66();
-            });
-        }
-    });
+    /* 15/12: o totem saiu de dentro do RH (travava o computador). No lugar dele fica o link do app
+       separado NEXUM Ponto, que se instala no celular da loja (modulos/rh-totem.js). */
+    modoTotem();
 }
 
 !function() {
@@ -501,12 +481,12 @@ function totens66() {
             const t = $("#view");
             if (!t) return;
             const e = $("#tr-totem", t);
-            e && !e.dataset.tt66 && (e.dataset.tt66 = 1, e.textContent = "Totens de ponto", 
+            e && !e.dataset.tt66 && (e.dataset.tt66 = 1, e.textContent = "Celular de ponto", 
             e.onclick = totens66);
         }, 80), "ponto" === e && (podeEditar() || can("gestor")) && setTimeout(() => {
             const t = $("#view");
             if (!t || $("#tt66b", t)) return;
-            const e = $("#afd65", t), o = `<button class="btn sm" id="tt66b">${IC66.barras.replace("<svg", '<svg class="i66"')}Totens de ponto</button>`;
+            const e = $("#afd65", t), o = `<button class="btn sm" id="tt66b">${IC66.barras.replace("<svg", '<svg class="i66"')}Celular de ponto</button>`;
             e ? (e.insertAdjacentHTML("afterbegin", o), e.style.gap = "8px") : t.insertAdjacentHTML("afterbegin", `<div class="row" style="justify-content:flex-end;margin-bottom:8px">${o}</div>`), 
             $("#tt66b", t).onclick = totens66;
         }, 80), "colab" === e && podeEditar() && can("admin", "rh") && setTimeout(() => {
