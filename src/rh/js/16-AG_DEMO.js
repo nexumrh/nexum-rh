@@ -74,6 +74,7 @@ async function agendadosVencidos() {
             const s = a.onclick;
             a.onclick = async () => {
                 if (!i.value) return s();
+                if (avfLista().length) return toast("O agendamento ainda não leva fotos. Apague a data para publicar agora com as fotos.", !0);
                 const o = $("#av-t", e).value.trim(), n = $("#av-x", e).value.trim(), r = new Date(i.value);
                 if (!o || !n) return toast("Informe título e mensagem.", !0);
                 if (!(r > new Date(Date.now() + 3e5))) return toast("Escolha uma data e hora pelo menos 5 minutos à frente.", !0);
