@@ -10,7 +10,7 @@
 .top img{height:30px;display:block;margin-bottom:12px}.top small{opacity:.8;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}.top h1{margin:6px 0 2px;font-size:21px;line-height:1.25}.top p{margin:0;opacity:.85;font-size:14px}
 .wrap{padding:0 16px 40px;margin-top:-40px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px rgba(15,30,70,.06)}
 .doc{font-family:Georgia,'Times New Roman',serif;font-size:14.5px;color:#1b1b1b;line-height:1.6}.doc h2{font-family:Inter,sans-serif;text-align:center;font-size:16px;letter-spacing:.03em;margin:4px 0 2px}.doc .ct{text-align:center;color:#555;font-size:12.5px;margin-bottom:16px;font-family:Inter,sans-serif}
-.doc p{text-align:justify;margin:0 0 10px}.doc b.cl{font-family:Inter,sans-serif;font-size:13.5px}.doc table{width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:13px;margin:6px 0 12px}.doc td,.doc th{border:1px solid #CBD5E8;padding:6px 8px;text-align:left}.doc th{background:#EEF2FA}
+.doc p{text-align:justify;margin:0 0 10px}.doc .pr{background:#FFF3C4}.doc b.cl{font-family:Inter,sans-serif;font-size:13.5px}.doc table{width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:13px;margin:6px 0 12px}.doc td,.doc th{border:1px solid #CBD5E8;padding:6px 8px;text-align:left}.doc th{background:#EEF2FA}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}.inp{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
 canvas{width:100%;height:160px;border:1.5px dashed #9AA8C7;border-radius:12px;touch-action:none;background:#fff;display:block}
 .ft{width:100%;height:160px;border-radius:12px;background:#E8EEF8;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mut);font-size:13.5px;text-align:center;padding:8px}.ft video,.ft img{width:100%;height:100%;object-fit:cover;border-radius:10px}.ft video{transform:scaleX(-1)}
@@ -25,6 +25,96 @@ canvas{width:100%;height:160px;border:1.5px dashed #9AA8C7;border-radius:12px;to
 <div class="top"><div class="in"><img src="email-logo.png" alt="NEXUM"><small>Recrutamento e seleção terceirizados</small><h1 id="t">Contrato de prestação de serviços</h1><p id="st">Carregando…</p></div></div>
 <div class="wrap"><div class="card" id="c-doc"><div class="msg">Carregando o contrato…</div></div><div id="c-ass"></div></div>
 <script>
+/* Cláusulas do contrato de recrutamento e seleção terceirizados (versão 2.0, 15/12/2026).
+   Mesmo texto no Painel do Dono (contrato-selecao.html) e no Recrutamento (contrato assinado no sistema).
+   Rascunho para revisão da NEXUM: não substitui a revisão de um advogado. */
+var CONTRATO_RS_VERSAO = '2.0 (15/12/2026)';
+function clausulasRS(o) {
+  o = o || {};
+  var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var marca = function (t) { return '<span class="pr" style="background:#FFF3C4;border-radius:4px;padding:0 4px">[' + e(t) + ']</span>'; };
+  var pub = o.pub || {}, mod = o.modalidade || 'ambos';
+  var dpo = pub.dpoNome ? e(pub.dpoNome) + (pub.dpoEmail || pub.email ? ', pelo e-mail ' + e(pub.dpoEmail || pub.email) : '') : marca('nome e e-mail do encarregado de dados da NEXUM');
+  var contato = pub.email || pub.whatsapp ? [pub.email ? 'e-mail ' + e(pub.email) : '', pub.whatsapp ? 'WhatsApp ' + e(pub.whatsapp) : ''].filter(Boolean).join(' e ') : 'os canais oficiais informados em nexumdp.com.br';
+  var estimado = mod === 'apresentado' ? 'o valor por candidato apresentado multiplicado por 3 (três) vezes o número de vagas do Quadro de Vagas' : 'o valor por candidato contratado multiplicado pelo número de vagas do Quadro de Vagas';
+  var L = [];
+  L.push({ t: 'Do objeto', p: [
+    'A NEXUM prestará à CONTRATANTE serviços de recrutamento e seleção de pessoal para as vagas descritas no Quadro de Vagas deste contrato, nas etapas da cláusula seguinte.' + (o.quadro ? '</p>' + o.quadro + '<p>' : ''),
+    'Parágrafo único. Novas vagas podem ser incluídas por novo pedido ou aditivo aceito pelas partes, inclusive por meio eletrônico, nas mesmas condições deste contrato, salvo ajuste diferente por escrito.'] });
+  L.push({ t: 'Das etapas do serviço', p: [
+    'O serviço compreende: (a) alinhamento do perfil com a CONTRATANTE (cargo, atividades, requisitos, salário, benefícios, horário e local de trabalho); (b) divulgação da vaga no NEXUM Vagas e em outros canais escolhidos pela NEXUM, com o nome e a foto da loja quando autorizados, sem o endereço; (c) triagem dos currículos e, quando cabível, aplicação de testes; (d) entrevistas presenciais, por telefone, por vídeo no sistema ou pelo Google Meet, com roteiro de perguntas; (e) parecer sobre cada candidato apresentado; (f) apresentação dos candidatos à CONTRATANTE, com relatório dos dados profissionais, das perguntas e respostas das entrevistas, das avaliações e do parecer; (g) agendamento da entrevista final com a CONTRATANTE e acompanhamento até a admissão.',
+    'Parágrafo único. A NEXUM pode usar a assistente virtual OLY, com inteligência artificial, para resumir currículos, sugerir perguntas e organizar pareceres. A IA serve sempre como sugestão: a avaliação e a decisão sobre cada candidato são tomadas por pessoas, e nenhum candidato é eliminado por decisão automatizada.'] });
+  L.push({ t: 'Dos prazos', p: [
+    'A NEXUM apresentará os primeiros candidatos em até 10 (dez) dias úteis contados da assinatura deste contrato e do recebimento de todas as informações da vaga, buscando apresentar, quando o mercado permitir, ao menos 3 (três) candidatos por vaga.',
+    '§ 1º A CONTRATANTE dará retorno sobre cada candidato apresentado em até 5 (cinco) dias úteis. Os prazos da NEXUM ficam suspensos enquanto ela aguardar informações ou retorno da CONTRATANTE.',
+    '§ 2º A alteração do perfil, do salário, do horário ou do local da vaga depois do início da seleção reinicia a contagem do prazo para aquela vaga.'] });
+  L.push({ t: 'Da natureza do serviço e da inexistência de vínculo', p: [
+    'O serviço é de meio: a NEXUM se obriga a conduzir a seleção com técnica e diligência, sem garantir o preenchimento da vaga, nem a permanência ou o desempenho do candidato contratado.',
+    'Parágrafo único. A decisão de contratar é exclusiva da CONTRATANTE, que admite o candidato em seu nome e responde por todos os encargos trabalhistas, previdenciários e fiscais. Não há vínculo empregatício entre os candidatos e a NEXUM, nem sociedade, representação ou vínculo de emprego entre as partes.'] });
+  L.push({ t: 'Do preço e das definições', p: [
+    'Pelos serviços, a CONTRATANTE pagará à NEXUM ' + (o.precoTxt || '') + '. Não há mensalidade, taxa de adesão ou fidelidade.',
+    '§ 1º Candidato <b>apresentado</b> é o enviado à CONTRATANTE com currículo e parecer. Candidato <b>contratado</b> é o candidato apresentado que for admitido pela CONTRATANTE, ou por empresa do mesmo grupo econômico, em qualquer cargo e sob qualquer forma (emprego, estágio, temporário, autônomo ou pessoa jurídica), em até 6 (seis) meses da apresentação.',
+    '§ 2º O preço inclui todas as etapas da cláusula 2ª. Anúncios pagos, deslocamentos para fora da cidade da vaga, exames e outras despesas extraordinárias só serão cobrados se aprovados pela CONTRATANTE, por escrito, antes de serem feitos.'] });
+  L.push({ t: 'Do pagamento e da nota fiscal', p: [
+    'Os valores serão cobrados por PIX, boleto ou cartão, pela plataforma de pagamentos da NEXUM: o do candidato apresentado, após a apresentação, e o do candidato contratado, após a admissão, com vencimento ' + (o.vencimento || 'em até 5 (cinco) dias úteis da cobrança') + '. A nota fiscal de serviço será emitida em nome da CONTRATANTE após cada pagamento.',
+    'Parágrafo único. A CONTRATANTE informará à NEXUM a admissão de qualquer candidato apresentado, com a data de início, em até 5 (cinco) dias úteis da admissão.'] });
+  L.push({ t: 'Do reajuste', p: [
+    'Os valores deste contrato são fixos por 12 (doze) meses da assinatura. Depois disso, podem ser reajustados uma vez por ano pela variação acumulada do IPCA/IBGE, ou do índice que o substituir, com aviso à CONTRATANTE com 30 (trinta) dias de antecedência, valendo para as cobranças seguintes.'] });
+  L.push({ t: 'Do inadimplemento', p: [
+    'O atraso no pagamento sujeitará a CONTRATANTE a multa moratória de 2% (dois por cento), juros de 1% (um por cento) ao mês, pro rata die, e correção monetária pelo IPCA, além da suspensão dos serviços em andamento. Persistindo o atraso por mais de 30 (trinta) dias, a NEXUM poderá, após notificação prévia com prazo mínimo de 10 (dez) dias, incluir o débito nos órgãos de proteção ao crédito e promover a cobrança extrajudicial ou judicial, com honorários de 10% (dez por cento) sobre o débito.'] });
+  L.push({ t: 'Da garantia de reposição', p: [
+    'Se o candidato contratado por indicação da NEXUM for desligado, ou pedir demissão, em até 30 (trinta) dias da admissão, a NEXUM fará nova seleção para a mesma vaga, nas mesmas condições, sem cobrança do valor por contratação, apresentando novos candidatos em até 15 (quinze) dias úteis.',
+    '§ 1º A garantia vale uma vez por vaga e depende de a CONTRATANTE estar em dia com os pagamentos e comunicar o desligamento, com o motivo, em até 5 (cinco) dias úteis.',
+    '§ 2º A garantia não se aplica quando o desligamento decorrer de mudança no cargo, no salário, no horário ou no local de trabalho, de redução de quadro, de fechamento da loja, de reestruturação, ou de descumprimento de obrigações legais ou contratuais pela CONTRATANTE. A garantia não gera devolução de valores em dinheiro.'] });
+  L.push({ t: 'Das obrigações da NEXUM', p: [
+    'São obrigações da NEXUM: (a) executar os serviços com zelo, técnica e ética, sem discriminação de qualquer natureza; (b) apresentar somente candidatos aderentes ao perfil alinhado; (c) manter a CONTRATANTE informada do andamento; (d) não informar o endereço da loja aos candidatos antes da etapa final, nem divulgar o nome da CONTRATANTE quando a vaga for confidencial; (e) informar aos candidatos que a seleção é feita para empresa cliente; (f) tratar os dados pessoais conforme a cláusula de proteção de dados.'] });
+  L.push({ t: 'Das obrigações da CONTRATANTE', p: [
+    'São obrigações da CONTRATANTE: (a) fornecer informações verdadeiras e completas sobre as vagas, inclusive salário, benefícios, horário, local e condições de trabalho; (b) dar retorno sobre os candidatos nos prazos deste contrato e tratá-los com respeito; (c) informar à NEXUM a admissão de qualquer candidato apresentado; (d) efetuar os pagamentos nos prazos; (e) não praticar nem pedir discriminação de qualquer natureza no processo seletivo, nem exigir informações sobre gravidez, estado de saúde, religião, orientação sexual, convicção política ou outras vedadas (Lei 9.029/1995 e art. 373-A da CLT); (f) usar os dados dos candidatos somente para este processo e para a admissão.'] });
+  L.push({ t: 'Da não contratação direta', p: [
+    'Se a CONTRATANTE, ou empresa do mesmo grupo econômico, contratar candidato apresentado pela NEXUM, de forma direta ou por intermédio de terceiros, em até 6 (seis) meses da apresentação, sem comunicar a NEXUM, pagará o valor por contratação deste contrato, acrescido de multa de 20% (vinte por cento) sobre esse valor.'] });
+  L.push({ t: 'Do não aliciamento', p: [
+    'Durante a vigência deste contrato e por 12 (doze) meses após o seu término, a CONTRATANTE não contratará nem aliciará, direta ou indiretamente, os empregados ou prestadores da NEXUM envolvidos neste serviço, e a NEXUM não aliciará os empregados da CONTRATANTE para vagas de outros clientes. Não se considera aliciamento a candidatura espontânea a vaga divulgada publicamente.',
+    'Parágrafo único. A parte que descumprir esta cláusula pagará à outra indenização equivalente a 3 (três) vezes a última remuneração mensal da pessoa aliciada.'] });
+  L.push({ t: 'Da confidencialidade', p: [
+    'As partes manterão em sigilo as informações comerciais, salariais e estratégicas e os dados dos candidatos a que tiverem acesso por este contrato, durante a vigência e por 5 (cinco) anos após o seu término, exceto as informações que já sejam públicas ou que devam ser reveladas por lei ou ordem judicial, caso em que a parte avisará a outra, quando a lei permitir.'] });
+  L.push({ t: 'Da proteção de dados pessoais', p: [
+    'As partes cumprirão a Lei 13.709/2018 (LGPD), e cada uma responde pelos tratamentos de dados pessoais que fizer para as suas próprias finalidades.',
+    '§ 1º A NEXUM compartilhará com a CONTRATANTE somente os dados necessários dos candidatos apresentados: dados profissionais, perguntas e respostas das entrevistas, avaliações e parecer, sem documentos, CPF, endereço residencial, gravações ou dados pessoais sensíveis.',
+    '§ 2º A CONTRATANTE usará esses dados somente para este processo seletivo e para a admissão, não os repassará a terceiros e eliminará os dados dos candidatos não contratados quando não precisar mais deles, em até 6 (seis) meses do fim do processo.',
+    '§ 3º As partes não tratarão dados pessoais sensíveis dos candidatos no processo seletivo, salvo os exigidos por lei para a admissão, que serão tratados pela CONTRATANTE.',
+    '§ 4º Cada parte adotará medidas de segurança adequadas e comunicará à outra, em até 2 (dois) dias úteis da ciência, qualquer incidente de segurança que envolva os dados deste contrato. Cada parte atenderá os pedidos dos titulares sobre os dados que trata e encaminhará à outra os pedidos que forem de responsabilidade dela.',
+    '§ 5º O encarregado pelo tratamento de dados pessoais da NEXUM é ' + dpo + '. Aplica-se a Política de Privacidade da NEXUM publicada em nexumdp.com.br.'] });
+  L.push({ t: 'Da propriedade intelectual', p: [
+    'Os métodos, testes, roteiros de entrevista, modelos de relatório e o sistema usados pela NEXUM são de sua propriedade. A CONTRATANTE pode usar os relatórios recebidos internamente, somente para este processo seletivo.'] });
+  L.push({ t: 'Da limitação de responsabilidade', p: [
+    'A NEXUM responde somente pelos danos diretos que causar por culpa comprovada, e não responde por atos, omissões ou desempenho do candidato após a admissão, pela veracidade das informações e documentos fornecidos pelo candidato além das verificações combinadas, pelas decisões da CONTRATANTE, nem pelas obrigações do contrato de trabalho.',
+    'Parágrafo único. A responsabilidade total da NEXUM por este contrato fica limitada ao valor pago pela CONTRATANTE neste contrato nos 12 (doze) meses anteriores ao fato, excluídos lucros cessantes, salvo dolo, culpa grave ou os casos em que a lei não permite a limitação, ressalvados os direitos do consumidor.'] });
+  L.push({ t: 'Da vigência e da rescisão', p: [
+    'Este contrato vigora da assinatura até o preenchimento das vagas do Quadro de Vagas ou por 6 (seis) meses, o que ocorrer primeiro, e pode ser prorrogado por acordo entre as partes.',
+    '§ 1º Qualquer das partes pode rescindir este contrato sem motivo, com aviso por escrito de 10 (dez) dias, sem multa, ficando devidos os valores dos candidatos apresentados até a data e o valor por contratação dos candidatos apresentados que forem admitidos nos termos da cláusula da não contratação direta.',
+    '§ 2º A parte prejudicada pode rescindir este contrato de imediato, por escrito, se a outra descumprir obrigação e não corrigir a falta em 5 (cinco) dias úteis da notificação, ou se tiver falência ou recuperação judicial requerida.',
+    '§ 3º As cláusulas de não contratação direta, não aliciamento, confidencialidade, proteção de dados, limitação de responsabilidade e foro continuam valendo após o término deste contrato, nos prazos nelas previstos.'] });
+  L.push({ t: 'Da multa contratual', p: [
+    'A parte que descumprir obrigação deste contrato e não corrigir a falta em 5 (cinco) dias úteis da notificação pagará à outra multa não compensatória de 10% (dez por cento) do valor estimado do contrato, assim entendido ' + estimado + ', sem prejuízo de perdas e danos comprovados que excederem a multa.',
+    'Parágrafo único. Esta multa não se aplica à rescisão sem motivo com o aviso da cláusula de vigência, nem às situações que já têm penalidade própria neste contrato (inadimplemento, não contratação direta e não aliciamento).'] });
+  L.push({ t: 'Das comunicações', p: [
+    'As comunicações deste contrato serão feitas por escrito, pelo e-mail ou WhatsApp da CONTRATANTE informados neste contrato e, pela NEXUM, por ' + contato + '. Cada parte manterá os seus contatos atualizados.'] });
+  L.push({ t: 'Da conduta ética e anticorrupção', p: [
+    'As partes cumprirão a Lei 12.846/2013 (Lei Anticorrupção), não oferecerão nem aceitarão vantagens indevidas e repudiam o trabalho infantil, o trabalho em condições análogas à de escravo e qualquer forma de discriminação ou assédio.'] });
+  L.push({ t: 'Das disposições gerais', p: [
+    'A tolerância de uma parte com o descumprimento da outra não altera este contrato. A nulidade de uma cláusula não prejudica as demais. Nenhuma das partes pode ceder este contrato sem a concordância escrita da outra. Alterações só valem por escrito, admitido o meio eletrônico. Este contrato, com o pedido e o Quadro de Vagas, substitui os entendimentos anteriores sobre o mesmo objeto, e aplicam-se, no que não conflitarem, os Termos de Uso e a Política de Privacidade da NEXUM publicados em nexumdp.com.br. Nos casos omissos, aplicam-se os arts. 593 a 609 do Código Civil.'] });
+  L.push({ t: 'Da assinatura eletrônica', p: [o.assinatura || 'As partes reconhecem como válida a assinatura eletrônica deste contrato, nos termos dos arts. 107 e 425 do Código Civil, do art. 10, § 2º, da Medida Provisória 2.200-2/2001 e da Lei 14.063/2020, dispensado o reconhecimento de firma. O signatário declara ter poderes para representar a CONTRATANTE.'] });
+  L.push({ t: 'Do foro', p: [
+    'Fica eleito o foro da Comarca de ' + (pub.foro ? e(pub.foro) : marca('cidade/UF do foro')) + ' para resolver as questões deste contrato, ressalvado o direito do consumidor de propor ação no seu domicílio.'] });
+  return L;
+}
+function partesRS(pub) {
+  pub = pub || {};
+  var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  return { razao: e(pub.razao || 'NEXUM RH'), cnpj: e(pub.cnpj || '67.160.084/0001-00'), endereco: pub.endereco ? e(pub.endereco) : '<span class="pr" style="background:#FFF3C4;border-radius:4px;padding:0 4px">[endereço da sede da NEXUM]</span>' };
+}
+</script>
+<script>
 (function () {
   var API = 'AIzaSyDdcLJdO2qnmiGsR1EsKFu-uJfs4FRNvA4', FS = 'https://firestore.googleapis.com/v1/projects/nexum-30044/databases/(default)/documents/';
   var tok = (new URLSearchParams(location.search).get('c') || '').replace(/[^\w-]/g, ''), D = null, PUB = {}, DOC = { html: '', texto: '' }, foto = '', stream = null, riscou = false;
@@ -37,31 +127,21 @@ canvas{width:100%;height:160px;border:1.5px dashed #9AA8C7;border-radius:12px;to
     if ('arrayValue' in v) return (v.arrayValue.values || []).map(val); if ('mapValue' in v) { var o = {}; Object.keys(v.mapValue.fields || {}).forEach(function (k) { o[k] = val(v.mapValue.fields[k]); }); return o; } return null; }
   function obj(j) { var o = {}; Object.keys((j && j.fields) || {}).forEach(function (k) { o[k] = val(j.fields[k]); }); return o; }
   function montar() {
-    var v = D.valores || {}, mod = D.modalidade || 'ambos', vagas = D.vagas || [], c = PUB, n = 0, cl = function (t) { n++; return '<p><b class="cl">CLÁUSULA ' + n + 'ª – ' + t + '.</b> '; };
+    var v = D.valores || {}, mod = D.modalidade || 'ambos', vagas = D.vagas || [], c = PUB, pt = partesRS(c), modelo = !!D.modelo;
     var precoTxt = mod === 'contratado' ? brl(v.porContratado) + ' por candidato efetivamente contratado pela CONTRATANTE, cobrado somente após a admissão'
       : mod === 'apresentado' ? brl(v.porCandidato) + ' por candidato apresentado com parecer, independentemente de contratação'
       : brl(v.porCandidato) + ' por candidato apresentado com parecer e ' + brl(v.porContratado) + ' por candidato efetivamente contratado' + (v.somar ? ', valores que se somam no caso do candidato contratado' : ', valendo para o candidato contratado apenas o valor de contratação');
-    var h = '<h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE RECRUTAMENTO E SELEÇÃO DE PESSOAL</h2><div class="ct">Instrumento particular · Nº ' + esc(D.numero || tok.slice(0, 8).toUpperCase()) + ' · Proposta comercial e contrato</div>' +
-      '<p><b class="cl">CONTRATADA:</b> ' + esc(c.razao || 'NEXUM RH') + (c.cnpj ? ', inscrita no CNPJ sob o nº ' + esc(c.cnpj) : '') + (c.endereco ? ', com sede em ' + esc(c.endereco) : ', com sede em Foz do Iguaçu/PR') + ', doravante denominada <b>NEXUM</b>.</p>' +
-      '<p><b class="cl">CONTRATANTE:</b> ' + esc(D.empresa || '') + (D.cnpj ? ', inscrita no CNPJ/CPF sob o nº ' + esc(fmtDoc(D.cnpj)) : '') + (D.cidade ? ', estabelecida em ' + esc(D.cidade) : '') + ', neste ato representada por quem assina eletronicamente este instrumento, doravante denominada <b>CONTRATANTE</b>.</p>' +
-      '<p>As partes acima qualificadas celebram o presente contrato, que se regerá pelas cláusulas e condições seguintes e, no que for omisso, pelos arts. 593 a 609 do Código Civil (Lei 10.406/2002).</p>' +
-      cl('DO OBJETO') + 'Prestação, pela NEXUM, de serviços de recrutamento e seleção de pessoal para as vagas abaixo, compreendendo: divulgação da vaga, triagem de currículos, aplicação de testes, entrevista por vídeo e apresentação à CONTRATANTE dos candidatos aderentes ao perfil, acompanhados de parecer.</p>' +
-      '<table><tr><th>Cargo</th><th>Loja / local</th><th>Vagas</th><th>Salário informado</th></tr>' + (vagas.length ? vagas.map(function (x) { return '<tr><td>' + esc(x.cargo || '') + '</td><td>' + esc(x.loja || '') + '</td><td>' + esc(x.qtd || 1) + '</td><td>' + esc(x.salario || '') + '</td></tr>'; }).join('') : '<tr><td colspan="4">Conforme o pedido da CONTRATANTE</td></tr>') + '</table>' +
-      '<p>Parágrafo único. A decisão de contratar é exclusiva da CONTRATANTE, que realiza a admissão em seu nome, assumindo todos os encargos trabalhistas, previdenciários e fiscais do empregado contratado. Não há qualquer vínculo empregatício entre o candidato e a NEXUM.</p>' +
-      cl('DO PREÇO') + 'Pelos serviços, a CONTRATANTE pagará à NEXUM ' + precoTxt + '. Não há mensalidade, taxa de adesão ou fidelidade.</p>' +
-      cl('DA FORMA DE PAGAMENTO') + 'Os valores serão cobrados por PIX, boleto ou cartão, por meio da plataforma de pagamentos da NEXUM, com vencimento em até 5 (cinco) dias corridos da apresentação dos candidatos ou da data de admissão, conforme o caso. A nota fiscal de serviço será emitida em nome da CONTRATANTE após cada pagamento.</p>' +
-      cl('DO PRAZO DE EXECUÇÃO') + 'A NEXUM apresentará os primeiros candidatos em até 10 (dez) dias úteis contados da assinatura deste contrato e do recebimento de todas as informações da vaga, podendo o prazo ser prorrogado por comum acordo em razão do perfil ou da oferta do mercado.</p>' +
-      cl('DA GARANTIA DE REPOSIÇÃO') + 'Se o candidato contratado por indicação da NEXUM for desligado, ou pedir demissão, em até 30 (trinta) dias da admissão, a NEXUM realizará nova seleção para a mesma vaga sem cobrança adicional, desde que a CONTRATANTE esteja em dia com os pagamentos e comunique o desligamento em até 5 (cinco) dias.</p>' +
-      cl('DAS OBRIGAÇÕES DA NEXUM') + 'São obrigações da NEXUM: (a) executar os serviços com zelo e técnica; (b) apresentar somente candidatos aderentes ao perfil informado; (c) manter a CONTRATANTE informada do andamento; (d) não divulgar o endereço da loja aos candidatos antes da etapa final; (e) tratar os dados pessoais conforme a cláusula de proteção de dados.</p>' +
-      cl('DAS OBRIGAÇÕES DA CONTRATANTE') + 'São obrigações da CONTRATANTE: (a) fornecer informações verdadeiras e completas sobre as vagas; (b) dar retorno sobre os candidatos apresentados em até 5 (cinco) dias úteis; (c) informar à NEXUM a contratação de qualquer candidato apresentado; (d) efetuar os pagamentos nos prazos; (e) não praticar discriminação de qualquer natureza no processo seletivo (Lei 9.029/1995).</p>' +
-      cl('DA NÃO CONTRATAÇÃO DIRETA') + 'Caso a CONTRATANTE, ou empresa do mesmo grupo econômico, contrate qualquer candidato apresentado pela NEXUM, de forma direta ou por intermédio de terceiros, no prazo de 6 (seis) meses contados da apresentação, sem comunicar a NEXUM, ficará obrigada ao pagamento do valor por contratação previsto na cláusula do preço, acrescido de multa de 20% (vinte por cento).</p>' +
-      cl('DA PROTEÇÃO DE DADOS E DA CONFIDENCIALIDADE') + 'As partes tratarão os dados pessoais dos candidatos exclusivamente para as finalidades deste contrato, observando a Lei 13.709/2018 (LGPD). A CONTRATANTE atua como controladora dos dados dos candidatos que vier a contratar e se compromete a não compartilhar com terceiros os dados dos candidatos apresentados. As informações comerciais trocadas entre as partes são confidenciais.</p>' +
-      cl('DO INADIMPLEMENTO') + 'O atraso no pagamento sujeitará a CONTRATANTE a multa moratória de 2% (dois por cento), juros de 1% (um por cento) ao mês, pro rata die, e correção monetária pelo IPCA, além da suspensão dos serviços em andamento. Persistindo o atraso por mais de 30 (trinta) dias, a NEXUM poderá, após notificação prévia com prazo mínimo de 10 (dez) dias, incluir o débito nos órgãos de proteção ao crédito (SPC/Serasa), nos termos do art. 43, § 2º, do Código de Defesa do Consumidor, e promover a cobrança extrajudicial ou judicial, com honorários de 10% (dez por cento) sobre o débito.</p>' +
-      cl('DA VIGÊNCIA E DA RESCISÃO') + 'Este contrato vigora desde a assinatura até a conclusão da seleção das vagas descritas, podendo ser rescindido por qualquer das partes mediante aviso por escrito, ficando devidos os valores referentes aos candidatos já apresentados ou contratados até a data da rescisão.</p>' +
-      cl('DA ASSINATURA ELETRÔNICA') + 'As partes reconhecem como válida, eficaz e vinculante a assinatura eletrônica deste instrumento, realizada com o registro de data, hora, endereço IP, localização aproximada, fotografia do signatário, assinatura manuscrita digitalizada e código de integridade (SHA-256), nos termos do art. 10, § 2º, da Medida Provisória 2.200-2/2001, da Lei 14.063/2020 e dos arts. 107 e 425 do Código Civil, dispensando-se o reconhecimento de firma. O signatário declara ter poderes para representar a CONTRATANTE.</p>' +
-      cl('DO FORO') + 'Fica eleito o foro da Comarca de ' + esc(c.foro || 'Foz do Iguaçu/PR') + ' para dirimir quaisquer questões oriundas deste contrato, com renúncia a qualquer outro, por mais privilegiado que seja.</p>' +
-      '<p>E, por estarem assim justas e contratadas, as partes firmam o presente instrumento eletronicamente, para que produza seus jurídicos e legais efeitos.</p><p style="text-align:center">Foz do Iguaçu/PR, data da assinatura eletrônica.</p>';
-    return h;
+    var quadro = '<table><tr><th>Cargo</th><th>Loja / local</th><th>Vagas</th><th>Salário informado</th></tr>' + (vagas.length ? vagas.map(function (x) { return '<tr><td>' + esc(x.cargo || '') + '</td><td>' + esc(x.loja || '') + '</td><td>' + esc(x.qtd || 1) + '</td><td>' + esc(x.salario || '') + '</td></tr>'; }).join('') : '<tr><td colspan="4">' + (modelo ? 'As vagas do pedido da empresa contratante' : 'Conforme o pedido da CONTRATANTE') + '</td></tr>') + '</table>';
+    var ass = 'As partes reconhecem como válida, eficaz e vinculante a assinatura eletrônica deste instrumento, realizada com o registro de data, hora, endereço IP, localização aproximada, fotografia do signatário, assinatura manuscrita digitalizada e código de integridade (SHA-256), nos termos do art. 10, § 2º, da Medida Provisória 2.200-2/2001, da Lei 14.063/2020 e dos arts. 107 e 425 do Código Civil, dispensando-se o reconhecimento de firma. O signatário declara ter poderes para representar a CONTRATANTE.';
+    var L = clausulasRS({ pub: c, modalidade: mod, precoTxt: precoTxt, quadro: quadro, vencimento: 'em até 5 (cinco) dias corridos da apresentação dos candidatos ou da data de admissão, conforme o caso', assinatura: ass });
+    var h = '<h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE RECRUTAMENTO E SELEÇÃO DE PESSOAL</h2><div class="ct">Instrumento particular · ' + (modelo ? 'Modelo' : 'Nº ' + esc(D.numero || tok.slice(0, 8).toUpperCase())) + ' · Versão ' + esc(CONTRATO_RS_VERSAO) + '</div>' +
+      '<p><b class="cl">CONTRATADA:</b> ' + pt.razao + ', inscrita no CNPJ sob o nº ' + pt.cnpj + ', com sede em ' + pt.endereco + ', doravante denominada <b>NEXUM</b>.</p>' +
+      '<p><b class="cl">CONTRATANTE:</b> ' + (modelo ? '[razão social da empresa contratante], inscrita no CNPJ/CPF sob o nº [número], estabelecida em [cidade/UF]' : esc(D.empresa || '') + (D.cnpj ? ', inscrita no CNPJ/CPF sob o nº ' + esc(fmtDoc(D.cnpj)) : '') + (D.cidade ? ', estabelecida em ' + esc(D.cidade) : '')) + ', neste ato representada por quem assina eletronicamente este instrumento, doravante denominada <b>CONTRATANTE</b>.</p>' +
+      (D.email || D.whatsapp ? '<p>Contatos da CONTRATANTE para este contrato: ' + [D.email ? 'e-mail ' + esc(D.email) : '', D.whatsapp ? 'WhatsApp ' + esc(D.whatsapp) : ''].filter(Boolean).join(' e ') + '.</p>' : '') +
+      '<p>As partes acima qualificadas celebram o presente contrato, que se regerá pelas cláusulas e condições seguintes.</p>';
+    L.forEach(function (x, i) { h += '<p><b class="cl">CLÁUSULA ' + (i + 1) + 'ª – ' + x.t.toUpperCase() + '.</b> ' + x.p.join('</p><p>') + '</p>'; });
+    h += '<p>E, por estarem assim justas e contratadas, as partes firmam o presente instrumento eletronicamente, para que produza seus jurídicos e legais efeitos.</p><p style="text-align:center">Data da assinatura eletrônica, registrada no certificado abaixo.</p>';
+    return h.replace(/<p><\/p>/g, '');
   }
   function certHtml(d) {
     var q = d.assinadoEm ? new Date(d.assinadoEm).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
@@ -102,7 +182,18 @@ canvas{width:100%;height:160px;border:1.5px dashed #9AA8C7;border-radius:12px;to
         .then(function (j) { Object.assign(D, j.dados || {}, { status: 'assinado' }); toast('Contrato assinado. Obrigado!'); telaAssinada(); scrollTo(0, 0); })
         .catch(function (e) { toast(e.message, true); b.disabled = false; b.textContent = 'Assinar contrato'; }); };
   }
-  if (!tok) { $('#st').textContent = 'Link incompleto.'; $('#c-doc').innerHTML = '<div class="msg">Este link está incompleto. Peça um novo para a NEXUM.</div>'; return; }
+  if (!tok) {
+    /* Sem o código do contrato (link do Hub, do site ou um link cortado no WhatsApp): mostra o modelo para leitura, sem assinatura. */
+    $('#t').textContent = 'Modelo do contrato de seleção';
+    $('#st').textContent = 'Este é o modelo. Para assinar, a NEXUM envia um link com o contrato da sua empresa.';
+    fetch(FS + 'plataforma/publico?key=' + API).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (p) {
+      PUB = obj(p); D = { modelo: true, modalidade: 'ambos', valores: { porCandidato: 200, porContratado: 400 } };
+      $('#c-doc').innerHTML = '<div class="doc">' + montar() + '</div>';
+      $('#c-ass').innerHTML = '<div class="card nao-imp" style="text-align:center"><p style="margin:0 0 10px">Os valores do modelo são de referência. O contrato da sua empresa traz os valores e as vagas combinados.</p><button class="btn p" id="b-pr">Imprimir ou salvar em PDF</button></div>';
+      $('#b-pr').onclick = function () { print(); };
+    });
+    return;
+  }
   Promise.all([fetch(FS + 'rsContratos/' + tok + '?key=' + API).then(function (r) { return r.ok ? r.json() : null; }), fetch(FS + 'plataforma/publico?key=' + API).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })])
     .then(function (x) { if (!x[0]) throw new Error('nao'); D = obj(x[0]); PUB = obj(x[1]);
       $('#t').textContent = 'Contrato de seleção · ' + (D.empresa || '');
