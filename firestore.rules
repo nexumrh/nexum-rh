@@ -14,6 +14,9 @@ rules_version = '2';
 //   8. [15/12] campanhas e metas do NEX (app da equipe da NEXUM)
 //   9. [15/12] perfil Só ponto: o login do celular de ponto da loja só lê o que o app NEXUM Ponto precisa
 //      (configurações, funcionários e rostos) e só acrescenta batidas; regrasVersao aceita 2026-12-15a (o RH confere esta versão)
+//  10. [15/12 noite] salário separado do celular de ponto: o perfil Só ponto não lê mais o cadastro completo dos funcionários
+//      (colab, com salário e o resto); lê só pontoCad, uma cópia com nome, situação, CPF e crachá que o RH mantém;
+//      regrasVersao aceita 2026-12-15b
 // Cole em: Firebase Console > Firestore Database > Regras > Publicar
 //
 // Isolamento: cada empresa fica em tenants/{id}. Ninguém lê nem grava
@@ -243,7 +246,7 @@ service cloud.firestore {
     }
     // Marcador de versão: o "Verificar sistema" do RH tenta ler regrasVersao/<data>; só funciona se estas regras estiverem publicadas
     match /regrasVersao/{v} {
-      allow get: if v in ['2026-11-04a', '2026-12-14a', '2026-12-14b', '2026-12-15a']; // [15/12]
+      allow get: if v in ['2026-11-04a', '2026-12-14a', '2026-12-14b', '2026-12-15a', '2026-12-15b']; // [15/12]
     }
     // Gravações recusadas no portal: o conector registra (com o motivo); o RH da empresa e a equipe da NEXUM leem e marcam como resolvido
     match /falhas/{id} {
@@ -640,14 +643,14 @@ service cloud.firestore {
       }
       // ---- [15/12] perfil Só ponto (celular de ponto da loja, app NEXUM Ponto) ----
       // Blocos próprios pelo mesmo motivo: cada regra começa conferindo o perfil, então não pesa nas gravações do portal.
-      // Lê funcionários e rostos (para reconhecer quem bate) e o ponto (para não repetir a batida); só acrescenta batidas
-      // carimbadas com a hora do servidor e grava a carteirinha de quem não tem
+      // Lê a ficha de ponto dos funcionários (pontoCad: nome, situação, CPF e crachá, sem salário), os rostos e o ponto
+      // (para não repetir a batida); só acrescenta batidas carimbadas com a hora do servidor.
+      // [15/12 noite] o cadastro completo (colab) não é mais lido nem gravado por este perfil
       match /faces/{id} {
         allow read: if eu().tipo == 'ponto' && soPonto(t);
       }
-      match /colab/{id} {
+      match /pontoCad/{id} {
         allow read: if eu().tipo == 'ponto' && soPonto(t);
-        allow update: if eu().tipo == 'ponto' && soPonto(t) && ativa(t) && so(['cracha']) && !('cracha' in resource.data);
       }
       match /ponto/{id} {
         allow read: if eu().tipo == 'ponto' && soPonto(t);

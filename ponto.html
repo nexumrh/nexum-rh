@@ -648,7 +648,7 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
 
   // carteirinha: quem ainda não tem código ganha um (como o leitor do RH faz)
   function garantirCrachas() {
-    if (A.cracha || !A.colab.length || !A.db.cracha) return;
+    if (A.cracha || !A.colab.length || !A.db.cracha || (A.perfil && A.perfil.tipo === 'ponto')) return; // o login Só ponto não grava no cadastro: o RH gera os crachás
     A.cracha = true;
     const alfa = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', usados = new Set(A.colab.map((c) => c.cracha && c.cracha.cod).filter(Boolean));
     const novo = () => { const t = crypto.getRandomValues(new Uint8Array(26)); return { cod: Array.from(t.slice(0, 6)).map((x) => alfa[x % alfa.length]).join(''), seg: Array.from(t.slice(6)).map((x) => x.toString(16).padStart(2, '0')).join(''), v: 1, em: new Date().toISOString() }; };
@@ -719,6 +719,7 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
       if (A.tenant.bloqueado || A.tenant.suspenso) return telaErro('O acesso desta empresa ao NEXUM está bloqueado. Fale com o administrador da empresa.', 'Tentar de novo', () => location.reload());
       telaCarregando('Carregando funcionários e rostos…');
       await carregarFirebase();
+      if (perfil.tipo === 'ponto' && !A.semPermissao && !A.colab.length) return telaErro('A lista de funcionários deste celular ainda não foi preparada. Abra o NEXUM RH uma vez com um login de administrador ou RH e depois toque em Tentar de novo.', 'Tentar de novo', () => location.reload());
       if (perfil.tipo === 'ponto' && A.semPermissao) return telaErro('Este login é do perfil Só ponto, mas as regras do banco publicadas ainda não aceitam esse perfil. Peça ao administrador do RH para publicar as regras novas e abra o app de novo.', 'Tentar de novo', () => location.reload());
       acertarHora();
       telaInicio();
@@ -735,7 +736,8 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
     });
     return Promise.all([
       ouvir(base.collection('meta').doc('config'), (s) => { A.cfg = s.exists ? dec(s.data()) : {}; }),
-      ouvir(base.collection('colab'), (s) => { A.colab = s.docs.map((d) => dec(d.data())); }),
+      // [15/12 noite] o login Só ponto lê só a ficha de ponto (pontoCad: nome, situação, CPF e crachá), nunca o cadastro com salário
+      ouvir(base.collection(A.perfil && A.perfil.tipo === 'ponto' ? 'pontoCad' : 'colab'), (s) => { A.colab = s.docs.map((d) => dec(d.data())); }),
       ouvir(base.collection('faces'), (s) => { A.faces = s.docs.map((d) => dec(d.data())); }),
     ]);
   }
