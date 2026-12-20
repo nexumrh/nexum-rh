@@ -98,7 +98,7 @@ canvas{width:100%;height:160px;border:1.5px dashed #9AA8C7;border-radius:12px;to
       var h = '<section class="nxe ' + t + '" role="alert" aria-labelledby="nxe-t"><div class="nxe-ico">' + (I[o.icone] || I[t] || I.nao) + '</div>' +
         '<span class="nxe-tag">' + esc(o.tag || TAG[t] || '') + '</span><h2 id="nxe-t" tabindex="-1">' + esc(o.titulo) + '</h2>' +
         (o.sobre ? '<p class="nxe-sobre">' + o.sobre + '</p>' : '') +
-        (o.porque ? '<div class="nxe-pq">' + I.info + '<div><b>Por que não abriu</b><span>' + o.porque + '</span></div></div>' : '') +
+        (o.porque ? '<div class="nxe-pq">' + I.info + '<div><b>' + esc(o.pqTitulo || (t === 'cx' ? 'O que aconteceu' : 'Por que não abriu')) + '</b><span>' + o.porque + '</span></div></div>' : '') +
         (o.passos && o.passos.length ? '<h3>O que fazer agora</h3><ol>' + o.passos.map(function (p) { return '<li><span>' + p + '</span></li>'; }).join('') + '</ol>' : '') +
         (o.botoes && o.botoes.length ? '<div class="nxe-acoes">' + o.botoes.map(function (b, i) {
           var cls = b.estilo === 'l' ? 'nxe-l' : 'nxe-b ' + (b.estilo || 's'), ic = b.icone ? I[b.icone] || '' : '';
