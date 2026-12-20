@@ -132,6 +132,12 @@ ul.prep{list-style:none;margin:0;padding:0;display:grid;gap:10px}ul.prep li{disp
 .erro{text-align:center;padding:40px 22px}.erro .ico{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:var(--warnbg);color:var(--lar)}.erro .ico .ic{width:32px;height:32px}
 .erro.cx .ico{background:var(--badbg);color:var(--bad)}.erro p.mut{max-width:460px;margin:0 auto}.erro form{display:flex;gap:8px;max-width:520px;margin:22px auto 0;flex-wrap:wrap}.erro form input{flex:1 1 260px}
 .erro .acoes{justify-content:center;max-width:520px;margin:16px auto 0}
+.erro{max-width:640px;width:100%;margin:0 auto}.erro .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--warnbg);color:var(--lar);margin-bottom:10px}
+.erro.cx .tag{background:var(--badbg);color:var(--bad)}.erro .sobre{max-width:500px;margin:0 auto}
+.erro .pq{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:18px auto 0;max-width:520px}.erro .pq .ic{color:var(--azul);margin-top:2px}.erro .pq b{display:block;font-size:14px}.erro .pq span{font-size:14.5px}
+.erro .passos{text-align:left;max-width:520px;margin:18px auto 0}.erro .passos h2{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.erro .acoes .btn{flex:1 1 auto;white-space:nowrap}.erro .acoes .btn.wa{background:#128C4A}.erro .acoes .btn.wa:hover{filter:brightness(1.08)}
+.erro h1:focus{outline:none}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:9}
 .sk{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--card2),var(--line));background-size:200% 100%;animation:sk 1.2s infinite;margin:10px 0}@keyframes sk{to{background-position:-200% 0}}
 footer{text-align:center;font-size:12.5px;color:var(--mut);padding:0 16px 30px}footer a{color:inherit}
@@ -200,28 +206,35 @@ const guarda = () => { try { localStorage.setItem('nx-reun-' + rid, JSON.stringi
 const linkLimpo = () => BASE + '?r=' + rid;
 const waSuporte = t => `https://wa.me/${SUPORTE}?text=${encodeURIComponent(t)}`;
 
-function telaErro(tipo, titulo, texto, extra) {
+/* telas de link com problema: o que é a página, por que não abriu e o que fazer agora */
+const SOBRE_ERRO = 'Esta página é o <b>convite para o treinamento ao vivo do NEXUM RH</b> pelo Google Meet: mostra o dia, o horário e o botão para entrar na reunião.';
+function telaErro(tipo, titulo, texto, extra, passos) {
   clearInterval(tique);
-  const icone = tipo === 'cx' ? 'x' : tipo === 'rede' ? 'redo' : 'alert';
-  $('#app').innerHTML = `<section class="card erro ${tipo}"><div class="ico">${ic(icone)}</div><h1 style="font-size:26px">${esc(titulo)}</h1><p class="mut">${texto}</p>${extra || ''}
-    <div class="acoes">${tipo === 'rede' ? `<button class="btn" id="denovo">${ic('redo')} Tentar de novo</button>` : ''}<a class="btn sec" href="${waSuporte('Olá! Preciso de ajuda com o convite do treinamento ao vivo do NEXUM RH.')}" target="_blank" rel="noopener">${ic('wa')} Falar com a NEXUM</a></div></section>`;
+  const icone = tipo === 'cx' ? 'x' : tipo === 'rede' ? 'redo' : 'alert', tag = tipo === 'cx' ? 'Treinamento cancelado' : tipo === 'rede' ? 'Sem conexão' : tipo === 'sem' ? 'Link incompleto' : 'Convite não encontrado';
+  passos = passos || (tipo === 'rede' ? ['Confira se o Wi-Fi ou os dados móveis estão ligados.', 'Toque em "Tentar de novo".', 'Se continuar assim, tente em outro aparelho ou mais tarde.'] : []);
+  const wa = `<a class="btn${tipo === 'rede' ? ' sec' : ' wa'}" href="${waSuporte(`Olá! Não consegui abrir o convite do treinamento ao vivo do NEXUM RH (${titulo.toLowerCase()}). Endereço: ${location.href.split('#')[0]}`)}" target="_blank" rel="noopener">${ic('wa')} Falar com a NEXUM no WhatsApp</a>`;
+  $('#app').innerHTML = `<section class="card erro ${tipo}" role="alert" aria-labelledby="erro-t"><div class="ico">${ic(icone)}</div><span class="tag">${tag}</span><h1 id="erro-t" style="font-size:26px">${esc(titulo)}</h1><p class="mut sobre">${SOBRE_ERRO}</p>
+    <div class="pq">${ic('alert')}<div><b>${tipo === 'cx' ? 'O que aconteceu' : 'Por que não abriu'}</b><span>${texto}</span></div></div>
+    ${passos.length ? `<div class="passos"><h2>O que fazer agora</h2><ol class="pauta">${passos.map(p => `<li><span>${p}</span></li>`).join('')}</ol></div>` : ''}${extra || ''}
+    <div class="acoes">${tipo === 'rede' ? `<button class="btn" id="denovo">${ic('redo')} Tentar de novo</button>` : ''}${wa}<a class="btn sec" href="https://vendas.nexumdp.com.br/" target="_blank" rel="noopener">${ic('link')} Conhecer a NEXUM</a></div></section>`;
   const d = $('#denovo'); if (d) d.onclick = () => location.reload();
   const f = $('#colar'); if (f) f.onsubmit = e => { e.preventDefault(); const id = idDe($('#colar-in').value); if (!id) { $('#colar-msg').hidden = false; $('#colar-in').focus(); return; } location.href = BASE + '?r=' + id; };
 }
-const semCodigo = () => telaErro('aviso', 'Abra pelo link do convite', 'Este endereço chegou sem o código do convite. Abra pelo link que a NEXUM mandou no WhatsApp ou no e-mail, ou cole o link aqui embaixo.',
-  `<form id="colar" novalidate><label for="colar-in" style="position:absolute;left:-9999px">Link ou código do convite</label><input id="colar-in" placeholder="Cole o link ou o código do convite" autocomplete="off"><button class="btn" type="submit">Abrir convite</button></form><p class="mut" id="colar-msg" hidden style="color:var(--bad);margin-top:8px">Não encontramos um código nesse texto. Confira se copiou o link inteiro.</p>`);
+const semCodigo = () => telaErro('sem', 'Este link de convite chegou incompleto', 'Faltou o final do endereço, que é o código do convite. Isso acontece quando o link é copiado pela metade ou quebra em duas linhas na mensagem.',
+  `<form id="colar" novalidate><label for="colar-in" style="position:absolute;left:-9999px">Link ou código do convite</label><input id="colar-in" placeholder="Cole aqui o link ou o código do convite" autocomplete="off"><button class="btn" type="submit">Abrir convite</button></form><p class="mut" id="colar-msg" hidden style="color:var(--bad);margin-top:8px">Não encontramos um código nesse texto. Confira se copiou o link inteiro.</p>`,
+  ['Volte à mensagem da NEXUM no WhatsApp ou no e-mail e toque no link inteiro.', 'Ou copie o link completo e cole no campo abaixo.', 'Se ainda não abrir, peça o link de novo para a NEXUM.']);
 
 async function init() {
   if (!rid) return semCodigo();
   try { firebase.initializeApp(FIREBASE_CONFIG); ref = firebase.firestore().collection('reunioesTreino').doc(rid); }
-  catch (e) { return telaErro('rede', 'Não foi possível abrir o convite', 'Confira a internet e tente de novo.'); }
-  let esperou = false; const t0 = setTimeout(() => { esperou = true; if (!R) telaErro('rede', 'O convite está demorando para abrir', 'Confira a internet e tente de novo.'); }, 15000);
+  catch (e) { return telaErro('rede', 'Não foi possível abrir o convite', 'Não conseguimos buscar o convite. A internet do aparelho pode estar desligada ou instável.'); }
+  let esperou = false; const t0 = setTimeout(() => { esperou = true; if (!R) telaErro('rede', 'O convite está demorando para abrir', 'A resposta está demorando mais que o normal. A internet do aparelho pode estar lenta ou instável.'); }, 15000);
   ref.onSnapshot(d => {
     clearTimeout(t0);
-    if (!d.exists) return telaErro('aviso', 'Convite não encontrado', 'Este convite não existe mais. Ele pode ter sido trocado por um novo. Peça o link atualizado para a NEXUM.');
+    if (!d.exists) return telaErro('aviso', 'Não encontramos este convite', 'Não existe convite com este código. Ele pode ter sido trocado por um convite novo, ou o código no final do link foi alterado ao copiar.', '', ['Procure a mensagem mais recente da NEXUM e abra o link que está nela.', 'Confira se o link foi copiado inteiro, até o final.', 'Se não achar, peça o link atualizado para a NEXUM.']);
     const novo = d.data(), mudouChave = !R || ['status', 'quando', 'duracao', 'meet', 'titulo', 'descricao', 'gravacao', 'apresentador'].some(k => JSON.stringify(R[k]) !== JSON.stringify(novo[k])) || JSON.stringify(R.pauta) !== JSON.stringify(novo.pauta) || JSON.stringify(R.materiais) !== JSON.stringify(novo.materiais);
     R = novo; if (mudouChave || esperou) { esperou = false; desenhar(); }
-  }, () => { clearTimeout(t0); if (!R) telaErro('rede', 'Não foi possível abrir o convite agora', 'Confira a internet e tente de novo.'); });
+  }, () => { clearTimeout(t0); if (!R) telaErro('rede', 'Não foi possível abrir o convite agora', 'Não conseguimos buscar o convite. A internet do aparelho pode estar desligada ou instável.'); });
 }
 
 async function marcar(tipo, extra = {}) {
@@ -239,7 +252,7 @@ const gcal = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
 function desenhar() {
   const j = janela();
-  if (j.cancelada) return telaErro('cx', 'Este treinamento foi cancelado', `O treinamento <b>${esc(R.titulo)}</b>, que seria em ${esc(j.ini.toLocaleDateString('pt-BR', { timeZone: TZ, day: '2-digit', month: 'long' }))} às ${fH(j.ini)}, foi cancelado. A NEXUM vai mandar um novo convite. Se quiser, já combine outro horário.`);
+  if (j.cancelada) return telaErro('cx', 'Este treinamento foi cancelado', `O treinamento <b>${esc(R.titulo)}</b>, que seria em ${esc(j.ini.toLocaleDateString('pt-BR', { timeZone: TZ, day: '2-digit', month: 'long' }))} às ${fH(j.ini)}, foi cancelado pela NEXUM.`, '', ['Aguarde o novo convite da NEXUM pelo WhatsApp ou pelo e-mail.', 'Se preferir, combine agora outro horário com a NEXUM pelo WhatsApp.']);
   const dw = j.ini.toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
   const tzL = (Intl.DateTimeFormat().resolvedOptions().timeZone || TZ), outroFuso = tzL !== TZ && j.ini.toLocaleTimeString('pt-BR', { timeZone: tzL, hour: '2-digit', minute: '2-digit' }) !== fH(j.ini);
   const nomeCurto = (eu.nome || '').trim().split(/\s+/)[0];
