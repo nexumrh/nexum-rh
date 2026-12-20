@@ -100,7 +100,7 @@
   // ---------- folha e holerite do horista ----------
   function ajustarHoristas(f) {
     let n = 0;
-    (f.itens || []).forEach((i) => { const h = i.ponto && i.ponto.horista; if (h) { i.sal = h.valorNormal; i.ponto.dsrH = h.dsrValor; n++; } });
+    (f.itens || []).forEach((i) => { const h = i.ponto && i.ponto.horista; if (h) { i.sal = r2(h.valorNormal + h.dsrValor); i.ponto.dsrH = h.dsrValor; n++; } });
     if (n) save('folhas');
     return n;
   }
@@ -111,32 +111,20 @@
       try {
         const hs = (f.itens || []).map((i) => colabById(i.colabId)).filter(horista);
         const box = document.getElementById('ip-p');
-        if (box && hs.length) box.insertAdjacentHTML('beforebegin', `<p class="note" style="margin-top:0">${ico('relogio', 16)} ${hs.length} horista${hs.length > 1 ? 's' : ''} (${esc(hs.map((c) => c.nome.split(' ')[0]).join(', '))}): o salário do mês vira as horas normais trabalhadas vezes o valor da hora, e os repousos são pagos à parte, como um sexto das horas normais de cada semana sem falta (${FONTE}). Faltas e atrasos não são descontados, porque a hora não trabalhada já não é paga.</p>`);
+        if (box && hs.length) box.insertAdjacentHTML('beforebegin', `<p class="note" style="margin-top:0">${ico('relogio', 16)} ${hs.length} horista${hs.length > 1 ? 's' : ''} (${esc(hs.map((c) => c.nome.split(' ')[0]).join(', '))}): o salário do mês vira as horas normais trabalhadas vezes o valor da hora mais os repousos (o holerite mostra as duas linhas), como um sexto das horas normais de cada semana sem falta (${FONTE}). Faltas e atrasos não são descontados, porque a hora não trabalhada já não é paga.</p>`);
       } catch (e) { self.__eng && __eng(e); }
       return r;
     };
   }
-  const origFI = folhaItem;
-  folhaItem = function (a) {
-    const p = a && a.ponto;
-    if (p && num(p.dsrH)) return origFI.call(this, Object.assign({}, a, { sal: r2(num(a.sal) + num(p.dsrH)) }));
-    return origFI.apply(this, arguments);
-  };
-  if (typeof rubricasPonto === 'function') {
-    const origRP = rubricasPonto;
-    rubricasPonto = function (a) {
-      const l = origRP.apply(this, arguments), p = (a && a.ponto) || {};
-      if (num(p.dsrH)) l.unshift([`Repousos do horista (${hm((p.horista || {}).dsrMin || 0)})`, num(p.dsrH), 'p']);
-      return l;
-    };
-  }
+  // O repouso do horista entra no salário do item (horas normais + repouso), para que o Portal e o
+  // holerite publicado, que usam a conta própria da folha, cheguem ao mesmo total. Aqui no RH o holerite separa as duas linhas.
   if (typeof linhasHolerite === 'function') {
     const origLH = linhasHolerite;
     linhasHolerite = function (a) {
       const l = origLH.apply(this, arguments), p = (a && a.ponto) || {}, h = p.horista;
       if (h && num(p.dsrH)) {
         const i = l.findIndex((x) => x[0] === '101');
-        if (i >= 0) { l[i] = ['101', 'Horas normais', hm(h.normMin).replace('h', ':'), l[i][3], 0]; l.splice(i + 1, 0, ['105', 'Repouso semanal remunerado (horista)', hm(h.dsrMin).replace('h', ':'), num(p.dsrH), 0]); }
+        if (i >= 0) { l[i] = ['101', 'Horas normais', hm(h.normMin).replace('h', ':'), r2(l[i][3] - num(p.dsrH)), 0]; l.splice(i + 1, 0, ['105', 'Repouso semanal remunerado (horista)', hm(h.dsrMin).replace('h', ':'), num(p.dsrH), 0]); }
       }
       return l;
     };
