@@ -5,8 +5,10 @@
       Nada é apagado no banco: os registros continuam guardados.
    2) Comissões passa a fazer parte do módulo "Metas e Bônus" (comissões + metas da equipe)
       e só aparece para a empresa que contratou o Metas e Bônus (campo metasBonus = true no cadastro da empresa).
-   Cálculos: as parcelas de compras e do consignado que já estavam lançadas continuam entrando no holerite
-   e na rescisão como antes (descontosExtras não foi mexido), para a folha dar o mesmo resultado. */
+   3) [20/12, pedido dela "Parar os descontos"] as parcelas de compras com desconto em folha e do Crédito do
+      Trabalhador deixam de entrar na folha. Vale para as folhas abertas (que se recalculam ao abrir);
+      folhas fechadas e holerites já publicados ficam como estão. Os registros continuam guardados.
+      As diferenças de caixa e os outros descontos continuam iguais. */
 (function () {
   'use strict';
   if (typeof S === 'undefined' || typeof NAV === 'undefined' || typeof go !== 'function') return;
@@ -50,6 +52,15 @@
     }
     return g0.apply(this, [v].concat([].slice.call(arguments, 1)));
   };
+
+  // 3) a folha não desconta mais compras nem consignado (só tira as duas origens; o resto da lista fica igual)
+  if (typeof descontosExtras === 'function') {
+    const d0 = descontosExtras;
+    descontosExtras = function () {
+      const r = d0.apply(this, arguments);
+      return Array.isArray(r) ? r.filter((x) => !(x && (x.origem === 'compra' || x.origem === 'consig'))) : r;
+    };
+  }
 
   // avisos (Atenção) que levavam para as telas retiradas
   if (typeof alertasGerais === 'function') {

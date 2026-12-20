@@ -1,6 +1,7 @@
 /* NEXUM · Portal do Colaborador: itens retirados (16/12/2026)
    O RH tirou do sistema o Checklist das lojas, PDI/9Box (Meu desenvolvimento), Pontos e prêmios e o Mural de fotos.
    Aqui eles saem do menu do Portal e do Início (Mural da equipe). Os registros antigos continuam guardados.
+   20/12: a folha parou de descontar compras e consignado; em "Meus descontos" saem essas duas partes.
    Nada aqui mexe na biometria, no ponto, nos holerites ou nas assinaturas. */
 (function () {
   'use strict';
@@ -20,6 +21,14 @@
   if (typeof renderApp === 'function') {
     const r0 = renderApp;
     renderApp = function () { limpar(); const r = r0.apply(this, arguments); limpar(); return r; };
+  }
+  if (typeof vDescontosP === 'function') {
+    const v0 = vDescontosP;
+    vDescontosP = function (el) {
+      const r = v0.apply(this, arguments);
+      try { (el || document).querySelectorAll('section.panel').forEach((sec) => { const h = sec.querySelector('h3'); if (h && /^(Compras na empresa|Crédito do Trabalhador)/.test(h.textContent.trim())) sec.remove(); }); } catch (e) { /* ok */ }
+      return r;
+    };
   }
   const g0 = go;
   go = function (v) {
