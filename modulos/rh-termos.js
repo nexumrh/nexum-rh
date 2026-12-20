@@ -1,11 +1,11 @@
-/* NEXUM RH · contrato, termos de uso e política de privacidade, versão 1.3 (15/12/2026)
+/* NEXUM RH · contrato, termos de uso e política de privacidade, versão 2.0 (20/12/2026)
    - Mostra um aviso acima da tela para o administrador da empresa enquanto ele não aceitar a versão nova.
    - O aceite fica em config.aceiteTermos (versão, data e hora, nome, e-mail e navegador) e no histórico
      config.aceiteTermosHist, e vai para a auditoria. Não muda as regras do banco: a config já é da empresa.
    - Conta criada no site com a versão nova já aceita (tenant.aceiteTermos) não vê o aviso. */
 (function () {
   'use strict';
-  const VERSAO = '1.3', PUBLICADA = '15/12/2026', VIGENCIA = '14/01/2027';
+  const VERSAO = '2.0', PUBLICADA = '20/12/2026', VIGENCIA = '20/12/2026';
   window.NX_TERMOS = { versao: VERSAO, publicada: PUBLICADA, vigencia: VIGENCIA };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ico = (n, t) => (typeof nxIco === 'function' ? nxIco(n, t) : '');
@@ -41,7 +41,7 @@
     el.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line,#dfe5f0);border-radius:12px;background:var(--card,#fff)';
     el.innerHTML = `<span style="flex:none;color:var(--pri,#1A5CFF)">${ico('escudo', 22)}</span>
       <div style="flex:1 1 260px;min-width:0"><b>Atualizamos o contrato, os termos de uso e a política de privacidade.</b>
-      <div class="hint" style="margin:2px 0 0">Versão ${VERSAO}, publicada em ${PUBLICADA}. Para quem já é cliente, ela vale a partir de ${VIGENCIA} ou do seu aceite.</div></div>
+      <div class="hint" style="margin:2px 0 0">Versão ${VERSAO}, publicada em ${PUBLICADA}: contrato de 12 meses de fidelidade, teste grátis de 7 dias e cancelamento pelo sistema.</div></div>
       <button class="btn sm" id="tm13-v">Ler e aceitar</button>`;
     view.parentNode.insertBefore(el, view);
     el.querySelector('#tm13-v').onclick = abrir;

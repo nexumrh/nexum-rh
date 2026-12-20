@@ -33,7 +33,7 @@
     box.className = 'panel'; box.id = 'canc-rh'; box.style.cssText = 'border:1px solid #FECACA';
     const trial = S.tenant && S.tenant.trial;
     box.innerHTML = `<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><span style="width:40px;height:40px;border-radius:12px;background:#FEE2E2;color:#B91C1C;display:grid;place-items:center;flex:none">${ICO}</span>
-      <div style="flex:1;min-width:220px"><h2 style="margin:0">Cancelar contrato</h2><p class="hint" style="margin:2px 0 0">${trial ? 'Durante o teste grátis não há contrato para cancelar: se não contratar um plano, o acesso termina sozinho no fim do teste.' : 'Veja antes se há multa pelo prazo que falta no contrato. O cancelamento encerra o acesso de todos os usuários da empresa.'}</p></div>
+      <div style="flex:1;min-width:220px"><h2 style="margin:0">Cancelar contrato</h2><p class="hint" style="margin:2px 0 0">${trial ? 'Durante o teste grátis não há contrato para cancelar: se não contratar um plano, o acesso termina sozinho no fim do teste.' : 'Veja antes se há multa das mensalidades que faltam da fidelidade no contrato. O cancelamento encerra o acesso de todos os usuários da empresa.'}</p></div>
       ${trial ? '' : '<button type="button" class="btn ghost" id="canc-ver" style="color:#B91C1C;border-color:#FECACA">Ver como fica e cancelar</button>'}</div><div id="canc-corpo"></div>`;
     o.appendChild(box);
     const b = box.querySelector('#canc-ver'); if (b) b.onclick = () => abrir(box.querySelector('#canc-corpo'), b);
