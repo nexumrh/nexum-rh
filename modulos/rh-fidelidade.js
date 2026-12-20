@@ -1,7 +1,7 @@
 /* NEXUM RH · Plano Fidelidade em Configurações > Plano (15/12/2026)
    Mostra os preços com desconto (12 meses) e leva o administrador ao NEXUM PAY já com o plano escolhido.
    A adesão, o contrato e o desconto na mensalidade acontecem no NEXUM PAY (o contrato vai em PDF por e-mail).
-   Preços: os do servidor do NEXUM PAY (Painel do Dono > Plano Fidelidade); sem servidor, os padrões 89/269/449. */
+   Preços: os do servidor do NEXUM PAY (Painel do Dono > Plano Fidelidade); sem servidor, os padrões 149/299/539. */
 (function () {
   'use strict';
   if (typeof vConfig !== 'function' || typeof S === 'undefined') return;
@@ -9,7 +9,7 @@
   const BRL = (v) => (typeof brl === 'function' ? brl(v) : 'R$ ' + (+v || 0).toFixed(2).replace('.', ','));
   const DT = (d) => String(d || '').slice(0, 10).split('-').reverse().join('/');
   const PAY = 'https://pay.nexumdp.com.br/';
-  const PADRAO = { meses: 12, planos: [{ k: 'essencial', nome: 'Ponto Essencial', limite: 10, cheio: 99, fiel: 89 }, { k: 'profissional', nome: 'Profissional', limite: 50, cheio: 299, fiel: 269 }, { k: 'empresa', nome: 'Empresa', limite: 99999, cheio: 499, fiel: 449 }] };
+  const PADRAO = { meses: 12, planos: [{ k: 'essencial', nome: 'Ponto Essencial', limite: 10, cheio: 189, fiel: 149 }, { k: 'profissional', nome: 'Profissional', limite: 50, cheio: 349, fiel: 299 }, { k: 'empresa', nome: 'Empresarial', limite: 99999, cheio: 589, fiel: 539 }] };
   const ICO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-2.6 5 2.6-1.5-7"/></svg>';
   let cache = null;
   async function precos() {

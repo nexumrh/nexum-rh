@@ -387,7 +387,7 @@ const CURSO_CAT = [ {
     id: "rh-essencial",
     mod: "rh",
     titulo: "Plano Ponto Essencial",
-    serve: "Para a empresa pequena que só precisa do ponto: cadastro, ponto pelo rosto, banco de horas, atestados, chat e holerite, por R$ 99 por mês.",
+    serve: "Para a empresa pequena que só precisa do ponto: cadastro, ponto pelo rosto, banco de horas, atestados, chat e holerite, por R$ 189 por mês (R$ 149 com o Plano Fidelidade).",
     dur: 49,
     v: "fc3cf21e"
 }, {

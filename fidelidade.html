@@ -31,7 +31,7 @@ canvas{width:100%;height:160px;border:1.5px dashed #9AA8C7;border-radius:12px;to
 (function () {
   var API = 'AIzaSyDdcLJdO2qnmiGsR1EsKFu-uJfs4FRNvA4', FS = 'https://firestore.googleapis.com/v1/projects/nexum-30044/databases/(default)/documents/';
   var tok = (new URLSearchParams(location.search).get('f') || '').replace(/[^\w-]/g, ''), D = null, PUB = {}, DOC = { html: '', texto: '' }, foto = '', stream = null, riscou = false;
-  var NOME = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresa' };
+  var NOME = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresarial' };
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function brl(v) { return 'R$ ' + (+v || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -107,7 +107,7 @@ canvas{width:100%;height:160px;border:1.5px dashed #9AA8C7;border-radius:12px;to
   }
   // sem o código da proposta: tabela de preços com fidelidade e caminho para o NEXUM PAY
   function telaPrecos() {
-    var PADRAO = { meses: 12, planos: [{ k: 'essencial', nome: 'Ponto Essencial', limite: 10, cheio: 99, fiel: 89 }, { k: 'profissional', nome: 'Profissional', limite: 50, cheio: 299, fiel: 269 }, { k: 'empresa', nome: 'Empresa', limite: 99999, cheio: 499, fiel: 449 }] };
+    var PADRAO = { meses: 12, planos: [{ k: 'essencial', nome: 'Ponto Essencial', limite: 10, cheio: 189, fiel: 149 }, { k: 'profissional', nome: 'Profissional', limite: 50, cheio: 349, fiel: 299 }, { k: 'empresa', nome: 'Empresarial', limite: 99999, cheio: 589, fiel: 539 }] };
     var PAY = 'https://pay.nexumdp.com.br/', ICO = function (d) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
     $('#t').textContent = 'Plano Fidelidade NEXUM RH'; $('#st').textContent = 'Pague menos por mês ficando 12 meses com o NEXUM RH.';
     $('#c-doc').innerHTML = '<div class="msg">Carregando os preços…</div>';

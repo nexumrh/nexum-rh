@@ -28,7 +28,7 @@ canvas{width:100%;height:160px;border:1.5px dashed #9AA8C7;border-radius:12px;to
 (function () {
   var API = 'AIzaSyDdcLJdO2qnmiGsR1EsKFu-uJfs4FRNvA4', FS = 'https://firestore.googleapis.com/v1/projects/nexum-30044/databases/(default)/documents/';
   var tok = (new URLSearchParams(location.search).get('p') || '').replace(/[^\w-]/g, ''), D = null, PUB = {}, DOC = { html: '', texto: '' }, foto = '', stream = null, riscou = false;
-  var NOME = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresa' };
+  var NOME = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresarial' };
   var REC = { essencial: ['Ponto pelo rosto com prova de vida', 'Banco de horas e atestados', 'Holerite e chat no celular', 'Até 10 funcionários'], profissional: ['Todos os recursos do NEXUM RH', 'Portal do colaborador completo', 'Várias lojas e gerentes', 'Até 50 funcionários'], empresa: ['Todos os recursos do NEXUM RH', 'Portal do colaborador completo', 'Várias lojas e gerentes', 'Funcionários ilimitados'] };
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
