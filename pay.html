@@ -560,7 +560,9 @@ html.pay-claro .top img{filter:brightness(0) saturate(100%) invert(9%) sepia(36%
   /* ---------- suporte: o mesmo atendimento dos sistemas NEXUM (protocolo, assistente, atendente, anexos e avaliação) ---------- */
   var SP = { aberto: false, lista: [], doc: null, prot: null, unsubL: null, unsub: null, tela: 'lista' };
   var SP_ST = { bot: 'Com a OLIVIA', analise: 'Em análise', concluido: 'Concluído', cancelado: 'Cancelado' };
-  var SP_OP = [['liberou', 'Paguei e não liberou'], ['cartao', 'Cartão recusado'], ['errada', 'Cobrança errada'], ['vencido', 'Boleto vencido'], ['dobro', 'Paguei em dobro'], ['nota', 'Nota fiscal'], ['atendente', 'Falar com atendente']];
+  var SP_OP = [['liberou', 'Paguei e não liberou'], ['cartao', 'Cartão recusado'], ['errada', 'Cobrança errada'], ['vencido', 'Boleto vencido'], ['dobro', 'Paguei em dobro'], ['nota', 'Nota fiscal']];
+  /* sem botão de atendente (20/12/2026): a pessoa só é chamada quando a assistente não entende ou na 3ª vez que pedem */
+  var SP_PEDIDO = function (t) { var n = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').trim(); return !!n && n.split(/\s+/).length <= 8 && (/\b(atendente|humano)\b/.test(n) || /\bfalar com (uma |um )?(pessoa|atendente)\b/.test(n)); };
   function spUid() { var u = firebase.auth().currentUser; return u ? u.uid : ''; }
   function spProt() { var d = new Date(); return String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + String(Math.floor(1000 + Math.random() * 9000)); }
   function spMsg(de, t) { return { id: Math.random().toString(36).slice(2, 10), de: de, t: String(t).slice(0, 4000), em: new Date().toISOString(), por: de === 'rh' ? ((firebase.auth().currentUser || {}).email || '') : '' }; }
@@ -578,7 +580,7 @@ html.pay-claro .top img{filter:brightness(0) saturate(100%) invert(9%) sepia(36%
     SP.unsub = db().doc('suporte/' + prot).onSnapshot(function (s) { SP.doc = s.data() || null; if (SP.doc && SP.doc.naoLidoRh && SP.aberto) db().doc('suporte/' + prot).update({ naoLidoRh: false }).catch(function () { }); spRender(); }, function () { }); spRender(); }
   function spNovo() {
     var prot = spProt(), u = firebase.auth().currentUser, d = { protocolo: prot, origem: 'pay', tid: ESTADO.tid || '', empresa: ESTADO.empresa || '', uid: u.uid, nome: u.email || '', email: u.email || '', status: 'bot', criadoEm: new Date().toISOString(), atualizadoEm: new Date().toISOString(), naoLidoDono: false, naoLidoRh: false,
-      msgs: [spMsg('bot', 'Olá! Seja bem-vindo(a) ao suporte do NEXUM PAY. 😊\nSeu protocolo é ' + prot + '.\n\nEscolha abaixo o que aconteceu com o pagamento, ou escreva a sua dúvida. Se preferir falar com uma pessoa, toque em "Falar com atendente".')] };
+      msgs: [spMsg('bot', 'Olá! Seja bem-vindo(a) ao suporte do NEXUM PAY. 😊\nSeu protocolo é ' + prot + '.\n\nEscolha abaixo o que aconteceu com o pagamento, ou escreva a sua dúvida. Se eu não entender, eu chamo um atendente.')] };
     db().doc('suporte/' + prot).set(d).then(function () { SP.lista = [d].concat(SP.lista); SP.doc = d; spAbrir(prot); }).catch(function (e) { msg('Não foi possível abrir o atendimento: ' + (e.code || e.message), true); });
   }
   function spAtendente(motivo) { var d = SP.doc; if (!d || d.status !== 'bot') return Promise.resolve();
@@ -587,12 +589,12 @@ html.pay-claro .top img{filter:brightness(0) saturate(100%) invert(9%) sepia(36%
     var d = SP.doc; if (!d) return; var nome = (SP_OP.find(function (x) { return x[0] === k; }) || [])[1]; spAdd(spMsg('rh', nome)).catch(function () { });
     if (k === 'atendente') return spAtendente();
     if (k === 'liberou') { spBot('Vou conferir agora no banco os seus pagamentos em aberto… ⏳').catch(function () { });
-      return api('/api/pay/conferir', {}, true).then(function (r) { if (r.liberou) { spBot('✅ Encontrei o pagamento de ' + r.achados.map(function (a) { return brl(a.valor); }).join(' e ') + ' e já liberei o acesso' + (r.validade ? ' até ' + dt(r.validade) : '') + '. Desculpe a demora!\nO comprovante e a nota fiscal chegam no seu e-mail. Se ainda tiver problema, toque em "Falar com atendente".'); telaListaSilenciosa(); }
+      return api('/api/pay/conferir', {}, true).then(function (r) { if (r.liberou) { spBot('✅ Encontrei o pagamento de ' + r.achados.map(function (a) { return brl(a.valor); }).join(' e ') + ' e já liberei o acesso' + (r.validade ? ' até ' + dt(r.validade) : '') + '. Desculpe a demora!\nO comprovante e a nota fiscal chegam no seu e-mail. Se ainda tiver problema, escreva aqui.'); telaListaSilenciosa(); }
         else spAtendente('Ainda não encontrei o pagamento no banco. O PIX costuma cair na hora; o boleto leva até 2 dias úteis.' + (r.abertas ? '' : ' Não há cobrança em aberto agora.') + '\nSe você já pagou, mande o comprovante pelo 📎 que um atendente confere.'); })
         .catch(function (e) { spAtendente('Não consegui conferir agora (' + e.message + ').'); }); }
     var R = { cartao: 'Quando o cartão é recusado, normalmente é limite, cartão vencido ou bloqueio do banco para compras pela internet.\n\n1. Confira o limite e se o cartão está liberado para compras online.\n2. Tente de novo pelo botão "Pagar" da cobrança.\n3. Ou pague no PIX, que libera na hora.\n\nSe o débito automático falhou, você não perde o acesso: pague no PIX e depois cadastre o cartão de novo em Início > Débito automático.',
       vencido: 'Sem problema: a mesma cobrança continua valendo depois do vencimento. Abra a cobrança em Início > Em aberto > Pagar e pague no PIX (libera na hora) ou pelo boleto atualizado, já com a multa e os juros do atraso.\n\nSe estiver difícil pagar tudo de uma vez, use o botão "Negociar" no Início.',
-      nota: 'A nota fiscal sai sozinha depois que o pagamento é confirmado e a prefeitura autoriza (pode levar até 1 dia útil). Ela chega no seu e-mail e fica em Documentos > Notas fiscais.\n\nSe passou disso e a nota não chegou, toque em "Falar com atendente".' };
+      nota: 'A nota fiscal sai sozinha depois que o pagamento é confirmado e a prefeitura autoriza (pode levar até 1 dia útil). Ela chega no seu e-mail e fica em Documentos > Notas fiscais.\n\nSe passou disso e a nota não chegou, escreva aqui o mês da cobrança que eu chamo um atendente.' };
     if (R[k]) return spBot(R[k]).catch(function () { });
     if (k === 'errada' || k === 'dobro') return spAtendente(k === 'dobro' ? 'Vamos conferir o pagamento em dobro e devolver o que foi pago a mais (ou usar como crédito na próxima mensalidade, se preferir).' : 'Vamos conferir a cobrança.');
   }
@@ -600,9 +602,13 @@ html.pay-claro .top img{filter:brightness(0) saturate(100%) invert(9%) sepia(36%
   function spEnviar() {
     var t = document.getElementById('sp-t'), txt = t.value.trim(), d = SP.doc; if (!txt || !d || ['concluido', 'cancelado'].indexOf(d.status) >= 0) return; t.value = '';
     spAdd(spMsg('rh', txt), d.status === 'analise' ? { naoLidoDono: true } : {}).catch(function (e) { msg('Mensagem não enviada: ' + (e.code || e.message), true); });
-    if (d.status !== 'bot') return; var f = SP_FAQ.find(function (x) { return x[0].test(txt); });
+    if (d.status !== 'bot') return;
+    if (SP_PEDIDO(txt)) { var np = (d.msgs || []).filter(function (m) { return m.de === 'rh' && (m.t === 'Falar com atendente' || SP_PEDIDO(m.t)); }).length;
+      if (np >= 3) return spAtendente();
+      return spBot(np === 1 ? 'Eu resolvo quase tudo por aqui, na hora. Escolha abaixo o que aconteceu com o pagamento ou escreva a sua dúvida com as suas palavras.' : 'Ainda quero tentar te ajudar. Escreva a sua dúvida com um pouco mais de detalhe. Se mesmo assim preferir falar com uma pessoa, escreva "atendente" mais uma vez.').catch(function () { }); }
+    var f = SP_FAQ.find(function (x) { return x[0].test(txt); });
     if (f) { if (f[1] === 'liberou' || f[1] === 'errada' || f[1] === 'dobro') return spOpcao(f[1]); return spBot({ cartao: 'Parece que o cartão foi recusado. Toque em "Cartão recusado" abaixo que eu explico o que fazer.', vencido: 'Para cobrança vencida, toque em "Boleto vencido" abaixo.', nota: 'Sobre a nota fiscal, toque em "Nota fiscal" abaixo.' }[f[1]]).catch(function () { }); }
-    spBot('Não tenho certeza da resposta. Escolha uma das opções abaixo ou toque em "Falar com atendente" que uma pessoa da NEXUM responde por aqui.').catch(function () { });
+    spAtendente('Não entendi bem a sua dúvida, então vou chamar uma pessoa da NEXUM.').catch(function () { });
   }
   function spAnexar(f) {
     var d = SP.doc; if (!d || !f) return; msg('Enviando o anexo…');
