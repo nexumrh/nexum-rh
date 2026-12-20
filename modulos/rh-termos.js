@@ -13,9 +13,11 @@
   function aceitou() {
     try {
       const c = (S.data && S.data.config) || {};
-      if (c.aceiteTermos && String(c.aceiteTermos.versao) === VERSAO) return true;
+      // [20/12] versão igual ou mais nova (o cadastro novo já aceita a 2.0) também vale
+      const num = (v) => { const [a, b] = String(v || '0').split('.').map((x) => Number(x) || 0); return a + b / 100; };
+      if (c.aceiteTermos && num(c.aceiteTermos.versao) >= num(VERSAO)) return true;
       const t = S.tenant || {};
-      return !!(t.aceiteTermos && String(t.aceiteTermos.versao || '').indexOf(VERSAO) === 0);
+      return !!(t.aceiteTermos && num(t.aceiteTermos.versao) >= num(VERSAO));
     } catch (e) { return true; }
   }
   function deveMostrar() {
