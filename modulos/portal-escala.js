@@ -28,6 +28,7 @@
 
   /* um dia, na mesma ordem da Escala do mês do RH */
   function diaDe(c, cfg, d, ferias) {
+    if (typeof window.nxEscalaDiaPortal === 'function') return window.nxEscalaDiaPortal(c, cfg, d, ferias); // regra única (nx-escala-dia-21dez.js)
     const s = isoL(d);
     if (ferias.some(([a, b]) => s >= a && s <= b)) return { k: 'FE', curto: 'Férias', txt: 'Férias' };
     let t = null; try { t = turnoDia(c, d, cfg); } catch (e) { self.__eng && __eng(e); }

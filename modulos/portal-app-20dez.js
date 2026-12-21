@@ -653,7 +653,12 @@ body.nxapp .empty{padding:26px 16px}
     if (!clk) return;
     if (!Q('.nxa-pt-topo', clk)) {
       const t = turnoDia(P.c, hoje(), P.cfg), fe = feriado(iso(hoje()), P.cfg);
-      clk.insertAdjacentHTML('afterbegin', `<div class="nxa-pt-topo">${chipRede()}<span class="nxa-tn">${fe ? 'Feriado' : t ? `Escala ${t.ent} às ${t.sai}` : 'Folga hoje'}</span></div>`);
+      let tn = fe ? 'Feriado' : t ? `Escala ${t.ent} às ${t.sai}` : 'Folga hoje';
+      if (typeof window.nxEscalaDiaPortal === 'function') { // regra única (nx-escala-dia-21dez.js): exceção do RH vale mais que o feriado
+        const r = window.nxEscalaDiaPortal(P.c, P.cfg, hoje(), window.nxEscalaDia.feriasDe(P.c, G('ferias')));
+        tn = r.k === 'T' ? `Escala ${r.t.ent} às ${r.t.sai}` : r.k === 'FR' ? 'Feriado' : r.k === 'FE' ? 'Férias' : 'Folga hoje';
+      }
+      clk.insertAdjacentHTML('afterbegin', `<div class="nxa-pt-topo">${chipRede()}<span class="nxa-tn">${tn}</span></div>`);
     }
     const off = Q('#off-st', o);
     if (off && off.parentNode !== clk) clk.appendChild(off);
@@ -672,7 +677,12 @@ body.nxapp .empty{padding:26px 16px}
     const emFerias = (d) => ferias.some((f) => f.inicio <= d && iso(addD(pd(f.inicio), (+f.dias || 30) - 1)) >= d);
     const li = [];
     for (let i = 0; i < 7; i++) {
-      const dt = addD(hoje(), i), d = iso(dt), t = turnoDia(P.c, dt, P.cfg), fe = feriado(d, P.cfg), fr = emFerias(d);
+      const dt = addD(hoje(), i), d = iso(dt);
+      let t = turnoDia(P.c, dt, P.cfg), fe = feriado(d, P.cfg), fr = emFerias(d);
+      if (typeof window.nxEscalaDiaPortal === 'function') { // regra única (nx-escala-dia-21dez.js), igual à Escala do mês do RH
+        const r = window.nxEscalaDiaPortal(P.c, P.cfg, dt, window.nxEscalaDia.feriasDe(P.c, G('ferias')));
+        fr = r.k === 'FE'; t = r.k === 'T' ? r.t : null; fe = r.k === 'FR' ? (r.txt.replace(/^Feriado:?\s*/, '') || 'Feriado') : '';
+      }
       const k = fr ? 'FE' : fe ? 'FR' : t ? 'T' : 'F';
       const tag = { FE: 'Férias', FR: 'Feriado', T: 'Trabalho', F: 'Folga' }[k];
       const det = fr ? 'Férias' : fe ? E(fe) : t ? `${t.ent} às ${t.sai}` : 'Dia livre';
