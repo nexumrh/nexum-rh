@@ -157,16 +157,30 @@
     @media (max-width:560px){.bq7-top,.bq7-b{padding-left:20px;padding-right:20px}.bq7-val{grid-template-columns:1fr 1fr}.bq7-val div:first-child{grid-column:1/-1}.bq7-ac .btn{flex:1 1 100%;justify-content:center}}
   </style>`);
 
-  let bloqueadoAgora = false;
+  let bloqueadoAgora = false, ultimaConferencia = Date.now();
   function tela(s) {
     const adm = ehAdmin(), f = s.fonte === 'pay' ? vencidaPay() : null;
     const app = ((pay && pay.app) || 'https://pay.nexumdp.com.br').replace(/\/+$/, '') + '/';
     const link = (f && f.link) || app;
     const ref = f && f.referencia ? `A mensalidade de ${E(f.referencia)}` : s.fonte === 'licenca' ? 'A licença' : 'A mensalidade';
-    const nomeEmp = E((S.tenant && S.tenant.nome) || 'sua empresa');
+    const q = (id) => D.getElementById(id);
+    const acoesFn = {
+      suporte: () => { const b = q('sup-b'); if (b) b.click(); else if (typeof suporteIniciar === 'function') { suporteIniciar(); setTimeout(() => { const x = q('sup-b'); x && x.click(); }, 60); } },
+      backup: adm && typeof fazerBackup === 'function' ? () => fazerBackup() : null,
+      sair: () => { if (typeof sair === 'function') sair(); },
+      // devolve true quando o pagamento foi confirmado (a tela some sozinha)
+      conferir: async () => { await conferir(true); return !bloqueadoAgora; },
+    };
+    // visual alternativo (arquivo separado): recebe os dados e as ações prontas
+    if (typeof W.__nxBloq7Visual === 'function') {
+      try {
+        W.__nxBloq7Visual({ s, adm, fatura: f, app, link, empresa: (S.tenant && S.tenant.nome) || '', diasBloqueio: CFG.dias, conferidoEm: () => ultimaConferencia, acoes: acoesFn, root: D.getElementById('root') });
+        return;
+      } catch (e) { console.warn('[NEXUM bloqueio] visual', e); }
+    }
     const texto = adm
-      ? `${ref} do NEXUM RH venceu em ${dataBr(s.venc)}. Com ${CFG.dias} dias de atraso, o sistema de ${nomeEmp} fica bloqueado até o pagamento. Assim que o pagamento for confirmado, o acesso volta sozinho.`
-      : `O NEXUM RH de ${nomeEmp} está bloqueado por uma pendência de pagamento da empresa. Avise o administrador da empresa para regularizar. Assim que o pagamento for confirmado, o acesso volta sozinho.`;
+      ? `${ref} do NEXUM RH venceu em ${dataBr(s.venc)}. Com ${CFG.dias} dias de atraso, o NEXUM RH fica bloqueado até o pagamento. Assim que o pagamento for confirmado, o acesso volta sozinho.`
+      : 'O acesso ao NEXUM RH está bloqueado por uma pendência de pagamento da empresa. Avise o administrador da empresa para regularizar. Assim que o pagamento for confirmado, o acesso volta sozinho.';
     const valores = `<div class="bq7-val">${adm && f ? `<div><small>Valor</small><b>${E(f.valorTexto)}</b></div>` : ''}<div><small>Vencimento</small><b>${dataBr(s.venc)}</b></div><div class="r"><small>Atraso</small><b>${s.dias} dia${s.dias === 1 ? '' : 's'}</b></div>${!(adm && f) ? '<div><small>Situação</small><b>Bloqueado</b></div>' : ''}</div>`;
     const acoes = [
       adm ? `<a class="btn" href="${E(link)}" target="_blank" rel="noopener" id="bq7-pagar">${I.pagar} Pagar agora</a>` : '',
@@ -187,10 +201,9 @@
         <div class="bq7-ac">${acoes}</div>
         <p class="bq7-p">Já pagou? PIX e cartão são confirmados em poucos minutos; boleto, em até 3 dias úteis. Esta tela confere sozinha a cada minuto. <button type="button" id="bq7-conf">Conferir agora</button></p>
       </div></section></main>`;
-    const q = (id) => D.getElementById(id);
-    q('bq7-sup').onclick = () => { const b = q('sup-b'); if (b) b.click(); else if (typeof suporteIniciar === 'function') { suporteIniciar(); setTimeout(() => { const x = q('sup-b'); x && x.click(); }, 60); } };
-    if (q('bq7-bk')) q('bq7-bk').onclick = () => fazerBackup();
-    q('bq7-sair').onclick = () => { if (typeof sair === 'function') sair(); };
+    q('bq7-sup').onclick = acoesFn.suporte;
+    if (q('bq7-bk')) q('bq7-bk').onclick = acoesFn.backup;
+    q('bq7-sair').onclick = acoesFn.sair;
     q('bq7-conf').onclick = async (ev) => { const b = ev.currentTarget; b.disabled = true; b.textContent = 'Conferindo...'; await conferir(true); const x = q('bq7-conf'); if (x) { x.disabled = false; x.textContent = 'Conferir agora'; } if (typeof toast === 'function' && bloqueadoAgora) toast('O pagamento ainda não foi confirmado.'); };
   }
 
@@ -227,6 +240,7 @@
   async function conferir(forcar) {
     if (!S.tenant || !S.user || !D.getElementById('root')) return;
     if (ehAdmin()) await buscarPay(forcar || bloqueadoAgora);
+    ultimaConferencia = Date.now();
     let s = null;
     try { const L = licenca(); if (ATIVO() && !L.bloqueada && !L.suspenso) s = situacao(); } catch (e) { return; }
     const deve = !!(s && s.bloqueia);
