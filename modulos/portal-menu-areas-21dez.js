@@ -6,6 +6,8 @@
    - Documentos ganha a aba Advertências: advertências e suspensões saem da aba Atestados.
    - Links, notificações e a busca continuam abrindo a tela certa, já com a aba marcada.
    - Área com uma tela só aparece como item normal, sem abas.
+   - Solicitações (atualização de 21/12): aba própria em Pagamentos e você, ao lado de Meu perfil, com o número
+     de pedidos em análise. É a mesma lista de antes (Minhas solicitações), que sai de dentro de Meu perfil.
    Para voltar como era: tirar a linha <script src="modulos/portal-menu-areas-21dez.js"> do nexum_portal.html. */
 (function () {
   'use strict';
@@ -26,21 +28,23 @@
   const AREAS = [
     { k: 'jornada', nome: 'Jornada', abas: [['escala', 'Escala'], ['espelho', 'Espelho'], ['bh', 'Banco de horas'], ['he', 'Horas extras']] },
     { k: 'documentos', nome: 'Documentos', abas: [['docs', 'Documentos'], ['contratos', 'Contratos'], ['ocorr', 'Atestados'], ['advert', 'Advertências'], ['comprov', 'Comprovantes'], ['regimento', 'Regimento']] },
-    { k: 'pagamentos', nome: 'Pagamentos e você', abas: [['holerites', 'Holerites'], ['ferias', 'Férias'], ['metas', 'Metas'], ['carteira', 'Carteirinha'], ['clube', 'Clube de descontos'], ['perfil', 'Meu perfil']] }
+    { k: 'pagamentos', nome: 'Pagamentos e você', abas: [['holerites', 'Holerites'], ['ferias', 'Férias'], ['metas', 'Metas'], ['carteira', 'Carteirinha'], ['clube', 'Clube de descontos'], ['perfil', 'Meu perfil'], ['solic', 'Solicitações']] }
   ];
   const SOLTOS = ['inicio', 'ponto', 'chat']; // itens que continuam sozinhos no menu
-  const temTela = (k) => (k === 'advert' ? PNAV.some((x) => x[0] === 'ocorr') : PNAV.some((x) => x[0] === k));
+  const temTela = (k) => (k === 'advert' ? PNAV.some((x) => x[0] === 'ocorr')
+    : k === 'solic' ? (PNAV.some((x) => x[0] === 'perfil') && typeof window.painelSolicPerfil === 'function')
+      : PNAV.some((x) => x[0] === k));
   const nomePNAV = (k) => (PNAV.find((x) => x[0] === k) || [k, k])[1];
   function areas() {
     const fixas = new Set(SOLTOS);
     AREAS.forEach((a) => a.abas.forEach(([k]) => fixas.add(k)));
-    fixas.add('advert');
+    fixas.add('advert'); fixas.add('solic');
     const outros = PNAV.filter(([k]) => !fixas.has(k)).map(([k, n]) => [k, n]);
     return AREAS.map((a) => ({ k: a.k, nome: a.nome, abas: a.abas.filter(([k]) => temTela(k)) }))
       .concat([{ k: 'outros', nome: 'Outros', abas: outros }]);
   }
   // tela atual, contando a aba Advertências
-  const atual = () => (P.view === 'ocorr' && P._nx2Adv ? 'advert' : P.view);
+  const atual = () => (P.view === 'ocorr' && P._nx2Adv ? 'advert' : P.view === 'perfil' && P._nx2Sol ? 'solic' : P.view);
   const areaDe = (v) => areas().find((a) => a.abas.some(([k]) => k === v));
   const ultimo = {};
 
@@ -56,7 +60,7 @@
     let b = {};
     try { b = pendencias().badge || {}; } catch (e) { /* sem dados ainda */ }
     // a assinatura da advertência já conta em Documentos: a aba mostra o número, a área não soma de novo
-    return Object.assign({}, b, { advert: advPendentes() });
+    return Object.assign({}, b, { advert: advPendentes(), solic: 0 });
   }
   function somaArea(a, n) {
     return a.abas.reduce((s, [k]) => s + (k === 'advert' ? 0 : (+n[k] || 0)), 0);
@@ -74,6 +78,7 @@
       '.nx2-tabs button.on{background:#0A1733;border-color:#0A1733;color:#fff}' +
       'html.nxdark .nx2-tabs button.on{background:var(--pri);border-color:var(--pri)}' +
       '.nx2-tabs .bdg:empty{display:none}' +
+      '.nx2-tabs .bdg.nx2-neutro{background:var(--line);color:var(--txt)}' +
       '@media (min-width:821px){.nx2-tabs{margin:0 0 16px;padding:0;top:-32px;padding-top:2px}}';
     document.head.appendChild(st);
   }
@@ -164,9 +169,32 @@
     if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* sem rolagem */ } }
     const tv = Q('#t-view'); if (tv) tv.textContent = a.nome;
   }
+  function solicAbertas() {
+    try { return G('solic').filter((x) => x.colabId === me() && x.status !== 'aprovada' && x.status !== 'recusada').length; } catch (e) { return 0; }
+  }
   function numerosAbas(nav) {
     const n = numeros();
-    QQ('button[data-nx2t]', nav).forEach((b) => { const s = Q('.bdg', b); if (s) s.textContent = +n[b.dataset.nx2t] > 0 ? String(n[b.dataset.nx2t]) : ''; });
+    QQ('button[data-nx2t]', nav).forEach((b) => {
+      const s = Q('.bdg', b);
+      if (!s) return;
+      if (b.dataset.nx2t === 'solic') { const a = solicAbertas(); s.classList.add('nx2-neutro'); s.textContent = a ? String(a) : ''; s.title = a ? a + ' em análise pelo RH' : ''; return; }
+      s.textContent = +n[b.dataset.nx2t] > 0 ? String(n[b.dataset.nx2t]) : '';
+    });
+  }
+
+  // ---------- Solicitações separadas de Meu perfil ----------
+  function separarPerfil() {
+    const o = Q('#view');
+    if (!o || P.view !== 'perfil') return;
+    const sec = Q('#pf-solic', o);
+    if (!sec) return;
+    if (!P._nx2Sol) { sec.style.display = 'none'; return; }
+    sec.style.display = '';
+    let el = sec;
+    while (el && el !== o && el.parentElement) {
+      [...el.parentElement.children].forEach((x) => { if (x !== el && !x.classList.contains('nxa-tabs') && x.tagName !== 'STYLE' && x.tagName !== 'SCRIPT') x.style.display = 'none'; });
+      el = el.parentElement;
+    }
   }
 
   // ---------- Atestados e Advertências separados ----------
@@ -198,12 +226,13 @@
   }
   function depois() {
     if (obs) obs.disconnect();
-    try { separarOcorr(); abas(); marcarMenu(); } catch (e) { console.warn('[NEXUM menu]', e); }
+    try { separarOcorr(); separarPerfil(); abas(); marcarMenu(); } catch (e) { console.warn('[NEXUM menu]', e); }
     observar();
   }
   const g0 = go;
   go = function (v) {
     if (v === 'advert') { P._nx2Adv = 1; v = 'ocorr'; } else P._nx2Adv = 0;
+    if (v === 'solic') { P._nx2Sol = 1; v = 'perfil'; } else P._nx2Sol = 0;
     const r = g0.call(this, v);
     const cur = P.view;
     try { arrumarMenu(); depois(); [120, 500, 1400].forEach((t) => setTimeout(() => { if (P.view === cur) depois(); }, t)); } catch (e) { console.warn('[NEXUM menu]', e); }
