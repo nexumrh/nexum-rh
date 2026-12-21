@@ -82,6 +82,9 @@ body.nx16 .panel h2{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
 body.nx16 .panel h3{letter-spacing:-.005em}
 body.nx16 .panel .hint{line-height:1.55}
 body.nx16 .empty:not(.panel){padding:34px 16px}
+/* 21/12: o ícone das telas vazias (.panel.empty::before) ficava em cima do texto porque o padding novo do painel tirava o espaço reservado; agora ele fica no fluxo, centralizado acima do título */
+body.nx16 .panel.empty{padding-top:24px}
+body.nx16 .panel.empty::before{position:static;display:block;left:auto;top:auto;margin:0 auto 12px}
 body.nx16 .empty:not(.panel):not(:has(svg,img,canvas,video))>b:first-child::before{content:"";display:block;width:52px;height:52px;margin:0 auto 12px;border-radius:16px;background:var(--pri-s) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A5CFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1Z'/%3E%3C/svg%3E") center/26px no-repeat}
 body.nx16 .empty b{font-size:15.5px}
 
