@@ -50,6 +50,9 @@
         let pago = Number(d.nexumPay && d.nexumPay.ultimoPagamento) || 0;
         const up = d.ultimoPagamento && Date.parse(d.ultimoPagamento.em || '');
         if (up && up > pago) pago = up;
+        // renovação, cortesia ou dias liberados pelo dono no Painel do Dono (regua-bloqueio-adm / empresas-bloqueio-adm)
+        const dono = Number(d.pagoDonoEm) || 0;
+        if (dono > pago) pago = dono;
         t.pagoEm = pago;
       } catch (e) { /* segue sem a data */ }
       return t;
@@ -79,10 +82,12 @@
     return buscando;
   }
   // A resposta só é conclusiva quando traz emDia (a rota responde { mostrar:false } quando o aviso está desligado ou a empresa não está no NEXUM PAY)
+  // um pagamento ou cortesia registrado depois do vencimento cobre aquela mensalidade (o dono liberou)
+  const coberto = (venc) => { const p = Number(S.tenant && S.tenant.pagoEm) || 0; return !!(p && venc && p >= Date.parse(String(venc).slice(0, 10) + 'T03:00:00Z')); };
   const payConclusivo = () => !!(pay && Object.prototype.hasOwnProperty.call(pay, 'emDia'));
   function vencidaPay() {
     const f = pay && pay.fatura;
-    return f && f.estado === 'VENCIDA' ? f : null;
+    return f && f.estado === 'VENCIDA' && !coberto(f.vencimento) ? f : null;
   }
   // O administrador deixa registrado nas configurações o vencimento em atraso, para os outros perfis e o Portal
   function guardarNaEmpresa() {
@@ -108,7 +113,7 @@
     if (payConclusivo()) { const f = vencidaPay(); if (f) conta(String(f.vencimento).slice(0, 10), 'pay'); }
     else {
       const m = S.data && S.data.config && S.data.config.mensalidadeAtraso;
-      if (m && m.vencimento && !(Number(t.pagoEm) > Date.parse(m.em || 0))) conta(String(m.vencimento).slice(0, 10), 'pay');
+      if (m && m.vencimento && !coberto(m.vencimento) && !(Number(t.pagoEm) > Date.parse(m.em || 0))) conta(String(m.vencimento).slice(0, 10), 'pay');
     }
     return { dias, venc, fonte, bloqueia: dias >= CFG.dias, bloqueioEm: venc ? somaDias(venc, CFG.dias) : '' };
   }

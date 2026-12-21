@@ -27,6 +27,9 @@
         let pago = Number(d.nexumPay && d.nexumPay.ultimoPagamento) || 0;
         const up = d.ultimoPagamento && Date.parse(d.ultimoPagamento.em || '');
         if (up && up > pago) pago = up;
+        // renovação, cortesia ou dias liberados pelo dono no Painel do Dono (regua-bloqueio-adm / empresas-bloqueio-adm)
+        const dono = Number(d.pagoDonoEm) || 0;
+        if (dono > pago) pago = dono;
         t.pagoEm = pago;
       } catch (e) { /* segue sem a data */ }
       return t;
@@ -39,7 +42,8 @@
     if (!t.trial && t.expira && t.expira < h) dias = Math.max(dias, dif(t.expira, h));
     let cfg = P.cfg; try { if (typeof G === 'function') cfg = G('config') || cfg; } catch (e) { /* usa o que tem */ }
     const m = cfg && cfg.mensalidadeAtraso;
-    if (m && m.vencimento && !(Number(t.pagoEm) > Date.parse(m.em || 0))) { const v = String(m.vencimento).slice(0, 10); if (v < h) dias = Math.max(dias, dif(v, h)); }
+    const coberto = Number(t.pagoEm) >= Date.parse(String((m && m.vencimento) || '9999-12-31').slice(0, 10) + 'T03:00:00Z');
+    if (m && m.vencimento && !coberto && !(Number(t.pagoEm) > Date.parse(m.em || 0))) { const v = String(m.vencimento).slice(0, 10); if (v < h) dias = Math.max(dias, dif(v, h)); }
     return dias;
   }
   const bloqueado = () => atraso() >= CFG.dias;
