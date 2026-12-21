@@ -44,6 +44,7 @@
     doc.msgs = (doc.msgs || []).concat(ps);
     (async function () { for (var i = 0; i < ps.length; i++) { try { await SupDB.add(doc.protocolo, ps[i]); } catch (e) { self.__eng && __eng(e); } } liberado = true; try { await _acao('atendente'); } finally { liberado = false; } })();
   }
+  window.__supChamarAtendente = chamarAtendente; // usado por modulos/rh-suporte-ajuda-21dez.js
   supAcao = async function (a) {
     if ((a === 'atendente' || a === 'assunto:atendente') && !liberado) return; // o botão não existe mais
     if (a === 'completa' && SUP.doc) {
