@@ -28,7 +28,7 @@
 #bi .cf21-vazio b{display:block;color:var(--txt);margin-bottom:4px;font-size:15.5px}
 #bi .cf21-vazio i{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:var(--ok-s);color:var(--ok)}
 #bi .cf21-vazio i svg{width:24px;height:24px}
-@media (max-width:640px){#bi .list li .cf21-ok,#bi .list li .cf21-tag{margin-left:auto}}
+@media (max-width:640px){#bi .list li:has(.cf21-ok,.cf21-tag){flex-wrap:wrap;row-gap:8px}#bi .list li:has(.cf21-ok,.cf21-tag)>.t{flex:1 1 calc(100% - 64px)}#bi .list li:has(.cf21-ok,.cf21-tag)>.t+*{margin-left:auto}#bi .cf21-bar .btn{flex:1 1 auto}}
 `;
   document.head.appendChild(st);
 
