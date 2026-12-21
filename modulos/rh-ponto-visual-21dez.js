@@ -57,6 +57,10 @@ html .tabs.pb21-t .bdg{min-width:19px;height:19px;font-size:11px;margin:0 0 0 2p
 #bi.pb21 .pb21-live i{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pb21p 2s infinite}
 @keyframes pb21p{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
 @media (prefers-reduced-motion:reduce){#bi.pb21 .pb21-live i{animation:none}}
+#bi.pb21 .pb21-hero #tr-csv::before,#bi.pb21 .pb21-hero #tr-man::before,#bi.pb21 .pb21-hero #tr-totem::before{content:"";width:17px;height:17px;flex:none;background:currentColor;-webkit-mask:var(--pb21-m) center/contain no-repeat;mask:var(--pb21-m) center/contain no-repeat}
+#bi.pb21 .pb21-hero #tr-csv{--pb21-m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpath d='m7 10 5 5 5-5M12 15V3'/%3E%3C/svg%3E")}
+#bi.pb21 .pb21-hero #tr-man{--pb21-m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E")}
+#bi.pb21 .pb21-hero #tr-totem{--pb21-m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='20' x='5' y='2' rx='2'/%3E%3Cpath d='M12 18h.01'/%3E%3C/svg%3E")}
 #bi.pb21 .pb21-hero .btn{min-height:42px;padding:9px 16px;border-radius:11px}
 #bi.pb21 .pb21-hero .btn.sec{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);box-shadow:none}
 #bi.pb21 .pb21-hero .btn.sec:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32)}
@@ -189,10 +193,6 @@ html[data-theme="dark"] #bi.pb21 .pb21-hero .btn:not(.sec){background:#1A5CFF;co
         hero.classList.add('pb21-hero');
         const esq = h.parentElement;
         if (esq) esq.insertAdjacentHTML('afterbegin', '<div class="pb21-live"><i></i>Ao vivo</div>');
-        [['#tr-csv', 'baixar'], ['#tr-man', 'editar'], ['#tr-totem', 'aparelhos']].forEach(([q, k]) => {
-          const b = hero.querySelector(q);
-          if (b && !b.querySelector('.pb21-svg')) b.insertAdjacentHTML('afterbegin', ic(k));
-        });
       }
       // total da equipe, lido do filtro "Todos (N)" que a tela já mostra
       let total = 0;
