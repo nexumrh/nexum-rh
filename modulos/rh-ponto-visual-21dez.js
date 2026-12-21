@@ -116,6 +116,7 @@ html .tabs.pb21-t .bdg{min-width:19px;height:19px;font-size:11px;margin:0 0 0 2p
 #bi.pb21 .tempo-cols .list .av,#bi.pb21 .tempo-cols .list li>img{box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
 #bi.pb21 .bio-tag{font-size:11.5px;padding:2px 9px;border-radius:7px}
 #bi.pb21 .tempo-cols .pill{border-radius:8px;padding:4px 10px}
+#bi.pb21 .tempo-cols>.panel .list li>.pill{min-width:92px;justify-content:center}
 #bi.pb21 .tempo-cols>div>.panel{padding:18px 20px}
 #bi.pb21 .tempo-cols>div>.panel>.pb21-hd{margin-bottom:10px}
 #bi.pb21 .tempo-cols>div>.panel .list li{padding:11px 0}
