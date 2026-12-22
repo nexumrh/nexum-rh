@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trabalhe na NEXUM</title>
+<meta name="description" content="Vagas abertas na NEXUM RH, na NexumCell e no DATACON. Veja as vagas e candidate-se pelo celular.">
+<meta property="og:title" content="Trabalhe na NEXUM">
+<meta property="og:description" content="Vagas abertas na NEXUM RH, na NexumCell e no DATACON. Candidate-se pelo celular.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0A1733">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- AC41 --><script>
+/* =====================================================================
+   LOTE 41: proteção contra robôs (Firebase App Check com reCAPTCHA)
+   - Invisível: ninguém clica em nada. O Google confere em segundo plano se é o nosso site num navegador de verdade.
+   - Cada acesso ao Firebase (login, banco de dados) e ao conector leva um "selo" (token) do App Check.
+   - Com o bloqueio ligado no Firebase, acesso sem selo é recusado: robô com a chave copiada não entra.
+   - Chave vazia = desligado (o sistema funciona como antes).
+   ===================================================================== */
+(function () {
+  var CHAVES = { 'nexum-30044': '__AC_NEXUM__', 'recrutamento-bed5d': '__AC_RS__' }; // chaves do reCAPTCHA de cada projeto (são públicas)
+  Object.keys(CHAVES).forEach(function (p) { if (/^__/.test(CHAVES[p])) CHAVES[p] = ''; });
+  var PADRAO = 'nexum-30044';          // projeto deste sistema (para as chamadas ao conector)
+  var CFG = {
+    'nexum-30044': { apiKey: 'AIzaSyDdcLJdO2qnmiGsR1EsKFu-uJfs4FRNvA4', authDomain: 'nexum-30044.firebaseapp.com', projectId: 'nexum-30044', storageBucket: 'nexum-30044.firebasestorage.app', messagingSenderId: '988792881104', appId: '1:988792881104:web:c0517c2b62b6e9f14603d5' },
+    'recrutamento-bed5d': { apiKey: 'AIzaSyAlR1Iv8em7-K8yn8qHdKvq4n46wKSTiug', authDomain: 'recrutamento-bed5d.firebaseapp.com', projectId: 'recrutamento-bed5d', storageBucket: 'recrutamento-bed5d.firebasestorage.app', messagingSenderId: '587424133454', appId: '1:587424133454:web:d00f550ff7d9bfb2aaae1f' }
+  };
+  window.AC41 = { ligado: false, padrao: PADRAO };
+  if (!(CHAVES['nexum-30044'] || CHAVES['recrutamento-bed5d']) || typeof window.fetch !== 'function') return;
+  var V = '10.12.2', SDK = 'https://www.gstatic.com/firebasejs/' + V + '/', porProj = {}, feitos = {}, pronto = null;
+  var projDaChave = {}; Object.keys(CFG).forEach(function (p) { projDaChave[CFG[p].apiKey] = p; });
+  function ativar(app) {
+    try { if (!app || feitos[app.name]) return; var p = app.options && app.options.projectId; if (!CFG[p] || !CHAVES[p] || typeof app.appCheck !== 'function') return;
+      app.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(CHAVES[p]), true); feitos[app.name] = 1; if (!porProj[p]) porProj[p] = app; window.AC41.ligado = true;
+    } catch (e) { try { console.warn('App Check:', e && e.message); } catch (x) { } }
+  }
+  function ligarSdk() {
+    if (!window.firebase || !firebase.initializeApp || firebase.__ac41) return;
+    firebase.__ac41 = true; var _ini = firebase.initializeApp;
+    firebase.initializeApp = function () { var a = _ini.apply(this, arguments); ativar(a); return a; };
+    try { (firebase.apps || []).forEach(ativar); } catch (e) { }
+  }
+  function carregar(src) { return new Promise(function (ok, er) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = er; document.head.appendChild(s); }); }
+  /* páginas que já têm o Firebase: liga já (antes de o sistema criar o app). Páginas sem: baixa só o necessário quando precisar */
+  if (window.firebase && firebase.initializeApp && firebase.appCheck) { ligarSdk(); pronto = Promise.resolve(); }
+  function garantirSdk() {
+    if (pronto) return pronto;
+    pronto = (window.firebase && firebase.initializeApp ? Promise.resolve() : carregar(SDK + 'firebase-app-compat.js'))
+      .then(function () { return firebase.appCheck ? null : carregar(SDK + 'firebase-app-check-compat.js'); }).then(ligarSdk);
+    return pronto;
+  }
+  function appDe(p) {
+    if (porProj[p]) return porProj[p];
+    try { var a = (firebase.apps || []).filter(function (x) { return x.name === 'nx-ac41-' + p; })[0] || firebase.initializeApp(CFG[p], 'nx-ac41-' + p); ativar(a); return porProj[p] || a; } catch (e) { return null; }
+  }
+  /* selo do App Check para um projeto (no máximo 3 segundos; sem selo, segue sem) */
+  window.AC41.token = function (p) {
+    p = p || PADRAO; if (!CFG[p] || !CHAVES[p]) return Promise.resolve('');
+    var t = garantirSdk().then(function () { var a = appDe(p); return a && a.appCheck ? a.appCheck().getToken(false).then(function (r) { return (r && r.token) || ''; }) : ''; }).catch(function () { return ''; });
+    return Promise.race([t, new Promise(function (ok) { setTimeout(function () { ok(''); }, 3000); })]);
+  };
+  /* chamadas feitas "à mão" (sem o SDK): banco de dados, login e o conector levam o selo */
+  function alvo(url) {
+    var m = /^https:\/\/firestore\.googleapis\.com\/v1\/projects\/([\w-]+)\//.exec(url); if (m) return CFG[m[1]] ? m[1] : '';
+    if (/^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com\//.test(url)) { var k = /[?&]key=([\w-]+)/.exec(url); return k && projDaChave[k[1]] || ''; }
+    var bases = [window.NX_ASAAS, window.__acWorker]; try { bases.push(PAY.url); } catch (e) { } try { bases.push(PUSH.url); } catch (e) { } try { bases.push(RS_AV.base); } catch (e) { } try { bases.push(localStorage.getItem('nx:asaasUrl')); } catch (e) { }
+    for (var i = 0; i < bases.length; i++) { var w = String(bases[i] || '').replace(/\/+$/, ''); if (/^https:\/\//.test(w) && url.indexOf(w + '/') === 0) return PADRAO; }
+    if (/^https:\/\/[\w.-]+\.workers\.dev\//.test(url)) return PADRAO;
+    return '';
+  }
+  var _f = window.fetch;
+  window.fetch = function (input, init) {
+    try {
+      if (typeof input !== 'string' && !(input instanceof URL)) return _f.apply(this, arguments);
+      var url = String(input), p = alvo(url); if (!p) return _f.apply(this, arguments);
+      var h = new Headers((init && init.headers) || {}); if (h.has('X-Firebase-AppCheck')) return _f.apply(this, arguments);
+      var self = this;
+      var r = window.AC41.token(p).then(function (t) { if (!t) return _f.call(self, input, init); h.set('X-Firebase-AppCheck', t); var i2 = Object.assign({}, init || {}); i2.headers = h; return _f.call(self, input, i2).catch(function () { return _f.call(self, input, init); }); });
+      if (/\/documents\/plataforma\/publico(\?|$)/.test(url)) r.then(function (res) { try { res.clone().json().then(function (j) { var u = j && j.fields && j.fields.asaasUrl && j.fields.asaasUrl.stringValue; if (u) window.__acWorker = u; }).catch(function () { }); } catch (e) { } }, function () { });
+      return r;
+    } catch (e) { return _f.apply(this, arguments); }
+  };
+})();
+
+</script>
+<style>
+:root{--ink:#0E1A3A;--ink2:#46506B;--mut:#6B7590;--line:#E3E8F2;--bg:#F4F6FB;--pri:#1A5CFF;--navy:#0A1733}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Onest,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+.ico{width:18px;height:18px;flex:none}
+.top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+.nxl{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.lg-l1{display:inline-flex;align-items:center;gap:9px;font-family:Montserrat,sans-serif;font-weight:800;font-size:21px;letter-spacing:.02em}
+.lg-x{color:#5AA9FF}.lg-bar{width:2px;height:20px;background:rgba(255,255,255,.35);display:inline-block}.lg-rh{color:#D4E2FF;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font:600 15px/1 Onest,sans-serif;text-decoration:none;cursor:pointer;background:var(--pri);color:#fff;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(26,92,255,.28)}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.sec:hover{box-shadow:0 8px 20px rgba(14,26,58,.08)}
+.btn.vidro{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(1200px 500px at 85% -10%,#1E4FD8 0%,rgba(30,79,216,0) 60%),linear-gradient(160deg,#071331 0%,#0A1A45 55%,#0C2466 100%);color:#fff;padding-bottom:96px}
+.hero:after{content:"";position:absolute;inset:auto 0 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent)}
+.hero .grid-bg{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent 85%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.kick{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8FB8FF;margin-top:26px}
+.hero h1{font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(32px,5.4vw,56px);line-height:1.06;letter-spacing:-.02em;margin:14px 0 14px;max-width:760px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7FB6FF,#C9DCFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{font-size:18px;color:#C3D2F0;max-width:640px;margin:0 0 24px}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px}.nums div{min-width:110px}.nums b{display:block;font-family:Montserrat,sans-serif;font-size:30px;font-weight:800}.nums span{font-size:13.5px;color:#9FB2D8}
+.emps{position:relative;z-index:3;margin-top:-64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.emp{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 40px rgba(10,23,51,.10);display:flex;flex-direction:column;gap:10px;text-decoration:none;transition:transform .18s,box-shadow .18s}
+.emp:hover{transform:translateY(-3px);box-shadow:0 24px 50px rgba(10,23,51,.14)}
+.emp .hd{display:flex;align-items:center;gap:12px}.emp .lg{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;overflow:hidden;flex:none;background:var(--c,#1A5CFF);color:#fff;font:800 18px Montserrat,sans-serif}.emp .lg img{width:100%;height:100%;object-fit:cover}
+.emp h2{margin:0;font-size:20px;font-family:Montserrat,sans-serif;font-weight:800}.emp .tag{font-size:12.5px;color:var(--mut)}
+.emp p{margin:0;color:var(--ink2);font-size:14.5px;min-height:44px}
+.emp .ft{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.emp .ft b{color:var(--pri);display:inline-flex;align-items:center;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;background:#E9F7F0;color:#0E7A50}.pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.off{background:#EEF1F6;color:#6B7590}
+h3.sec{font-family:Montserrat,sans-serif;font-size:24px;font-weight:800;margin:48px 0 6px;letter-spacing:-.01em}.sec-sub{color:var(--mut);margin:0 0 18px}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.flt button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:600 14px Onest,sans-serif;color:var(--ink2);cursor:pointer}.flt button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.vgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.vg{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s}
+.vg:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(10,23,51,.12);border-color:#C6D3F5}
+.vg .ban{height:132px;background:#0A1A4A;position:relative}.vg .ban svg,.vg .ban img{display:block;width:100%;height:100%;object-fit:cover}
+.vg .b{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.vg .em{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}.vg .em i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--c);color:#fff;font:800 10px Montserrat,sans-serif;font-style:normal;overflow:hidden}.vg .em i img{width:100%;height:100%;object-fit:cover}
+.vg h4{margin:0;font-size:18px;line-height:1.25}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0;padding:0;list-style:none}.tags li{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;background:#F1F4FA;border-radius:999px;padding:4px 10px;color:#33405C}.tags li.sal{background:#E9F7F0;color:#0E7A50;font-weight:600}.tags svg{width:13px;height:13px}
+.vg p.d{margin:0;color:var(--ink2);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vg .rod{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;font-size:13.5px;color:var(--mut)}.vg .rod b{color:var(--pri);display:inline-flex;align-items:center;gap:5px}
+.vazio{grid-column:1/-1;background:#fff;border:1px dashed #C9D3E8;border-radius:18px;padding:34px 20px;text-align:center;color:var(--ink2)}.vazio h4{margin:8px 0 6px;font-size:18px;color:var(--ink)}
+.sk{height:300px;border-radius:18px;background:linear-gradient(90deg,#E9EDF5 0%,#F5F7FB 50%,#E9EDF5 100%);background-size:200% 100%;animation:sk 1.2s infinite}@keyframes sk{to{background-position:-200% 0}}
+.porq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;margin-top:10px}.porq div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.porq b{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:15.5px}.porq b svg{color:var(--pri);width:20px;height:20px}.porq span{color:var(--ink2);font-size:14px}
+footer{margin:56px 0 0;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--mut);font-size:13.5px}footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}footer a{color:var(--ink2)}
+@media (max-width:640px){.hero p.sub{font-size:16px}.nums{gap:18px}.nums b{font-size:24px}.emps{margin-top:-54px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-mala" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/></symbol>
+<symbol id="i-din" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v11"/></symbol>
+<symbol id="i-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-cel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+<symbol id="i-cresce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+<symbol id="i-escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-busca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="i-pasta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/></symbol>
+</defs></svg>
+<header class="hero"><div class="grid-bg"></div><div class="wrap">
+  <div class="top"><a class="nxl" href="trabalhe.html" id="nx-logo" aria-label="NEXUM"></a><a class="btn vidro" href="#vagas">Ver as vagas</a></div>
+  <span class="kick"><svg class="ico"><use href="#i-pasta"/></svg>Trabalhe na NEXUM</span>
+  <h1>Venha construir com a gente a tecnologia que <em>facilita o dia a dia das empresas</em></h1>
+  <p class="sub">Somos a empresa por trás do NEXUM RH, da NexumCell e do DATACON. Escolha onde você quer crescer e candidate-se pelo celular em poucos minutos.</p>
+  <div class="nums"><div><b id="n-v">…</b><span>vagas abertas</span></div><div><b>3</b><span>marcas para trabalhar</span></div><div><b id="n-c">…</b><span id="n-ct">cidades</span></div></div>
+</div></header>
+<main class="wrap">
+  <section class="emps" id="emps" aria-label="Empresas"></section>
+  <h3 class="sec" id="vagas">Vagas abertas</h3><p class="sec-sub">Toque na vaga para ver os detalhes e se candidatar.</p>
+  <div class="flt" id="flt" role="group" aria-label="Filtrar por empresa"></div>
+  <div class="vgs" id="vgs"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  <h3 class="sec">Por que trabalhar aqui</h3>
+  <div class="porq">
+    <div><b><svg><use href="#i-cresce"/></svg>Crescimento de verdade</b><span>Empresa de tecnologia em crescimento, com espaço para aprender e assumir mais responsabilidade.</span></div>
+    <div><b><svg><use href="#i-cel"/></svg>Candidatura pelo celular</b><span>Você vê a vaga, envia o currículo e recebe o retorno sem sair de casa.</span></div>
+    <div><b><svg><use href="#i-escudo"/></svg>Seus dados protegidos</b><span>Seu currículo é usado só para a seleção da vaga, conforme a LGPD.</span></div>
+  </div>
+</main>
+<footer><div class="wrap"><span>NEXUM · CNPJ 67.160.084/0001-00</span><span><a href="privacidade.html">Privacidade</a></span></div></footer>
+<script>
+const FIREBASE_CONFIG = { apiKey: 'AIzaSyDdcLJdO2qnmiGsR1EsKFu-uJfs4FRNvA4', authDomain: 'nexum-30044.firebaseapp.com', projectId: 'nexum-30044', storageBucket: 'nexum-30044.firebasestorage.app', messagingSenderId: '988792881104', appId: '1:988792881104:web:c0517c2b62b6e9f14603d5' };
+/* as três empresas da NEXUM: a mesma lista do Painel do Dono > Vagas da NEXUM e do vagas.html (?nexum=) */
+const EMPRESAS = [
+  { k: 'rh', tid: 'nexumtrabalherh', nome: 'NEXUM RH', tag: 'Sistema de RH', cor: '#1A5CFF', sobre: 'Sistema de RH com ponto pelo rosto, folha, férias e o Portal do Colaborador para empresas de todo o Brasil.' },
+  { k: 'cell', tid: 'nexumtrabalhecell', nome: 'NexumCell', tag: 'Crédito para celulares', cor: '#7A45E6', sobre: 'Crédito para comprar celular parcelado, com análise própria e atendimento nas lojas parceiras.' },
+  { k: 'datacon', tid: 'nexumtrabalhedatacon', nome: 'DATACON', tag: 'Gestão para o comércio', cor: '#0F9F8F', sobre: 'Sistema de gestão para lojas e comércios: vendas, caixa, estoque e metas num lugar só.' }
+];
+function marcaNx(a) { const e = 'nx' + Math.random().toString(36).slice(2, 7); return `<svg width="${a}" height="${Math.round(.9 * a)}" viewBox="20 20 580 520" aria-hidden="true" style="flex:0 0 auto;filter:drop-shadow(0 4px 10px rgba(16,60,200,.25))"><defs><linearGradient id="${e}e" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2E93FF"/><stop offset=".45" stop-color="#1250D4"/><stop offset="1" stop-color="#041A52"/></linearGradient><linearGradient id="${e}d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E62E8"/><stop offset=".5" stop-color="#1350D2"/><stop offset="1" stop-color="#05205E"/></linearGradient><linearGradient id="${e}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46ACFF"/><stop offset=".28" stop-color="#2170EE"/><stop offset=".7" stop-color="#1243BE"/><stop offset="1" stop-color="#082A84"/></linearGradient><linearGradient id="${e}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#021545" stop-opacity="0"/><stop offset="1" stop-color="#021545" stop-opacity=".55"/></linearGradient></defs><path d="M30 528V196c0-30 18-48 46-50L226 260v136z" fill="url(#${e}e)"/><path d="M226 250v146L30 528z" fill="url(#${e}s)" opacity=".7"/><path d="M404 124 578 30v330H404z" fill="url(#${e}d)"/><path d="M404 230h174v130H404z" fill="url(#${e}s)"/><path d="M36 168c8-32 42-56 78-82 26-19 50-44 74-54 22-9 44-4 60 12l316 290c16 15 16 32 2 46l-96 90c-16 15-38 15-54 0L104 166c-18-16-48-20-68 2z" fill="url(#${e}f)"/><path d="M60 140c30-34 80-74 118-100" stroke="#8FD0FF" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`; }
+const logoNexum = () => `${marcaNx(44)}<span class="lg-l1"><span>NE<span class="lg-x">X</span>UM</span></span>`;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const img = u => { u = String(u || ''); return /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(u) || /^https:\/\//i.test(u) ? u : ''; };
+const brl = n => (+n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const use = n => `<svg class="ico"><use href="#i-${n}"/></svg>`;
+const salario = x => +x.salario > 0 && +x.salarioAte > +x.salario ? `${brl(x.salario)} a ${brl(x.salarioAte)}` : +x.salario > 0 ? brl(x.salario) : (x.salarioTexto ? String(x.salarioTexto).slice(0, 40) : '');
+const FB_ON = typeof firebase !== 'undefined' && location.protocol !== 'file:';
+const db = FB_ON ? firebase.initializeApp(FIREBASE_CONFIG, 'nexum-trabalhe').firestore() : null;
+const S = { vagas: null, f: '' };
+const linkEmp = e => `vagas.html?nexum=${e.k}`, linkVaga = (e, v) => `vagas.html?nexum=${e.k}&vaga=${encodeURIComponent(v.id)}`;
+const logoDe = (e, vs) => { const l = (vs.find(v => img(v.logo)) || {}).logo; return img(l) ? `<img src="${img(l)}" alt="">` : (e.k === 'rh' ? marcaNx(34) : esc(e.nome.replace(/^Nexum/i, 'N').slice(0, 2).toUpperCase())); };
+async function carregar(e) {
+  if (!db) { try { return (JSON.parse(localStorage.getItem(`nexum:${e.tid}:vagas`)) || []).filter(v => v.publica && v.status === 'aberta'); } catch (x) { return []; } }
+  const s = await db.collection(`tenants/${e.tid}/vagas`).where('publica', '==', true).where('status', '==', 'aberta').get();
+  return s.docs.map(d => ({ ...d.data(), id: d.id }));
+}
+function desenhar() {
+  const T = S.vagas || [], de = k => T.filter(v => v._e.k === k);
+  $('#n-v').textContent = S.vagas ? T.length : '…';
+  const cids = new Set(T.map(v => String(v.cidade || '').split('/')[0].trim()).filter(Boolean)); $('#n-c').textContent = S.vagas ? (cids.size || 1) : '…'; $('#n-ct').textContent = cids.size === 1 ? 'cidade' : 'cidades';
+  $('#emps').innerHTML = EMPRESAS.map(e => { const vs = de(e.k), n = vs.length, sobre = (vs.find(v => v.sobreEmpresa) || {}).sobreEmpresa || e.sobre;
+    return `<a class="emp" href="${linkEmp(e)}" style="--c:${e.cor}"><div class="hd"><span class="lg">${logoDe(e, vs)}</span><div><h2>${esc(e.nome)}</h2><div class="tag">${esc(e.tag)}</div></div></div><p>${esc(String(sobre).slice(0, 180))}</p>
+      <div class="ft"><span class="pill${n ? '' : ' off'}"><i></i>${S.vagas ? (n ? `${n} vaga${n > 1 ? 's abertas' : ' aberta'}` : 'Sem vagas agora') : 'Carregando'}</span><b>Ver vagas ${use('seta')}</b></div></a>`; }).join('');
+  $('#flt').innerHTML = [['', 'Todas'], ...EMPRESAS.map(e => [e.k, e.nome])].map(([k, t]) => `<button type="button" data-f="${k}" class="${S.f === k ? 'on' : ''}">${esc(t)}</button>`).join('');
+  document.querySelectorAll('#flt [data-f]').forEach(b => b.onclick = () => { S.f = b.dataset.f; desenhar(); });
+  if (!S.vagas) return;
+  const l = T.filter(v => !S.f || v._e.k === S.f).sort((a, b) => String(b.criado || b.criadoEm || '').localeCompare(String(a.criado || a.criadoEm || '')));
+  $('#vgs').innerHTML = l.length ? l.map(v => { const e = v._e, ft = img(v.foto), sal = salario(v), tp = v.contrato || v.regime || '', art = window.VAGA_ARTE ? VAGA_ARTE.svg({ area: v.area || v.depto, titulo: v.titulo, tema: v.arte }) : '';
+    return `<a class="vg" href="${linkVaga(e, v)}" style="--c:${e.cor}"><div class="ban">${ft ? `<img src="${ft}" alt="" loading="lazy">` : art}</div><div class="b">
+      <div class="em"><i>${logoDe(e, [v])}</i>${esc(e.nome)}</div><h4>${esc(v.titulo)}</h4>
+      <ul class="tags">${v.loja || v.cidade ? `<li>${use('pin')}${esc(v.loja || v.cidade)}</li>` : ''}${tp ? `<li>${use('mala')}${esc(tp)}</li>` : ''}${sal ? `<li class="sal">${use('din')}${esc(sal)}</li>` : ''}</ul>
+      ${v.desc ? `<p class="d">${esc(v.desc)}</p>` : ''}<div class="rod"><span>${+v.qtd > 1 ? v.qtd + ' vagas' : '1 vaga'}</span><b>Ver vaga ${use('seta')}</b></div></div></a>`; }).join('')
+    : `<div class="vazio">${use('busca')}<h4>${S.f ? 'Nenhuma vaga aberta nesta empresa agora' : 'Nenhuma vaga aberta agora'}</h4><p style="margin:0">Volte em breve. Novas vagas aparecem aqui assim que abrem.</p></div>`;
+}
+async function iniciar() {
+  $('#nx-logo').innerHTML = logoNexum(); desenhar();
+  try { const r = await Promise.all(EMPRESAS.map(e => carregar(e).then(l => l.map(v => ({ ...v, _e: e }))).catch(() => []))); S.vagas = r.flat(); }
+  catch (e) { S.vagas = []; }
+  desenhar();
+}
+iniciar();
+</script>
+<script>window.VAGA_ARTE_SO_API = 1;</script><script src="modulos/vagas-arte-22dez.js?v=20261222a"></script>
+<script>if (window.VAGA_ARTE && S.vagas) desenhar();</script>
+</body>
+</html>

@@ -307,7 +307,10 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const ic = (n, c = '') => `<svg class="ico${c ? ' ' + c : ''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const img = u => { u = String(u || ''); return /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(u) || /^https:\/\//i.test(u) ? u : ''; };
 const sa = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-const TID = (Q.get('empresa') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+/* [22/12] vagas da própria NEXUM (publicadas pelo Painel do Dono): ?nexum=rh | cell | datacon */
+const NX_PROPRIAS = { rh: 'nexumtrabalherh', cell: 'nexumtrabalhecell', nexumcell: 'nexumtrabalhecell', datacon: 'nexumtrabalhedatacon' };
+const NXK = NX_PROPRIAS[(Q.get('nexum') || '').toLowerCase()] ? (Q.get('nexum') || '').toLowerCase() : '';
+const TID = (NXK ? NX_PROPRIAS[NXK] : (Q.get('empresa') || '')).toLowerCase().replace(/[^a-z0-9]/g, '');
 let db = null; if (FB_ON) db = firebase.initializeApp(FIREBASE_CONFIG, 'nexum-vagas').firestore();
 
 async function carregarVagas() {
@@ -332,7 +335,7 @@ function salarioTx(x) {
   if (+x.salario > 0) return brl(x.salario);
   return x.salarioTexto ? String(x.salarioTexto).slice(0, 60) : '';
 }
-const linkVaga = id => { const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('empresa', TID); if (id) u.searchParams.set('vaga', id); return u.href; };
+const linkVaga = id => { const u = new URL(location.href); u.search = ''; u.hash = ''; if (NXK) u.searchParams.set('nexum', NXK); else u.searchParams.set('empresa', TID); if (id) u.searchParams.set('vaga', id); return u.href; };
 function toast(t) { const el = $('#toast'); el.innerHTML = ic('v') + esc(t); el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
 async function copiar(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (x) { } a.remove(); } toast('Link copiado'); }
 const zap = t => 'https://wa.me/?text=' + encodeURIComponent(t);
