@@ -1,6 +1,7 @@
 /* NEXUM RH · telas com visual de alto padrão (22/12/2026)
    Pedido dela: melhorar as telas Contratos e documentos, Cartão Ponto, Férias, Reuniões por vídeo,
    Holerite, Demissão, Admissão e a janela Nova admissão, com cara de empresa de alto padrão.
+   22/12 à tarde: também Adiantamentos & Vales (adiant) e Financeiro (fin).
    Este arquivo só muda a APARÊNCIA:
    - faixa de abertura escura em cada tela, com um resumo em números e os botões principais;
    - painéis, abas, tabelas, campos, botões, avisos e etiquetas com acabamento novo;
@@ -19,7 +20,7 @@
   try { if (/[?&]visual=antigo\b/.test(location.search)) return; } catch (e) { }
 
   /* Cada tela pode ser desligada sozinha: é só tirar o nome dela daqui. */
-  const TELAS = ['docs', 'ponto', 'ferias', 'reuniao', 'folha', 'resc', 'adm', 'janela-admissao'];
+  const TELAS = ['docs', 'ponto', 'ferias', 'reuniao', 'folha', 'resc', 'adm', 'janela-admissao', 'adiant', 'fin'];
   const LIG = new Set(TELAS);
 
   const D = document;
@@ -55,7 +56,10 @@
     escudo: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
     lista: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-    raio: '<path d="M13 2 3 14h9l-1 8 10-12h-9Z"/>'
+    raio: '<path d="M13 2 3 14h9l-1 8 10-12h-9Z"/>',
+    ajuste: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>',
+    setor: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    cofre: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M12 9v-1M15 12h1M7 20v1M17 20v1"/>'
   };
 
   const num = (t) => { const m = String(t || '').match(/\d+/); return m ? +m[0] : 0; };
@@ -218,6 +222,26 @@ html[data-theme="dark"] #view.ap22 .tabs button.on,html[data-theme="dark"] #view
 #view.ap22 .panel.adm .bar{height:8px;border-radius:99px;background:var(--line2);overflow:hidden}
 #view.ap22 .panel.adm .bar i{border-radius:99px;background:linear-gradient(90deg,#2E6BFF,#0C2C7A)}
 
+/* Adiantamentos & Vales */
+#view.ap22 #lv-p{padding:24px!important}
+#view.ap22 #lv-p>.row:first-child{align-items:center;gap:14px!important}
+#view.ap22 #lv-p .ap-lvi{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--pri);background:var(--pri-s);box-shadow:inset 0 0 0 1px rgba(26,92,255,.10)}
+#view.ap22 #lv-p .ap-lvi svg{width:20px;height:20px}
+#view.ap22 #lv-p>.row:first-child>span:first-of-type>b{font-size:17px;font-weight:700;letter-spacing:-.015em}
+#view.ap22 #lv-p label.row{padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft)}
+#view.ap22 #lv-p label.row input{width:17px;height:17px;accent-color:#1A5CFF}
+#view.ap22 #lv50{margin-top:18px!important;padding-top:18px!important;border-top:1px solid var(--line2)!important;gap:12px!important;align-items:center}
+#view.ap22 #lv50>.hint:last-child{position:relative;padding:12px 14px 12px 14px;border-radius:12px;background:var(--soft);border:1px solid var(--line2);font-size:13px;line-height:1.55}
+/* Financeiro */
+#view.ap22 .ap-filtros{padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:0 1px 2px rgba(10,23,51,.04);margin-bottom:20px!important;gap:10px}
+#view.ap22 .ap-filtros .inp{min-height:42px}
+#view.ap22 .panel .bar{height:10px;border-radius:99px;background:var(--line2);overflow:hidden;margin-top:8px}
+#view.ap22 .panel .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2E6BFF,#0C2C7A)}
+#view.ap22 .ap-setor>div[style]{padding:12px 0;border-bottom:1px solid var(--line2);margin:0!important}
+#view.ap22 .ap-setor>div[style]:last-child{border-bottom:0}
+#view.ap22 .ap-descontar>b{display:block;font-size:30px!important;font-weight:700;letter-spacing:-.02em;color:var(--txt)}
+#view.ap22 .ap-hero .btn:disabled{opacity:.55;cursor:not-allowed}
+
 @media (max-width:760px){
   #view.ap22 .ap-hero{padding:18px 16px;border-radius:16px;margin-bottom:16px}
   #view.ap22 .ap-hero-act{justify-content:stretch;width:100%}
@@ -225,7 +249,7 @@ html[data-theme="dark"] #view.ap22 .tabs button.on,html[data-theme="dark"] #view
   #view.ap22 .ap-kpis{grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
   #view.ap22 .ap-kpi{padding:12px;gap:10px}
   #view.ap22 .ap-kpi .ap-ki{width:34px;height:34px;border-radius:10px}
-  #view.ap22 .ap-kv b{font-size:17px;white-space:normal;overflow-wrap:normal}
+  #view.ap22 .ap-kv b{font-size:16px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
   #view.ap22 .ap-reun ul.list>li{flex-wrap:wrap}
   #view.ap22 .ap-reun ul.list>li>.t{flex:1 1 calc(100% - 60px)}
   #view.ap22 .ap-reun ul.list>li>.ap-st{margin-left:58px}
@@ -280,7 +304,7 @@ html[data-theme="dark"] #view.ap22 .tabs button.on,html[data-theme="dark"] #view
   }
 
   /* ---------------- partes comuns ---------------- */
-  const kpi = (k) => `<div class="ap-kpi ${k.t ? 't-' + k.t : ''}" data-ap-k="${E(k.id)}"><span class="ap-ki">${svg(I[k.ic] || I.info)}</span><div class="ap-kv"><b>${E(k.v)}</b><span>${E(k.l)}</span>${k.s ? `<small>${E(k.s)}</small>` : ''}</div></div>`;
+  const kpi = (k) => `<div class="ap-kpi ${k.t ? 't-' + k.t : ''}" data-ap-k="${E(k.id)}"><span class="ap-ki">${svg(I[k.ic] || I.info)}</span><div class="ap-kv"><b>${E(String(k.v).replace(/\u00a0/g, ' '))}</b><span>${E(k.l)}</span>${k.s ? `<small>${E(k.s)}</small>` : ''}</div></div>`;
 
   function hero(view, cfg) {
     let h = $1(':scope > .ap-hero', view);
@@ -314,7 +338,7 @@ html[data-theme="dark"] #view.ap22 .tabs button.on,html[data-theme="dark"] #view
     [/gerar contrato/i, 'pena'], [/enviados|assinad/i, 'doc'], [/regimento/i, 'lista'], [/template/i, 'pasta'],
     [/pontualidade/i, 'estrela'], [/espelho/i, 'cal'], [/controle de per/i, 'cal'], [/programadas|concedidas/i, 'aviao'],
     [/planejamento/i, 'grafico'], [/dados do desligamento/i, 'usuario'], [/resultado/i, 'calc'], [/processo/i, 'lista'],
-    [/coletivas/i, 'sol'], [/empresari/i, 'maleta']
+    [/coletivas/i, 'sol'], [/empresari/i, 'maleta'], [/custo por funcion/i, 'pessoas'], [/por setor/i, 'setor'], [/a descontar/i, 'cofre']
   ];
   function iconesPaineis(view) {
     $all('section.panel', view).forEach((p) => {
@@ -552,6 +576,59 @@ html[data-theme="dark"] #view.ap22 .tabs button.on,html[data-theme="dark"] #view
           ]
         });
       }
+    },
+    adiant(view) {
+      const topo = $all(':scope > .row', view).find((r) => r.querySelector('#ad-n,#ad-ex'));
+      const txt = topo && $1('.hint', topo);
+      const h = hero(view, { eye: 'Adiantamentos e vales', desc: 'Adiantamentos, vales e empréstimos de cada funcionário. ' + ((txt && txt.textContent.trim()) || 'As parcelas entram automaticamente como desconto ao gerar a folha do mês.') });
+      const act = $1('.ap-hero-act', h);
+      if (topo) { moverPara(act, $1('#ad-ex', topo), 'lista'); moverPara(act, $1('#ad-n', topo), 'dinheiro'); vazioSe(topo); if (!topo.querySelector('button')) esconder(topo); }
+      const lv = $1('#lv-p', view);
+      if (lv && !lv.dataset.ap) {
+        lv.dataset.ap = '1';
+        const r = $1(':scope > .row', lv);
+        if (r) r.insertAdjacentHTML('afterbegin', `<span class="ap-lvi">${svg(I.ajuste)}</span>`);
+      }
+      const tb = $all('.tbl-wrap table', view).find((t) => /parcelas/i.test(($1('thead', t) || {}).textContent || ''));
+      const ls = linhas(tb);
+      const ths = tb ? $all('thead th', tb) : [];
+      const iV = ths.findIndex((th) => /valor/i.test(th.textContent));
+      const brl2 = (t) => { const m = String(t || '').replace(/\s/g, '').match(/-?[\d.]+,\d{2}/); return m ? +m[0].replace(/\./g, '').replace(',', '.') : 0; };
+      let total = 0;
+      if (iV >= 0) ls.forEach((tr) => { total += brl2((tr.children[iV] || {}).textContent); });
+      const aberto = ls.filter((tr) => tr.querySelector('.pill.warn')).length;
+      const quit = ls.filter((tr) => tr.querySelector('.pill.ok')).length;
+      const lib = $1('#lv-l', view), pct = $1('#lv-v', view);
+      const fmt = (v) => (typeof brl === 'function' ? brl(v) : 'R$ ' + v.toFixed(2).replace('.', ','));
+      hero(view, {
+        eye: 'Adiantamentos e vales', kpis: [
+          { id: 'tot', ic: 'dinheiro', v: fmt(total), l: 'Total lançado', s: `${ls.length} ${ls.length === 1 ? 'lançamento' : 'lançamentos'}`, t: 'gold' },
+          { id: 'ab', ic: 'relogio', v: aberto, l: 'Com parcelas a descontar', t: aberto ? 'warn' : 'ok' },
+          { id: 'q', ic: 'ok', v: quit, l: 'Quitados', t: 'ok' },
+          lib ? { id: 'lv', ic: 'ajuste', v: lib.checked ? `Até ${pct && pct.value ? pct.value : '—'}%` : 'Desligado', l: 'Pedidos pelo Portal', s: lib.checked ? 'do salário por mês' : 'ninguém pede pelo Portal' } : null
+        ]
+      });
+    },
+    fin(view) {
+      const topo = $all(':scope > .row', view).find((r) => r.querySelector('#fi-c,#fi-gp'));
+      const h = hero(view, { eye: 'Custos com pessoal', desc: 'Folha bruta, encargos e provisões de férias e 13º do mês, por funcionário e por setor.' });
+      const act = $1('.ap-hero-act', h);
+      if (topo) {
+        topo.classList.add('ap-filtros');
+        moverPara(act, $1('#fi-gp', topo), 'doc');
+      }
+      const kp = $1(':scope > .kpis', view);
+      if (kp) {
+        const ic = ['dinheiro', 'grafico', 'cal', 'pessoas'];
+        const ks = $all('.kpi', kp).map((k, i) => ({ id: 'k' + i, ic: ic[i] || 'info', v: ($1('b', k) || {}).textContent || '', l: ($1('span', k) || {}).textContent || '', t: i === 3 ? 'gold' : '' }));
+        hero(view, { eye: 'Custos com pessoal', kpis: ks });
+        esconder(kp);
+      }
+      $all('section.panel', view).forEach((p) => {
+        const t = (p.querySelector('h2') || {}).textContent || '';
+        if (/por setor/i.test(t)) p.classList.add('ap-setor');
+        if (/a descontar/i.test(t)) p.classList.add('ap-descontar');
+      });
     }
   };
 
