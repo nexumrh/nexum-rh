@@ -8,6 +8,7 @@
    - Área com uma tela só aparece como item normal, sem abas.
    - Solicitações (atualização de 21/12): aba própria em Pagamentos e você, ao lado de Meu perfil, com o número
      de pedidos em análise. É a mesma lista de antes (Minhas solicitações), que sai de dentro de Meu perfil.
+   - Declarações (22/12): aba em Documentos, depois de Contratos (a tela vem de modulos/portal-declaracoes-22dez.js).
    Para voltar como era: tirar a linha <script src="modulos/portal-menu-areas-21dez.js"> do nexum_portal.html. */
 (function () {
   'use strict';
@@ -27,7 +28,7 @@
   // 'advert' não é uma tela nova: é a tela de sempre (ocorr) mostrando só advertências e suspensões.
   const AREAS = [
     { k: 'jornada', nome: 'Jornada', abas: [['escala', 'Escala'], ['espelho', 'Espelho'], ['bh', 'Banco de horas'], ['he', 'Horas extras']] },
-    { k: 'documentos', nome: 'Documentos', abas: [['docs', 'Documentos'], ['contratos', 'Contratos'], ['ocorr', 'Atestados'], ['advert', 'Advertências'], ['comprov', 'Comprovantes'], ['regimento', 'Regimento']] },
+    { k: 'documentos', nome: 'Documentos', abas: [['docs', 'Documentos'], ['contratos', 'Contratos'], ['declar', 'Declarações'], ['ocorr', 'Atestados'], ['advert', 'Advertências'], ['comprov', 'Comprovantes'], ['regimento', 'Regimento']] },
     { k: 'pagamentos', nome: 'Pagamentos e você', abas: [['holerites', 'Holerites'], ['ferias', 'Férias'], ['metas', 'Metas'], ['carteira', 'Carteirinha'], ['clube', 'Clube de descontos'], ['perfil', 'Meu perfil'], ['solic', 'Solicitações']] }
   ];
   const SOLTOS = ['inicio', 'ponto', 'chat']; // itens que continuam sozinhos no menu
