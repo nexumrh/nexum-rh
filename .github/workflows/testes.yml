@@ -26,5 +26,7 @@ jobs:
         run: npm run conferir
       - name: Os módulos novos não têm erro de digitação
         run: for f in modulos/*.js; do node --check "$f" || exit 1; done
+      - name: As novidades automáticas (novidades.json) estão certas
+        run: node ferramentas/novidade.mjs --conferir
       - name: Testes dos cálculos
         run: npm run testar
