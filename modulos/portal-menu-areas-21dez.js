@@ -9,6 +9,8 @@
    - Solicitações (atualização de 21/12): aba própria em Pagamentos e você, ao lado de Meu perfil, com o número
      de pedidos em análise. É a mesma lista de antes (Minhas solicitações), que sai de dentro de Meu perfil.
    - Declarações (22/12): aba em Documentos, depois de Contratos (a tela vem de modulos/portal-declaracoes-22dez.js).
+   - Meu perfil (23/12): item principal do menu, depois de Fale com o RH, e não mais aba de Pagamentos e você.
+     Para voltar só essa parte: trocar PERFIL_NO_MENU para false.
    Para voltar como era: tirar a linha <script src="modulos/portal-menu-areas-21dez.js"> do nexum_portal.html. */
 (function () {
   'use strict';
@@ -24,6 +26,8 @@
     outros: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>'
   };
 
+  const PERFIL_NO_MENU = true; // 23/12: Meu perfil como item principal do menu (false = volta a ser aba de Pagamentos e você)
+
   // ---------- Áreas ----------
   // 'advert' não é uma tela nova: é a tela de sempre (ocorr) mostrando só advertências e suspensões.
   const AREAS = [
@@ -31,7 +35,8 @@
     { k: 'documentos', nome: 'Documentos', abas: [['docs', 'Documentos'], ['contratos', 'Contratos'], ['declar', 'Declarações'], ['ocorr', 'Atestados'], ['advert', 'Advertências'], ['comprov', 'Comprovantes'], ['regimento', 'Regimento']] },
     { k: 'pagamentos', nome: 'Pagamentos e você', abas: [['holerites', 'Holerites'], ['ferias', 'Férias'], ['metas', 'Metas'], ['carteira', 'Carteirinha'], ['clube', 'Clube de descontos'], ['perfil', 'Meu perfil'], ['solic', 'Solicitações']] }
   ];
-  const SOLTOS = ['inicio', 'ponto', 'chat']; // itens que continuam sozinhos no menu
+  if (PERFIL_NO_MENU) AREAS[2].abas = AREAS[2].abas.filter(([k]) => k !== 'perfil');
+  const SOLTOS = ['inicio', 'ponto', 'chat'].concat(PERFIL_NO_MENU ? ['perfil'] : []); // itens que continuam sozinhos no menu
   const temTela = (k) => (k === 'advert' ? PNAV.some((x) => x[0] === 'ocorr')
     : k === 'solic' ? (PNAV.some((x) => x[0] === 'perfil') && typeof window.painelSolicPerfil === 'function')
       : PNAV.some((x) => x[0] === k));
@@ -117,7 +122,7 @@
           if (hb) hb.style.display = 'none';
           bs.forEach((b) => { b.classList.remove('nx2-sob'); add(b); });
         }
-        if (a.k === 'pagamentos') add(orig('chat'));
+        if (a.k === 'pagamentos') { add(orig('chat')); if (PERFIL_NO_MENU) { const pf = orig('perfil'); if (pf) pf.classList.remove('nx2-sob'); add(pf); } }
       });
       // o que sobrou (botões que entraram depois) vai para o fim, sem repetir
       QQ(':scope > button', nav).forEach((b) => { if (!ordem.includes(b)) ordem.push(b); });
