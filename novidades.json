@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-23-rh-ofertas-da-nexum-nos-avisos",
+   "em": "2026-12-23T16:57:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Ofertas da NEXUM nos Avisos",
+   "texto": "Quando a equipe da NEXUM enviar uma oferta para a sua empresa, como o Plano Fidelidade ou um plano maior, ela aparece no sino de Avisos do administrador, com o resumo, a validade e o botão para ver a oferta."
+  },
+  {
    "id": "auto-2026-12-23-rh-visual",
    "em": "2026-12-23T09:00:00-03:00",
    "tag": "melhoria",
