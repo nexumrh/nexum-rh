@@ -2,6 +2,327 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-23-rh-visual",
+   "em": "2026-12-23T09:00:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "NEXUM RH com visual novo",
+   "texto": "Telas e janelas com acabamento novo, no claro e no escuro, e o cadastro do funcionário dividido em 5 seções com atalho para cada uma. Contratos, Cartão Ponto, Férias, Reuniões, Holerite, Admissão, Demissão, Adiantamentos, Financeiro, Ponto Biométrico IA e Cargos e salários foram redesenhados. No IA Monitor, marque o que já conferiu, e o código da empresa aparece embaixo da logo do menu (um clique copia)."
+  },
+  {
+   "id": "auto-2026-12-22-rh-aulas",
+   "em": "2026-12-22T09:40:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Mais aulas em vídeo",
+   "texto": "O Treinamento em vídeo ganhou as aulas que faltavam do RH, do Portal e do Recrutamento, busca nas aulas e um visual novo."
+  },
+  {
+   "id": "auto-2026-12-22-rh-ferias",
+   "em": "2026-12-22T09:30:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Férias: pedido pelo Portal e programação do ano",
+   "texto": "O funcionário pede as férias pelo Portal, o gestor aprova e o aviso e o recibo saem prontos. Na tela Férias, a programação anual mostra o quadro do ano por loja, avisa quando alguém está perto de ter férias vencidas em dobro e quando colegas da mesma função saem juntos, e sugere o mês para espalhar as férias."
+  },
+  {
+   "id": "auto-2026-12-22-rh-declaracoes",
+   "em": "2026-12-22T09:20:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Declarações pelo Portal",
+   "texto": "O funcionário tira declarações pelo Portal e cada uma fica registrada no RH sozinha. Em Pedidos, o botão Conferir código mostra se uma declaração é verdadeira."
+  },
+  {
+   "id": "auto-2026-12-22-portal-recibo-13",
+   "em": "2026-12-22T09:20:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Recibo do 13º para assinar",
+   "texto": "Os recibos da 1ª e da 2ª parcela do 13º chegam para você assinar e ficam também em Holerites."
+  },
+  {
+   "id": "auto-2026-12-22-rh-recibo-13",
+   "em": "2026-12-22T09:10:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Recibo do 13º para assinar no Portal",
+   "texto": "Em Holerite > 13º, envie o recibo da 1ª ou da 2ª parcela para todos ou um a um, veja quem já assinou, reenvie com o motivo, cobre quem falta e imprima com o quadro da assinatura. Nenhum cálculo muda."
+  },
+  {
+   "id": "auto-2026-12-22-portal-declaracoes",
+   "em": "2026-12-22T09:10:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Declarações na hora",
+   "texto": "Em Documentos > Declarações, tire na hora a declaração de vínculo e a de rendimentos, abra o informe de rendimentos e a cópia do contrato, ou peça ao RH quando ainda não estiverem prontos."
+  },
+  {
+   "id": "auto-2026-12-22-rh-atestado",
+   "em": "2026-12-22T09:00:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Atestado pelo celular abona o ponto",
+   "texto": "O funcionário manda pelo Portal o atestado (em dias) ou a declaração de horas com o horário. No quadro Abono no ponto, você confere e corrige o período antes de aprovar. O que for aprovado não fica negativo no banco de horas nem conta como atraso. A foto do atestado só aparece para Administrador e RH."
+  },
+  {
+   "id": "auto-2026-12-22-portal-atestado",
+   "em": "2026-12-22T09:00:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Atestado e declaração de horas pelo celular",
+   "texto": "Mande o atestado (em dias) ou a declaração de horas com o horário. Depois que o RH aprova, essas horas não ficam negativas no banco de horas nem contam como atraso."
+  },
+  {
+   "id": "auto-2026-12-21-rh-olivia",
+   "em": "2026-12-21T10:00:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Suporte com a OLIVIA",
+   "texto": "A assistente virtual do NEXUM RH se chama OLIVIA e atende por um menu de assuntos. Depois de cada resposta, diga se ajudou. Quando ela não entende, chama uma pessoa do atendimento. O chat tem o botão Sair no topo, também no celular."
+  },
+  {
+   "id": "auto-2026-12-21-rh-advertencias",
+   "em": "2026-12-21T09:50:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Advertências e suspensões em cartões",
+   "texto": "Advertências, suspensões e ocorrências aparecem em cartões, com filtros, números no topo e a ciência do funcionário em destaque. O documento e o PDF da medida têm visual novo."
+  },
+  {
+   "id": "auto-2026-12-21-rh-alertas",
+   "em": "2026-12-21T09:40:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Alertas trabalhistas e Painel do RH",
+   "texto": "A tela inicial mostra os alertas trabalhistas da empresa. O antigo Painel do dono passa a se chamar Painel do RH e ganhou gráficos, e o mapa mostra a cerca de cada loja."
+  },
+  {
+   "id": "auto-2026-12-21-rh-portal-acesso",
+   "em": "2026-12-21T09:30:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Liberar ou bloquear o Portal pelo topo",
+   "texto": "Um botão no topo do RH mostra se o Portal do Colaborador está liberado ou bloqueado agora, pelo horário do Portal. Dali você libera até o fim do dia ou por 1 hora, bloqueia e vê os pedidos de desbloqueio."
+  },
+  {
+   "id": "auto-2026-12-21-rh-folga-bh",
+   "em": "2026-12-21T09:20:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Folga com o banco de horas",
+   "texto": "Com 8 horas ou mais de saldo, o funcionário pede um dia de folga pelo Portal. Você aprova no pedido de Folga: o saldo é conferido de novo, as horas saem do banco e o dia vira folga na escala. Se recusar, nada muda."
+  },
+  {
+   "id": "auto-2026-12-21-rh-escala-editavel",
+   "em": "2026-12-21T09:10:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Escala do mês editável",
+   "texto": "Na Escala do mês, marque um dia, vários, a linha da pessoa ou a coluna do dia, e escolha trabalho, folga ou feriado. A escala do cadastro não muda, o sistema avisa quando a troca piora o descanso e dá para desfazer. O Portal mostra a mesma escala para o funcionário."
+  },
+  {
+   "id": "auto-2026-12-21-portal-folga-bh",
+   "em": "2026-12-21T09:10:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Folga com o banco de horas",
+   "texto": "Com 8 horas ou mais de saldo, peça um dia de folga na aba Banco de horas. Se o RH aprovar, as horas saem do banco e o dia vira folga na sua escala."
+  },
+  {
+   "id": "auto-2026-12-21-recrutamento-vagas-testes",
+   "em": "2026-12-21T09:10:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Página de vagas, testes prontos e entrevista em grupo",
+   "texto": "Divulgue a página de vagas com QR. Use os testes rápidos prontos, peça à OLY para escrever a vaga, faça entrevista em grupo com nota de cada candidato e peça referências por formulário. O candidato recebe lembrete da entrevista 1 dia e 1 hora antes. As automações ficam em Configurações > Automação."
+  },
+  {
+   "id": "auto-2026-12-21-rh-escala-5x2",
+   "em": "2026-12-21T09:00:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Escala 5x2 com a nova jornada",
+   "texto": "O assistente da 5x2 mostra quem está fora do limite de 42 horas por semana (em vigor desde 16/12/2026), troca a escala de vários funcionários de uma vez com a data, manda o aditivo para assinar no Portal e prepara o evento do eSocial da alteração. No cadastro do funcionário, defina também a folga fixa da semana e o sábado trabalhado."
+  },
+  {
+   "id": "auto-2026-12-21-portal-menu-areas",
+   "em": "2026-12-21T09:00:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Portal com cara de app",
+   "texto": "O Portal ficou com formato de app e o menu foi organizado por áreas: Jornada, Documentos, Pagamentos e você, Fale com o RH e Outros. Advertências e suspensões têm aba própria, a carteirinha fica ao lado do ponto pela carteirinha e a janela de leitura e assinatura de documentos ficou mais fácil de ler."
+  },
+  {
+   "id": "auto-2026-12-21-recrutamento-janelas",
+   "em": "2026-12-21T09:00:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Recrutamento em 5 áreas",
+   "texto": "O menu ficou em Painel, Vagas, Candidatos, Avaliações e Gestão. A vaga abre em janela com o funil de arrastar, dá para comparar 2 ou 3 candidatos, o banco de talentos sugere quem combina e os relatórios mostram tempo, origem e desistência. A sala de entrevista é nova, com roteiro e nota por critério."
+  },
+  {
+   "id": "auto-2026-12-20-rh-indique",
+   "em": "2026-12-20T09:10:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Indique o NEXUM",
+   "texto": "No menu Indique o NEXUM, indique uma empresa pelo formulário e acompanhe cada indicação em Minhas indicações."
+  },
+  {
+   "id": "auto-2026-12-20-portal-holerite",
+   "em": "2026-12-20T09:10:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "OLIVIA explica o seu holerite",
+   "texto": "Pergunte à OLIVIA e ela explica o holerite linha por linha. O holerite agora abre inteiro na tela."
+  },
+  {
+   "id": "auto-2026-12-20-rh-admissao-rec",
+   "em": "2026-12-20T09:00:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Admissão com os documentos do Recrutamento",
+   "texto": "Quem foi aprovado no Recrutamento chega à admissão com os documentos que mandou pelo celular, e os itens do checklist marcam sozinhos. Ao concluir a admissão, a ficha que o candidato preencheu entra no cadastro.",
+   "modulo": "recrutamento"
+  },
+  {
+   "id": "auto-2026-12-20-portal-ferias",
+   "em": "2026-12-20T09:00:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Pedir férias pelo Portal",
+   "texto": "Peça as suas férias pelo Portal. Depois que o gestor aprova, o aviso e o recibo aparecem na tela de Férias."
+  },
+  {
+   "id": "auto-2026-12-20-recrutamento-oly",
+   "em": "2026-12-20T09:00:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Triagem pela OLY e documentos pelo celular",
+   "texto": "A OLY aponta os 3 candidatos mais compatíveis com a vaga, requisito por requisito. O aprovado manda os documentos pelo celular, e eles seguem para a admissão no NEXUM RH."
+  },
+  {
+   "id": "auto-2026-12-15-rh-comunicados-fotos",
+   "em": "2026-12-15T09:10:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Comunicados com fotos",
+   "texto": "Coloque até 3 fotos no comunicado. Elas aparecem no Portal do Colaborador e ampliam com um toque."
+  },
+  {
+   "id": "auto-2026-12-15-rh-app-ponto",
+   "em": "2026-12-15T09:00:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "App NEXUM Ponto para o celular da loja",
+   "texto": "Um app leve, separado do RH, para deixar no celular ou no tablet da loja. O funcionário bate o ponto pelo rosto ou pela carteirinha, e só dentro da loja, porque o app confere a localização. Sem internet, a batida fica guardada e vai sozinha quando a conexão volta. Em Configurações > Usuários, crie um login \"Só ponto (celular da loja)\", que abre só o app. O ponto também passa a ser marcado com a hora oficial, e o RH vê um aviso quando a hora do aparelho não bate."
+  },
+  {
+   "id": "auto-2026-12-15-portal-minha-escala",
+   "em": "2026-12-15T09:00:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Minha escala com o mês inteiro",
+   "texto": "Em Minha escala você vê o mês inteiro, igual à escala que o RH monta. Para assinar documentos, agora basta uma foto."
+  },
+  {
+   "id": "auto-2026-12-15-recrutamento-ia",
+   "em": "2026-12-15T09:00:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Recrutamento com IA",
+   "texto": "O Painel mostra os próximos passos para contratar, com a ação em um clique. A aba Para agendar convida o candidato com os horários livres. A IA escreve o anúncio e o roteiro da entrevista e dá um parecer depois da avaliação, mas quem decide é você. A entrevista pode ser pelo Google Meet."
+  },
+  {
+   "id": "auto-2026-12-14-rh-seguranca",
+   "em": "2026-12-14T09:10:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Verificação em duas etapas",
+   "texto": "Em Configurações > Segurança, a empresa pode ligar a verificação em duas etapas no login e a saída automática quando o RH fica parado. As duas começam desligadas."
+  },
+  {
+   "id": "auto-2026-12-14-rh-fiscal",
+   "em": "2026-12-14T09:00:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "FGTS Digital, DCTFWeb e arquivos para o contador",
+   "texto": "O fechamento do mês passa a incluir o FGTS Digital e a DCTFWeb, e o NEXUM RH calcula o retroativo quando a convenção coletiva reajusta os salários. Em Prazos do eSocial, cada evento tem o botão XML e dá para baixar todos juntos em ZIP para o contador. Com a folha fechada, saem também o arquivo de pagamento de salários para o banco e a planilha de PIX em lote. O sistema não transmite nada e não movimenta dinheiro."
+  },
+  {
+   "id": "auto-2026-12-14-portal-leitura-facil",
+   "em": "2026-12-14T09:00:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Leitura fácil e espanhol",
+   "texto": "O Portal ganhou o modo de leitura fácil, e os textos que faltavam agora aparecem em espanhol."
+  },
+  {
    "id": "auto-2026-11-04-rh-totens",
    "em": "2026-11-04T09:00:00-03:00",
    "tag": "novidade",

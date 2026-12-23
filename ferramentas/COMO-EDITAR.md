@@ -24,3 +24,13 @@ Os nomes curtos das variáveis (a, e, o...) continuam como estavam: o código or
 `npm run conferir` diz se o `index.html` está igual às partes. Se não estiver porque alguém mudou o `index.html` direto (por exemplo um script de correção), rode `npm run dividir` para gerar as partes de novo a partir dele.
 
 Os arquivos que terminam em `.cru.js` foram escritos à mão e entram como estão, sem minificar.
+
+## Novidades automáticas para os clientes
+
+Ao publicar um recurso que serve aos clientes (NEXUM RH, Portal do Colaborador ou Recrutamento), acrescente a novidade no mesmo envio:
+
+```
+node ferramentas/novidade.mjs --sistema rh --titulo "Título curto" --texto "O que mudou, em linguagem simples."
+```
+
+Ela entra no novidades.json, aparece no Painel do Dono > Novidades > Automáticas e numa janela para os clientes do sistema escolhido. Sem emojis e sem nada interno da NEXUM. O GitHub confere o arquivo a cada envio (`node ferramentas/novidade.mjs --conferir`).
