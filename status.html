@@ -275,7 +275,9 @@ function desenhar() {
     : ruins.some(o => o.s.est === 'manut') && ruins.every(o => o.s.est === 'manut') ? ['manut', 'Manutenção em andamento', ruins.map(o => o.p[1]).join(', ')]
     : ruins.length ? ['lento', 'Funcionando com instabilidade', ruins.map(o => o.p[1]).join(', ')]
     : ['ok', 'Tudo funcionando', 'Todas as partes do NEXUM responderam normalmente.'];
-  const geralH = historico('__geral', incs && incs.map(i => ({ ...i, partes: null, parte: null })));
+  /* [23/12] "Sem queda em 90 dias" do topo = média das partes. Antes somava a queda de uma parte só (ex.: Avisos pelo WhatsApp) como se o sistema todo
+     tivesse caído; quedas sem parte informada continuam valendo para todas as partes. Voltar: trocar esta linha pela conta antiga com historico('__geral', ...). */
+  const geralH = { pct: !incs || !todas.length || todas.some(o => o.h.pct == null) ? null : todas.reduce((s, o) => s + o.h.pct, 0) / todas.length };
   const met = (icone, rot, val, un) => `<div class="met"><small>${ic(icone)}${rot}</small><b>${val}${un ? `<span>${un}</span>` : ''}</b></div>`;
   const pill = s => `<span class="pill ${s.pill}"><i></i>${s.texto}</span>`;
   const barras = h => `<div class="bars" role="img" aria-label="Últimos ${DIAS} dias">${h.dias.map(d => `<i class="${d.est}" title="${esc(dataTxt(d.a))}: ${d.sem ? 'sem dados agora' : d.lista.length ? esc(d.lista.join('; ')) : 'nenhuma ocorrência registrada'}"></i>`).join('')}</div>
