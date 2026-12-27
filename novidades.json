@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-ideias-e-melhorias-com-as",
+   "em": "2026-12-27T13:38:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Ideias e melhorias com as etapas Vamos fazer, Fazendo e Pronto",
+   "texto": "Em Ideias e melhorias, cada pedido mostra a etapa em que está: Vamos fazer, Fazendo ou Pronto. Dá para votar até a ideia ficar pronta, e quem votou recebe um aviso quando a NEXUM começa a fazer e outro quando fica pronta."
+  },
+  {
    "id": "auto-2026-12-27-rh-pedidos-de-uniforme-e-epi",
    "em": "2026-12-27T13:34:00-03:00",
    "tag": "novidade",
