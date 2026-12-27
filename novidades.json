@@ -2,6 +2,58 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-recrutamento-vaga-de-substituicao-sugerida-pelo",
+   "em": "2026-12-27T01:12:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Vaga de substituição sugerida pelo NEXUM RH",
+   "texto": "Quando o RH registra uma demissão, um aviso prévio ou o fim da experiência de alguém, a vaga de substituição aparece em Vagas > Sugestões do RH com o mesmo cargo, loja e salário. Um clique abre a vaga."
+  },
+  {
+   "id": "auto-2026-12-27-recrutamento-vaga-interna-no-portal-do",
+   "em": "2026-12-27T01:12:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Vaga interna no Portal do Colaborador",
+   "texto": "Na janela da vaga, marque Vaga interna e ela aparece no Portal do Colaborador do NEXUM RH. O funcionário se candidata, o gestor atual aprova e a candidatura chega em Vagas > Internos. O andamento que você marca aparece para o funcionário."
+  },
+  {
+   "id": "auto-2026-12-27-recrutamento-de-onde-vem-os-melhores",
+   "em": "2026-12-27T01:12:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "De onde vêm os melhores contratados",
+   "texto": "Em Relatórios, veja por canal quantos contratados passaram dos 90 dias de experiência, com as datas de admissão e saída do NEXUM RH. Mostra onde vale anunciar."
+  },
+  {
+   "id": "auto-2026-12-27-recrutamento-contratacao-de-temporada-por-loja",
+   "em": "2026-12-27T01:12:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Contratação de temporada por loja",
+   "texto": "Em Vagas > Temporada, diga quantas pessoas precisa em cada loja e até quando. O sistema abre as vagas, avisa de uma vez quem pediu aviso de vagas da área no banco de talentos e mostra o andamento por loja."
+  },
+  {
+   "id": "auto-2026-12-27-rh-vagas-internas-do-recrutamento",
+   "em": "2026-12-27T01:12:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh",
+    "portal"
+   ],
+   "titulo": "Vagas internas do Recrutamento",
+   "texto": "As vagas internas abertas no NEXUM Recrutamento e Seleção aparecem no Portal do Colaborador. A candidatura chega em Pedidos para o gestor atual aprovar e, aprovada, segue para o recrutador. O andamento volta para o pedido do funcionário.",
+   "modulo": "recrutamento"
+  },
+  {
    "id": "auto-2026-12-27-recrutamento-pretensao-custo-da-vaga-pedido",
    "em": "2026-12-27T01:09:00-03:00",
    "tag": "novidade",
