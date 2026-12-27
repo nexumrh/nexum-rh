@@ -2,6 +2,36 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-recrutamento-reservas-da-vaga",
+   "em": "2026-12-27T14:14:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Reservas da vaga",
+   "texto": "Ao aprovar alguém, os 2 candidatos seguintes da vaga já vêm marcados como reserva. Se o aprovado desistir antes de começar, recusar a proposta ou sair na experiência, você chama o 1º reserva com 1 clique, sem refazer o processo."
+  },
+  {
+   "id": "auto-2026-12-27-recrutamento-perfil-de-quem-deu-certo",
+   "em": "2026-12-27T14:14:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Perfil de quem deu certo",
+   "texto": "Na ficha do candidato, veja o quanto ele se parece com os contratados da mesma função que passaram dos 90 dias de experiência: experiência, tempo nos empregos anteriores, distância até a loja e notas dos testes. É só apoio para a sua decisão."
+  },
+  {
+   "id": "auto-2026-12-27-recrutamento-boas-vindas-antes-do-primeiro",
+   "em": "2026-12-27T14:14:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Boas-vindas antes do primeiro dia",
+   "texto": "Em Configurações > Boas-vindas, cadastre um vídeo curto da empresa, a história, as regras principais e um mini-quiz. O contratado recebe tudo no portal com 1 clique e chega no primeiro dia sabendo o básico."
+  },
+  {
    "id": "auto-2026-12-27-rh-salario-minimo-de-2027",
    "em": "2026-12-27T14:08:00-03:00",
    "tag": "novidade",
