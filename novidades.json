@@ -2,6 +2,57 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-recrutamento-mutirao-de-contratacao",
+   "em": "2026-12-27T20:16:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Mutirão de contratação",
+   "texto": "Para contratar muita gente num dia: crie o mutirão em Avaliações > Mutirão, imprima o cartaz com QR code e abra a fila no dia. O candidato se inscreve pelo celular, pega uma senha e é avisado quando chega a vez dele. Cada entrevistador chama o próximo pela tela e dá o resultado na hora."
+  },
+  {
+   "id": "auto-2026-12-27-rh-escanear-documento-pelo-celular",
+   "em": "2026-12-27T20:16:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Escanear documento pelo celular",
+   "texto": "No computador, o Escanear documento mostra um QR code. Leia com a câmera do celular, fotografe o documento e o PDF aparece sozinho na tela do computador, sem entrar no sistema pelo celular. O código serve só para aquele envio e vale 10 minutos."
+  },
+  {
+   "id": "auto-2026-12-27-portal-indicar-amigo-27dez",
+   "em": "2026-12-27T20:16:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Indique um amigo para as vagas abertas",
+   "texto": "Em Outros > Vagas e indicações aparecem as vagas abertas. Mande o nome e o WhatsApp de quem você indica e acompanhe aqui até a contratação."
+  },
+  {
+   "id": "auto-2026-12-27-rh-indicacoes-funcionarios-27dez",
+   "em": "2026-12-27T20:16:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Indicações dos funcionários",
+   "texto": "Em Admissão > Indicações dos funcionários: quem indicou quem, a contratação marcada sozinha na admissão e o bônus por indicação, que começa desligado. O sistema só calcula; quem paga é a empresa.",
+   "modulo": "recrutamento"
+  },
+  {
+   "id": "auto-2026-12-27-recrutamento-vagas-portal-indicacao-27dez",
+   "em": "2026-12-27T20:16:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Vagas abertas no Portal do Colaborador",
+   "texto": "As vagas abertas aparecem no Portal do Colaborador do NEXUM RH para os funcionários indicarem amigos. A indicação chega em Vagas > Internos. Para não mostrar uma vaga, desmarque a opção na janela dela."
+  },
+  {
    "id": "auto-2026-12-27-recrutamento-reservas-da-vaga",
    "em": "2026-12-27T14:14:00-03:00",
    "tag": "novidade",
