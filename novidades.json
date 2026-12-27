@@ -2,6 +2,26 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-pedidos-de-uniforme-e-epi",
+   "em": "2026-12-27T13:34:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Pedidos de uniforme e EPI com estoque por tamanho",
+   "texto": "Em Saúde e segurança, a aba Uniforme e EPI mostra os pedidos feitos pelo Portal com o estoque de cada tamanho. Ao entregar, a entrega entra na ficha de EPI da pessoa e vai para o Portal para assinar. O estoque mostra o mínimo de cada tamanho, a entrada de compras e toda a movimentação."
+  },
+  {
+   "id": "auto-2026-12-27-portal-pedido-de-uniforme-e-epi",
+   "em": "2026-12-27T13:34:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Pedido de uniforme e EPI pelo Portal",
+   "texto": "Em Uniforme e EPI, o funcionário pede a troca de uma peça que rasgou, um tamanho novo ou a reposição de um EPI e acompanha cada passo até a entrega. Quando o pedido fica pronto, o Portal avisa para retirar com o RH."
+  },
+  {
    "id": "auto-2026-12-27-recrutamento-vaga-de-substituicao-sugerida-pelo",
    "em": "2026-12-27T01:12:00-03:00",
    "tag": "novidade",

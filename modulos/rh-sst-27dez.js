@@ -184,7 +184,7 @@
 
   function fichaEpiHtml(c, itens, titulo) {
     const emp = empresa();
-    const linhas = itens.map((i) => `<tr><td>${E(i.item)}</td><td>${E(i.ca || '—')}</td><td class="n">${+i.qtd || 1}</td><td>${fd(i.entrega)}</td><td>${trocaDe(i) ? fd(trocaDe(i)) : '—'}</td>${titulo ? `<td>${i.devolvido ? fd(i.devolvidoEm || '') + (i.motivo ? ' · ' + E(i.motivo) : '') : '—'}</td>` : ''}</tr>`).join('');
+    const linhas = itens.map((i) => `<tr><td>${E(i.item)}${i.tam ? ` · tamanho ${E(i.tam)}` : ''}</td><td>${i.uni ? 'Uniforme' : E(i.ca || '—')}</td><td class="n">${+i.qtd || 1}</td><td>${fd(i.entrega)}</td><td>${trocaDe(i) ? fd(trocaDe(i)) : '—'}</td>${titulo ? `<td>${i.devolvido ? fd(i.devolvidoEm || '') + (i.motivo ? ' · ' + E(i.motivo) : '') : '—'}</td>` : ''}</tr>`).join('');
     const ini = typeof partesCLT === 'function' ? partesCLT(c, emp) : `<p><b>${E(c.nome)}</b>, CPF ${E(c.cpf || '—')}</p>`;
     const cl = [
       'O(A) EMPREGADO(A) declara ter recebido gratuitamente os equipamentos de proteção individual relacionados acima, em perfeito estado, e ter sido orientado(a) e treinado(a) sobre o uso adequado, a guarda e a conservação (NR-6).',
@@ -244,11 +244,16 @@
       ['trein', 'Treinamentos (NR)', I.trein, n.trV],
       ['es', 'eSocial (SST)', I.es, n.es]
     ];
+    // abas de outros módulos (ex.: Uniforme e EPI, rh-uniforme-epi-27dez.js): window.nxSST27Abas = [{ k, t, ic, n(), render(b) }]
+    const extra = Array.isArray(window.nxSST27Abas) ? window.nxSST27Abas : [];
+    extra.forEach((x) => { let q = 0; try { q = x.n ? +x.n() || 0 : 0; } catch (e) { eng(e); } abas.push([x.k, x.t, x.ic, q]); });
+    if (!abas.some((x) => x[0] === aba)) { aba = 'painel'; S.sstAba27 = aba; }
     a.innerHTML = `<div class="sst27-tabs" role="tablist">${abas.map(([k, t, ic, q]) => `<button role="tab" class="${k === aba ? 'on' : ''}" data-s27="${k}" aria-selected="${k === aba}">${SV(ic, 17)}${t}${q ? `<span class="n">${q}</span>` : ''}</button>`).join('')}</div><div id="s27-b"></div>`;
     $$('[data-s27]', a).forEach((b) => (b.onclick = () => vNova(a, b.dataset.s27)));
     const b = $('#s27-b', a);
     try {
-      ({ painel: abaPainel, aso: abaASO, epi: abaEPI, trein: abaTrein, es: abaES })[aba](b, n);
+      const ex = extra.find((x) => x.k === aba);
+      (ex ? ex.render : ({ painel: abaPainel, aso: abaASO, epi: abaEPI, trein: abaTrein, es: abaES })[aba])(b, n);
     } catch (e) { eng(e); console.error('[NEXUM SST]', e); b.innerHTML = '<div class="panel empty"><b>Não foi possível abrir esta aba</b>Tente de novo. Se continuar, fale com o suporte.</div>'; }
   }
   const recarregar = () => { if (ULT && document.body.contains(ULT)) vNova(ULT, S.sstAba27); };
@@ -410,7 +415,7 @@
       ${vis.length ? `<div class="tbl-wrap"><table><thead><tr><th>Funcionário</th><th>EPI</th><th>CA</th><th>Entrega</th><th>Troca prevista</th><th>Assinatura</th><th></th></tr></thead><tbody>${vis.map(({ c, e }) => {
         const as = assinEpi(c, e), tr = trocaDe(e), [cl, tx] = ASS_TXT[as.st];
         const caV = e.caVal && e.caVal < (e.entrega || hj()) ? ` ${pill('bad', 'CA vencido na entrega')}` : '';
-        return `<tr><td><b>${E(c.nome)}</b></td><td>${E(e.item)}${+e.qtd > 1 ? ` (${+e.qtd})` : ''}</td><td>${E(e.ca || '—')}${caV}</td><td>${fd(e.entrega)}</td><td>${tr ? `${fd(tr)} ${dd(tr) <= 15 ? pill(dd(tr) < 0 ? 'vencido' : 'vence', quando(tr)) : ''}` : '—'}</td><td>${pill(cl, tx)}</td><td style="white-space:nowrap">${ed ? `${as.st === 'pendente' ? `<button class="btn ghost sm" data-lb="${E(c.id)}|${E(e.id)}">Lembrar</button>` : ''}${as.st === 'sem' ? `<button class="btn ghost sm" data-ev="${E(c.id)}|${E(e.id)}">Enviar para assinar</button>` : ''}<button class="btn ghost sm" data-tr="${E(c.id)}|${E(e.id)}">Trocar</button><button class="btn ghost sm" data-dv="${E(c.id)}|${E(e.id)}">Devolver</button>` : ''}</td></tr>`;
+        return `<tr><td><b>${E(c.nome)}</b></td><td>${E(e.item)}${e.tam ? ` · ${E(e.tam)}` : ''}${+e.qtd > 1 ? ` (${+e.qtd})` : ''}</td><td>${e.uni ? 'Uniforme' : E(e.ca || '—')}${caV}</td><td>${fd(e.entrega)}</td><td>${tr ? `${fd(tr)} ${dd(tr) <= 15 ? pill(dd(tr) < 0 ? 'vencido' : 'vence', quando(tr)) : ''}` : '—'}</td><td>${pill(cl, tx)}</td><td style="white-space:nowrap">${ed ? `${as.st === 'pendente' ? `<button class="btn ghost sm" data-lb="${E(c.id)}|${E(e.id)}">Lembrar</button>` : ''}${as.st === 'sem' ? `<button class="btn ghost sm" data-ev="${E(c.id)}|${E(e.id)}">Enviar para assinar</button>` : ''}<button class="btn ghost sm" data-tr="${E(c.id)}|${E(e.id)}">Trocar</button><button class="btn ghost sm" data-dv="${E(c.id)}|${E(e.id)}">Devolver</button>` : ''}</td></tr>`;
       }).join('')}</tbody></table></div>` : `<div class="panel empty"><b>${linhas.length ? 'Nada nesta lista' : 'Nenhum EPI registrado'}</b>${linhas.length ? 'Escolha outro filtro.' : 'Para técnicos, estoque e limpeza, registre luvas, óculos, calçados e outros EPIs. Monte o catálogo uma vez e a entrega fica rápida.'}</div>`}
       ${cs.length ? `<div class="sst27-row" style="margin-top:12px"><label class="hint" for="e27-fc">Ficha completa de EPI de</label><select class="inp" id="e27-fc" style="width:auto">${opts(cs.map((c) => [c.id, c.nome]), '')}</select><button class="btn ghost sm" id="e27-pf">${SV(I.print, 16)} Imprimir</button></div>` : ''}`;
     const f = $('#e27-f', b); if (f) f.onchange = () => { S.sstEpiF27 = f.value; recarregar(); };
@@ -420,7 +425,7 @@
     const par = (v) => { const [ci, ei] = v.split('|'); const c = colabById(ci); return { c, e: c && (c.epis || []).find((x) => x.id === ei) }; };
     $$('[data-lb]', b).forEach((x) => (x.onclick = () => { const { c, e } = par(x.dataset.lb); if (!c) return; chatRH(c, `A ficha de entrega do EPI "${e.item}" aguarda a sua assinatura no Portal, em Documentos.`); toast('Lembrete enviado pelo chat do Portal.'); x.disabled = true; }));
     $$('[data-ev]', b).forEach((x) => (x.onclick = () => { const { c, e } = par(x.dataset.ev); if (!c || !e) return; const id = enviarDoc(c, `Entrega de EPI: ${e.item}`, fichaEpiHtml(c, [e]), 'documento', !0); e.docId = id; salvarColab(); toast('Ficha enviada ao Portal para assinatura.'); recarregar(); }));
-    $$('[data-tr]', b).forEach((x) => (x.onclick = () => { const { c, e } = par(x.dataset.tr); if (!c || !e) return; modalEntrega(c.id, [{ item: e.item, ca: e.ca, caVal: e.caVal || '', qtd: e.qtd || 1, vida: '' }], e); }));
+    $$('[data-tr]', b).forEach((x) => (x.onclick = () => { const { c, e } = par(x.dataset.tr); if (!c || !e) return; if (window.nxUE27 && (e.uni || e.estoqueId)) return nxUE27.entregar({ colabId: c.id, troca: e }); modalEntrega(c.id, [{ item: e.item, ca: e.ca, caVal: e.caVal || '', qtd: e.qtd || 1, vida: '' }], e); }));
     $$('[data-dv]', b).forEach((x) => (x.onclick = () => { const { c, e } = par(x.dataset.dv); if (!c || !e) return; modalDevolver(c, e); }));
   }
   function modalDevolver(c, e) {
@@ -702,7 +707,8 @@
   // ---------- ganchos no sistema ----------
   vSST = function (a, e) {
     if (a && a.id === 's27-b') return vSST0.apply(this, arguments);
-    return vNova(a, e === 'aso' || e === 'epi' ? e : undefined);
+    const ex = Array.isArray(window.nxSST27Abas) && window.nxSST27Abas.some((x) => x.k === e);
+    return vNova(a, e === 'aso' || e === 'epi' || ex ? e : undefined);
   };
   if (exames0) {
     painelExames = function (a) {
@@ -753,5 +759,5 @@
     };
   }
 
-  window.nxSST27 = { proximoASO, stASO, examesAFazer, treinos, precisa, stTreino, assinEpi, eventosSST, avisarAuto, fichaEpiHtml, certificadoHtml, contar };
+  window.nxSST27 = { proximoASO, stASO, examesAFazer, treinos, precisa, stTreino, assinEpi, eventosSST, avisarAuto, fichaEpiHtml, certificadoHtml, contar, chatRH, recarregar, abrir: (aba) => { S.sstAba27 = aba; go('sst'); } };
 })();

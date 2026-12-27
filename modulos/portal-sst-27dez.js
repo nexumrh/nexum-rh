@@ -75,7 +75,7 @@
   const docPorId = (id) => meusDocs().find((d) => d.id === id) || null;
   const trocaDe = (e) => e.troca || e.validade || '';
   function docEpi(e) { if (e.docId) return docPorId(e.docId); return meusDocs().find((d) => /^Entrega de EPI/.test(d.titulo || '') && String(d.titulo).includes(e.item)) || null; }
-  const pedidoTroca = (e) => { try { return G('solic').find((s) => s.colabId === me() && s.tipo === 'epi_troca' && s.status === 'pendente' && (s.dados || {}).epiId === e.id); } catch (x) { return null; } };
+  const pedidoTroca = (e) => { try { return G('solic').find((s) => s.colabId === me() && (s.dados || {}).epiId === e.id && ((s.tipo === 'epi_troca' && s.status === 'pendente') || (s.tipo === 'unif_epi' && s.status !== 'recusada' && !(s.ue27 && /^(entregue|recusado)$/.test(s.ue27.etapa))))); } catch (x) { return null; } };
   function stTreino(r) { if (!r.validade) return 'ok'; const n = dd(r.validade); return n < 0 ? 'vencido' : n <= 30 ? 'vence' : 'ok'; }
   function ultimosTreinos(c) {
     const m = {};
@@ -114,11 +114,11 @@
       ${u ? `<p class="hint" style="margin:10px 0 0">Último exame: ${E(TIPOS[u.tipo] || 'Exame')} em ${fd(u.data)} · ${inapto(u) ? 'inapto' : 'apto'}${u.clinica ? ' · ' + E(u.clinica) : ''}</p>` : ''}
       ${guias.length ? `<ul class="ps27-l" style="margin-top:10px">${guias.map((d) => `<li class="ps27-i"><div class="ps27-t"><b>${E(d.titulo)}</b><span>Enviada em ${fd(String(d.enviadoEm || '').slice(0, 10))}${d.exame && d.exame.ate ? ` · compareça até ${fd(d.exame.ate)}` : ''}</span></div><div class="ps27-b"><button class="btn sec sm" data-doc="${E(d.id)}">Ver guia</button></div></li>`).join('')}</ul>` : ''}
       <p class="hint" style="margin:10px 0 0">O exame é pago pela empresa. Depois de fazer, envie a foto do ASO pela guia, em Documentos.</p></section>
-    <section class="panel"><div class="ps27-h"><span class="ic">${svg(IC.epi)}</span><h2>EPIs com você</h2></div>
+    <section class="panel"><div class="ps27-h"><span class="ic">${svg(IC.epi)}</span><h2>${epis.some((e) => e.uni) ? 'Uniforme e EPIs com você' : 'EPIs com você'}</h2></div>
       ${epis.length ? `<ul class="ps27-l">${epis.map((e) => {
         const d = docEpi(e), t = trocaDe(e), pt = pedidoTroca(e);
         const ass = d ? (d.status === 'assinado' ? pill('ok', 'Ficha assinada') : d.status === 'recusado' ? pill('bad', 'Ficha recusada') : pill('warn', 'Ficha para assinar')) : '';
-        return `<li class="ps27-i"><div class="ps27-t"><b>${E(e.item)}${+e.qtd > 1 ? ` (${+e.qtd})` : ''}</b><span>CA ${E(e.ca || '—')} · entregue em ${fd(e.entrega)}${t ? ` · troca ${dd(t) < 0 ? 'prevista desde' : 'prevista em'} ${fd(t)}` : ''}</span><span>${ass} ${pt ? pill('mut', 'Troca pedida') : ''}</span></div><div class="ps27-b">${d && d.status === 'pendente' ? `<button class="btn sm" data-doc="${E(d.id)}">Assinar</button>` : d ? `<button class="btn ghost sm" data-doc="${E(d.id)}">Ver ficha</button>` : ''}${pt ? '' : `<button class="btn sec sm" data-tr="${E(e.id)}">Pedir troca</button>`}</div></li>`;
+        return `<li class="ps27-i"><div class="ps27-t"><b>${E(e.item)}${e.tam ? ` · ${E(e.tam)}` : ''}${+e.qtd > 1 ? ` (${+e.qtd})` : ''}</b><span>${e.uni ? 'Uniforme' : `CA ${E(e.ca || '—')}`} · entregue em ${fd(e.entrega)}${t ? ` · troca ${dd(t) < 0 ? 'prevista desde' : 'prevista em'} ${fd(t)}` : ''}</span><span>${ass} ${pt ? pill('mut', 'Troca pedida') : ''}</span></div><div class="ps27-b">${d && d.status === 'pendente' ? `<button class="btn sm" data-doc="${E(d.id)}">Assinar</button>` : d ? `<button class="btn ghost sm" data-doc="${E(d.id)}">Ver ficha</button>` : ''}${pt ? '' : `<button class="btn sec sm" data-tr="${E(e.id)}">Pedir troca</button>`}</div></li>`;
       }).join('')}</ul>
       <p class="hint" style="margin:10px 0 0">Pela NR-6, use o EPI só para o trabalho, guarde e conserve, e avise o RH se ele estragar ou sumir. O EPI é gratuito.</p>` : '<p class="hint" style="margin:0">Nenhum EPI registrado com você.</p>'}</section>
     <section class="panel"><div class="ps27-h"><span class="ic">${svg(IC.trein)}</span><h2>Treinamentos de segurança</h2></div>
@@ -130,6 +130,7 @@
     $$('[data-tr]', a).forEach((b) => (b.onclick = () => pedirTroca((c0().epis || []).find((e) => e.id === b.dataset.tr))));
   }
   function pedirTroca(e) {
+    if (e && window.nxPortalUE27) return nxPortalUE27.pedir({ troca: e }); // pedido completo de uniforme e EPI (portal-uniforme-epi-27dez.js)
     if (!e || typeof novaSolic !== 'function') return;
     modal('Pedir troca de EPI', `<p style="margin-top:0"><b>${E(e.item)}</b> (CA ${E(e.ca || '—')}), entregue em ${fd(e.entrega)}.</p><div class="fld"><label for="pt-m">Motivo</label><select class="inp" id="pt-m"><option>Desgaste ou fim da vida útil</option><option>Danificado</option><option>Tamanho errado</option><option>Perdido</option><option>Outro</option></select></div><div class="fld" style="margin-top:10px"><label for="pt-o">Detalhes (opcional)</label><input class="inp" id="pt-o" maxlength="200"></div>`, {
       foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn" id="pt-ok">Enviar pedido</button>',

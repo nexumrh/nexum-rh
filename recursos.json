@@ -256,6 +256,13 @@
   },
   {
    "app": "rh",
+   "arquivo": "rh-uniforme-epi-27dez",
+   "nome": "Pedidos de uniforme e EPI com estoque (lado do RH)",
+   "grupo": "Telas",
+   "texto": "Aba Uniforme e EPI em Saúde e segurança: pedidos do Portal, estoque por tamanho e entrega com assinatura na ficha de EPI."
+  },
+  {
+   "app": "rh",
    "arquivo": "rh-clima-27dez",
    "nome": "Pesquisa de clima do mês (lado do RH)",
    "grupo": "Telas",
@@ -274,6 +281,13 @@
    "nome": "Saúde e segurança",
    "grupo": "Telas",
    "texto": "Tela Saúde e segurança: exames, EPI e treinamentos do funcionário."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-uniforme-epi-27dez",
+   "nome": "Uniforme e EPI",
+   "grupo": "Telas",
+   "texto": "O funcionário pede troca, tamanho novo ou reposição de uniforme e EPI e acompanha até a entrega."
   },
   {
    "app": "portal",
