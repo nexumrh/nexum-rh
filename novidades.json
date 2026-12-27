@@ -2,6 +2,26 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-documentos-pela-camera-e-pedido",
+   "em": "2026-12-27T00:49:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Documentos pela câmera e pedido de documento",
+   "texto": "Em Equipe > Documentos digitalizados, escaneie RG, CNH, comprovante ou atestado com o celular ou a webcam: o sistema recorta a folha, gera o PDF, a IA sugere o tipo e o funcionário, e o arquivo vai para a ficha dele. Você também pode pedir um documento com prazo e acompanhar quem já mandou. Na ficha do funcionário há a nova seção Documentos da ficha."
+  },
+  {
+   "id": "auto-2026-12-27-portal-envie-documentos-pela-camera",
+   "em": "2026-12-27T00:49:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Envie documentos pela câmera",
+   "texto": "Quando o RH pedir um documento, ele aparece em Documentos. Fotografe a folha pelo celular: o Portal recorta, endireita e manda em PDF. Você acompanha se o RH recebeu e aprovou."
+  },
+  {
    "id": "auto-2026-12-27-rh-aviso-de-batida-esquecida-no",
    "em": "2026-12-27T00:46:00-03:00",
    "tag": "novidade",
