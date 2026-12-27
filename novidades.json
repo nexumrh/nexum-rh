@@ -2,6 +2,17 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-encerrar-um-login-em-todos",
+   "em": "2026-12-27T01:04:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "rh",
+    "portal"
+   ],
+   "titulo": "Encerrar um login em todos os aparelhos",
+   "texto": "Se um celular for roubado, uma senha vazar ou alguém sair da empresa, peça ao suporte NEXUM para encerrar o login da pessoa. O NEXUM RH e o Portal abertos saem na hora em todos os aparelhos, e a ação fica nos Logs de auditoria da empresa com o motivo."
+  },
+  {
    "id": "auto-2026-12-27-recrutamento-portal-do-candidato-em-espanhol",
    "em": "2026-12-27T01:01:00-03:00",
    "tag": "novidade",
