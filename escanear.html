@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0A1733">
+<title>Escanear documento · NEXUM</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Página do celular para o "Escanear pelo celular" (QR code) do NEXUM RH e do Portal (27/12/2026).
+     O computador cria um envio de uso único em scanQR/{código} (10 minutos). Esta página só lê o título e o prazo
+     desse envio, abre o scanner (recorta, endireita e gera o PDF aqui no celular) e grava o PDF uma vez no mesmo envio.
+     Não precisa entrar no sistema: quem recebe é só a tela do computador que gerou o código. -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#F3F5FB;color:#1B2436;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:460px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 32px;display:flex;flex-direction:column;gap:18px;min-height:100vh}
+.mk{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;color:#0B1E4A}
+.mk img{width:34px;height:34px;border-radius:9px}
+.card{background:#fff;border-radius:20px;padding:24px 22px;box-shadow:0 8px 30px rgba(20,40,90,.08);display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.ic{width:72px;height:72px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:#EEF3FF;color:#1C3FAA}
+.ic.ok{background:#E6F6EE;color:#14935B}.ic.bad{background:#FDECEF;color:#C62D46}
+h1{margin:0;font-size:21px;line-height:1.3}
+p{margin:0;font-size:15px;line-height:1.5;color:#4B5875}
+.doc{font-weight:700;color:#1B2436}
+.bt{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border-radius:14px;background:#2E6BE6;color:#fff;font-size:16.5px;font-weight:700}
+.bt:focus-visible{outline:3px solid #7FA8FF;outline-offset:2px}.bt.sec{background:#EEF3FF;color:#1C3FAA}
+.gira{width:34px;height:34px;border-radius:50%;border:4px solid #DCE5F7;border-top-color:#2E6BE6;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+small{color:#7A86A0;font-size:12.5px;line-height:1.45;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="mk"><img src="icon-192.png" alt="">NEXUM</div>
+  <section class="card" id="c" aria-live="polite"><div class="gira" aria-hidden="true"></div><p>Abrindo...</p></section>
+  <small>O documento vai direto para a tela do computador onde o código foi gerado. Nada fica guardado neste celular.</small>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="modulos/nx-scanner-27dez.js?v=20261227b"></script>
+<script>
+(function () {
+  'use strict';
+  var CFG = { apiKey: 'AIzaSyDdcLJdO2qnmiGsR1EsKFu-uJfs4FRNvA4', authDomain: 'nexum-30044.firebaseapp.com', projectId: 'nexum-30044', storageBucket: 'nexum-30044.firebasestorage.app', messagingSenderId: '988792881104', appId: '1:988792881104:web:c0517c2b62b6e9f14603d5' };
+  var c = document.getElementById('c');
+  var svg = function (p) { return '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+  var I = {
+    cam: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
+    ok: '<path d="M20 6 9 17l-5-5"/>',
+    alerta: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'
+  };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); };
+  function tela(tipo, titulo, texto, botao) {
+    c.innerHTML = '<div class="ic ' + (tipo || '') + '">' + svg(tipo === 'ok' ? I.ok : tipo === 'bad' ? I.alerta : I.cam) + '</div><h1>' + esc(titulo) + '</h1>' + (texto ? '<p>' + texto + '</p>' : '') + (botao ? '<button type="button" class="bt" id="b">' + svg(I.cam).replace(/34/g, '22') + esc(botao) + '</button>' : '');
+    var b = document.getElementById('b'); if (b) b.focus();
+    return b;
+  }
+  function espera(txt) { c.innerHTML = '<div class="gira" aria-hidden="true"></div><p>' + esc(txt) + '</p>'; }
+  var SEM = 'Gere outro código no computador e leia de novo com a câmera do celular.';
+
+  var id = (new URLSearchParams(location.search).get('s') || '').replace(/[^A-Za-z0-9]/g, '');
+  if (id.length < 24) { tela('bad', 'Código incompleto', 'O link não veio inteiro. ' + SEM); return; }
+  if (typeof firebase === 'undefined' || !window.nxScanner) { tela('bad', 'Sem conexão', 'Confira a internet do celular e abra o link de novo.'); return; }
+  var db;
+  try { db = firebase.initializeApp(CFG, 'nexum-escanear').firestore(); } catch (e) { tela('bad', 'Não deu para abrir', SEM); return; }
+  var ref = db.collection('scanQR').doc(id);
+  var envio = null;
+
+  function vale(d) {
+    var ex = d && d.expira && d.expira.toDate ? d.expira.toDate() : null;
+    return d && d.status === 'aguardando' && ex && ex > new Date();
+  }
+  function pronto() {
+    var b = tela('', envio.titulo || 'Escanear documento', 'Fotografe a folha inteira, em cima de uma mesa escura e com boa luz. O celular recorta, endireita e manda em PDF.', 'Escanear agora');
+    b.onclick = escanear;
+  }
+  function escanear() {
+    nxScanner.abrir({ titulo: envio.titulo || 'Escanear documento', maxPaginas: 4, semQR: true }).then(function (r) {
+      if (!r) return pronto();
+      enviar(r);
+    });
+  }
+  function enviar(r) {
+      espera('Enviando para o computador...');
+      ref.update({ status: 'enviado', pdf: r.pdf, paginas: r.paginas, enviadoEm: firebase.firestore.FieldValue.serverTimestamp() }).then(function () {
+        tela('ok', 'Pronto', 'O documento já apareceu na tela do computador. Pode fechar esta página.');
+      }).catch(function (e) {
+        console.warn('[NEXUM] escanear', e);
+        var negado = e && e.code === 'permission-denied';
+        var bt = tela('bad', 'Não consegui enviar', negado ? 'O código venceu ou já foi usado. ' + SEM : 'Confira a internet e tente de novo.', negado ? '' : 'Tentar de novo');
+        if (bt) bt.onclick = function () { enviar(r); };
+      });
+  }
+  ref.get().then(function (s) {
+    if (!s.exists || !vale(s.data())) { tela('bad', 'Este código não vale mais', 'Ele já foi usado ou passou de 10 minutos. ' + SEM); return; }
+    envio = s.data();
+    pronto();
+    escanear();
+  }).catch(function (e) {
+    console.warn('[NEXUM] escanear', e);
+    tela('bad', e && e.code === 'permission-denied' ? 'Este código não vale mais' : 'Sem conexão', e && e.code === 'permission-denied' ? 'Ele já foi usado ou passou de 10 minutos. ' + SEM : 'Confira a internet do celular e abra o link de novo.');
+  });
+})();
+</script>
+</body>
+</html>

@@ -244,7 +244,7 @@
           const meta = {
             id: uid(), colabId, tipo, titulo: titulo.slice(0, 80), paginas: res.paginas, bytes: res.bytes,
             dataDoc: $m('#dd27-dt').value || '', validade: $m('#dd27-vl').value || '',
-            origem: res.origem === 'arquivo' ? 'arquivo' : 'camera', em: new Date().toISOString(), por: (S.user && S.user.nome) || '',
+            origem: res.origem === 'arquivo' ? 'arquivo' : res.origem === 'celular' ? 'celular' : 'camera', em: new Date().toISOString(), por: (S.user && S.user.nome) || '',
             iaTipo: ia ? ia.tipo : ''
           };
           try {
@@ -441,7 +441,7 @@
       q('#dd27-bq').oninput = () => { busca = q('#dd27-bq').value; desenha(); };
     }).catch((e) => { console.warn('[NEXUM] docArq listar', e); if (el.isConnected) q('#dd27-arq').innerHTML = '<p class="hint">Não consegui carregar os documentos agora.</p>'; });
   }
-  const origemTxt = (d) => (d.origem === 'portal' ? 'enviado pelo Portal' : d.origem === 'arquivo' ? 'arquivo enviado' : 'escaneado');
+  const origemTxt = (d) => (d.origem === 'portal' ? 'enviado pelo Portal' : d.origem === 'arquivo' ? 'arquivo enviado' : d.origem === 'celular' ? 'escaneado pelo celular' : 'escaneado');
   function listaHtml(v, comNome) {
     return `<ul class="dd27-l">${v.map((d) => `<li><span class="dd27-ic">${svg(I.pdf)}</span><span class="t"><b>${E(d.titulo)}${comNome ? ` · ${E(nomeDe(d.colabId))}` : ''}</b><span>${E(SC.nomeTipo(d.tipo))} · ${origemTxt(d)} em ${dtx(d.em)}${d.paginas ? ` · ${d.paginas} pág.` : ''}${d.validade ? ` · validade ${fdx(d.validade)}${d.validade < hojeIso() ? ' (vencido)' : ''}` : ''}</span></span>
       <button class="btn sm sec" data-dv="${E(d.id)}">Abrir</button>${edita() ? `<button class="btn sm ghost" data-dx="${E(d.id)}" aria-label="Apagar ${E(d.titulo)}" title="Apagar">${svg(I.lixo, 15)}</button>` : ''}</li>`).join('')}</ul>`;

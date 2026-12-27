@@ -5,6 +5,9 @@
      { pdf: 'data:application/pdf;base64,...', paginas, bytes, capa: 'data:image/jpeg...' (1ª página, para a IA ler), nome }
    ou null se a pessoa fechar. Nada é enviado daqui: quem chama decide onde guardar.
    Não usa biblioteca de fora: o recorte, a correção de perspectiva e o PDF são feitos aqui.
+   [27/12 tarde] No computador, o caminho principal é o QR code: a pessoa lê com o celular, escaneia pela página
+   escanear.html e o PDF volta sozinho para a mesma tela (coleção scanQR: envio de uso único, 10 minutos, só quem
+   gerou lê). A webcam e o arquivo continuam como opção. Sem a regra scanQR colada, o QR não aparece e abre a câmera como antes.
    Para voltar: tirar a linha <script> deste arquivo (e as dos módulos que usam: rh-documentos-camera-27dez.js, portal-documentos-camera-27dez.js). */
 (function () {
   'use strict';
@@ -33,7 +36,9 @@
     mais: '<path d="M12 5v14M5 12h14"/>',
     lixo: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
     ok: '<path d="M20 6 9 17l-5-5"/>',
-    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    cel: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    web: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="10" r="2"/>'
   };
 
   const css = document.createElement('style');
@@ -74,10 +79,19 @@
 .sc27-th{all:unset;cursor:pointer;flex:none;width:52px;height:68px;border-radius:6px;border:2px solid transparent;background:#fff center/cover no-repeat;position:relative}
 .sc27-th.on{border-color:#5B8CFF}.sc27-th i{position:absolute;right:2px;bottom:2px;background:#0B1220;color:#fff;font-style:normal;font-size:11px;padding:0 5px;border-radius:6px}
 .sc27-esp{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(11,18,32,.75);font-size:15px}
-.sc27-esp span.sc27-gira{width:36px;height:36px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sc27g 1s linear infinite}
+.sc27-gira{width:36px;height:36px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sc27g 1s linear infinite}
 @keyframes sc27g{to{transform:rotate(360deg)}}
 .sc27-err{color:#FFB4BE;font-size:13.5px;text-align:center;padding:0 12px}
-@media (max-width:560px){.sc27-bt{padding:11px 12px;font-size:13.5px}.sc27-bar{gap:8px}}`;
+@media (max-width:560px){.sc27-bt{padding:11px 12px;font-size:13.5px}.sc27-bar{gap:8px}}
+.sc27-qr{display:flex;gap:36px;align-items:center;justify-content:center;flex-wrap:wrap;padding:20px;max-width:900px}
+.sc27-qrc{background:#fff;border-radius:18px;padding:14px;width:300px;height:300px;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sc27-qrc svg{width:100%;height:100%;display:block}.sc27-qrc.venceu svg{opacity:.15}
+.sc27-pas{max-width:380px;display:flex;flex-direction:column;gap:14px}.sc27-pas h3{margin:0;font-size:20px}
+.sc27-pas ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}.sc27-pas li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:#DDE6F5}
+.sc27-pas li b.n{flex:none;width:28px;height:28px;border-radius:50%;background:#2E6BE6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.sc27-est{display:flex;gap:10px;align-items:center;font-size:14px;color:#AFC0DD;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px}
+.sc27-est .sc27-gira{width:18px;height:18px;border-width:3px;flex:none}.sc27-est.venceu{color:#FFB4BE}
+.sc27-pas small{color:#8FA3C4;font-size:12.5px;line-height:1.45}`;
   document.head.appendChild(css);
 
   /* ---------------- imagem ---------------- */
@@ -285,6 +299,51 @@
     throw new Error('O documento ficou grande demais. Tente com menos páginas.');
   }
 
+  /* ---------------- ponte computador -> celular (QR code) ---------------- */
+  const ehCelular = () => {
+    try {
+      const ua = navigator.userAgent || '';
+      if (/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua))) return true;
+      return !!(window.matchMedia && matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820);
+    } catch (e) { return false; }
+  };
+  const idSeguro = (n) => { const a = new Uint8Array(n), c = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; crypto.getRandomValues(a); return [...a].map((x) => c[x % c.length]).join(''); };
+  const VALE_MIN = 10;
+  const ponte = {
+    pode() {
+      try { return !!(typeof FB !== 'undefined' && FB && FB.db && FB.auth && FB.auth.currentUser && FB.tid && typeof firebase !== 'undefined' && firebase.firestore && typeof qrcode === 'function'); } catch (e) { return false; }
+    },
+    col: () => FB.db.collection('scanQR'),
+    async criar(titulo) {
+      const id = idSeguro(32), uid = FB.auth.currentUser.uid, expira = new Date(Date.now() + VALE_MIN * 60e3);
+      await ponte.col().doc(id).set({ id, tid: FB.tid, uid, titulo: String(titulo || 'Documento').slice(0, 80), status: 'aguardando', criadoEm: firebase.firestore.FieldValue.serverTimestamp(), expira: firebase.firestore.Timestamp.fromDate(expira) });
+      ponte.limpar(uid, id);
+      const u = new URL('escanear.html', location.href); u.search = '?s=' + id; u.hash = '';
+      return { id, url: u.href, expira };
+    },
+    ouvir: (id, ok, erro) => ponte.col().doc(id).onSnapshot((s) => { if (s.exists) ok(s.data()); }, erro || (() => { })),
+    apagar: (id) => { try { return ponte.col().doc(id).delete().catch(() => { }); } catch (e) { return Promise.resolve(); } },
+    // envios antigos da mesma pessoa que ninguém usou: apaga
+    limpar(uid, menos) {
+      try {
+        ponte.col().where('uid', '==', uid).get().then((s) => s.docs.forEach((d) => {
+          const x = d.data() || {}, ex = x.expira && x.expira.toDate ? x.expira.toDate() : null;
+          if (d.id !== menos && (!ex || ex < new Date() || x.status === 'enviado')) d.ref.delete().catch(() => { });
+        })).catch(() => { });
+      } catch (e) { /* ok */ }
+    }
+  };
+  /* primeira página do PDF (JPEG) para a IA ler, quando o PDF foi feito pelo scanner */
+  function capaDoPDF(url) {
+    try {
+      const u = deB64(String(url).split(',')[1]);
+      let txt = ''; for (let i = 0; i < Math.min(u.length, 4000); i++) txt += String.fromCharCode(u[i]);
+      const m = txt.match(/\/Filter \/DCTDecode \/Length (\d+) >>\nstream\n/); if (!m) return null;
+      const ini = m.index + m[0].length, n = +m[1];
+      return 'data:image/jpeg;base64,' + b64(u.subarray(ini, ini + n));
+    } catch (e) { return null; }
+  }
+
   /* ---------------- tela ---------------- */
   function abrir(opts) {
     opts = opts || {};
@@ -303,10 +362,18 @@
       const paginas = []; let atual = 0;
       let ocupado = false;
       const ant = document.activeElement;
+      let usarQR = !opts.semQR && !ehCelular() && ponte.pode();
+      let sessao = null, desliga = null, relogio = null, escolheuWebcam = false;
+      const encerrarSessao = (apagar) => {
+        if (desliga) { try { desliga(); } catch (e) { /* ok */ } desliga = null; }
+        clearInterval(relogio); relogio = null;
+        if (sessao && apagar) ponte.apagar(sessao.id);
+        sessao = null;
+      };
 
       const pararCamera = () => { if (stream) { stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) { /* ok */ } }); stream = null; } };
       const fechar = (r) => {
-        pararCamera(); document.removeEventListener('keydown', tecla, true); raiz.remove();
+        encerrarSessao(true); pararCamera(); document.removeEventListener('keydown', tecla, true); raiz.remove();
         try { if (ant && ant.focus) ant.focus(); } catch (e) { /* ok */ }
         resolver(r || null);
       };
@@ -321,16 +388,19 @@
       const erroNaTela = (msg) => { const p = document.createElement('p'); p.className = 'sc27-err'; p.textContent = msg; bar.prepend(p); setTimeout(() => p.remove(), 6000); };
 
       // ---- 1) câmera ----
-      async function telaCamera() {
+      async function telaCamera(webcam) {
+        if (usarQR && !webcam && !escolheuWebcam && !paginas.length) return telaQR();
         bruta = null; cantos = null;
         setSub(paginas.length ? `Página ${paginas.length + 1} de até ${maxPag}` : 'Aponte para a folha, em cima de uma mesa escura, com boa luz');
         st.innerHTML = ''; bar.innerHTML = '';
         const temCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !window.__nxScannerSemCamera;
         if (temCam) {
           st.innerHTML = '<video id="sc27-v" autoplay playsinline muted></video><div class="sc27-guia"></div><div class="sc27-dica">A folha inteira dentro da moldura</div>';
-          bar.innerHTML = `<button type="button" class="sc27-bt" id="sc27-a">${svg(I.arq, 18)}Arquivo</button><button type="button" class="sc27-sh" id="sc27-s" aria-label="Tirar foto"><span></span></button><button type="button" class="sc27-bt" id="sc27-c">${svg(I.cam, 18)}Câmera do celular</button>`;
+          bar.innerHTML = `<button type="button" class="sc27-bt" id="sc27-a">${svg(I.arq, 18)}Arquivo</button><button type="button" class="sc27-sh" id="sc27-s" aria-label="Tirar foto"><span></span></button>` +
+            (usarQR && !paginas.length ? `<button type="button" class="sc27-bt" id="sc27-qrv">${svg(I.cel, 18)}Usar o celular (QR code)</button>` : ehCelular() ? `<button type="button" class="sc27-bt" id="sc27-c">${svg(I.cam, 18)}Câmera do celular</button>` : '');
           if (paginas.length) bar.insertAdjacentHTML('beforeend', `<button type="button" class="sc27-bt" id="sc27-vr">Voltar às páginas</button>`);
           ligarArquivos();
+          if (Q('#sc27-qrv')) Q('#sc27-qrv').onclick = () => { escolheuWebcam = false; telaQR(); };
           const v = Q('#sc27-v');
           try {
             pararCamera();
@@ -348,12 +418,50 @@
           Q('#sc27-s').focus();
         } else telaSemCamera('');
       }
+      // ---- 0) computador: QR code para escanear pelo celular ----
+      async function telaQR() {
+        encerrarSessao(true); pararCamera();
+        setSub('Escaneie pelo celular: a foto sai melhor e o arquivo aparece aqui');
+        st.innerHTML = ''; espera('Gerando o código...');
+        bar.innerHTML = `<button type="button" class="sc27-bt" id="sc27-wc">${svg(I.web, 18)}Usar a webcam deste computador</button><button type="button" class="sc27-bt" id="sc27-a">${svg(I.arq, 18)}Escolher arquivo</button>`;
+        ligarArquivos();
+        Q('#sc27-wc').onclick = () => { escolheuWebcam = true; encerrarSessao(true); telaCamera(true); };
+        let s;
+        try { s = await ponte.criar(titulo); } catch (e) { console.warn('[NEXUM] scanQR', e); usarQR = false; return telaCamera(true); }
+        if (!raiz.isConnected) { ponte.apagar(s.id); return; }
+        sessao = s;
+        let svgQR = '';
+        try { const q = qrcode(0, 'M'); q.addData(s.url); q.make(); svgQR = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { encerrarSessao(true); usarQR = false; return telaCamera(true); }
+        st.innerHTML = `<div class="sc27-qr"><div class="sc27-qrc" id="sc27-qrc" role="img" aria-label="QR code para escanear pelo celular">${svgQR}</div>
+          <div class="sc27-pas"><h3>Escaneie pelo celular</h3><ol><li><b class="n">1</b><span>Abra a câmera do celular e aponte para o código.</span></li><li><b class="n">2</b><span>Toque no link que aparecer e fotografe o documento.</span></li><li><b class="n">3</b><span>O PDF aparece aqui sozinho. Não precisa entrar no sistema pelo celular.</span></li></ol>
+          <div class="sc27-est" id="sc27-est" aria-live="polite"><span class="sc27-gira"></span><span id="sc27-et">Aguardando o celular</span></div>
+          <small>O código serve só para este envio, vale ${VALE_MIN} minutos e só esta tela recebe o arquivo.</small></div></div>`;
+        const et = Q('#sc27-et');
+        const tick = () => {
+          if (!sessao) return;
+          const r = Math.max(0, Math.round((sessao.expira - Date.now()) / 1000));
+          if (r > 0) { et.textContent = `Aguardando o celular · vale mais ${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; return; }
+          encerrarSessao(true);
+          Q('#sc27-qrc').classList.add('venceu'); Q('#sc27-est').classList.add('venceu');
+          Q('#sc27-est').innerHTML = `<span>O código venceu.</span><button type="button" class="sc27-bt pri" id="sc27-nv" style="padding:8px 12px;margin-left:auto">Gerar outro código</button>`;
+          Q('#sc27-nv').onclick = () => telaQR(); Q('#sc27-nv').focus();
+        };
+        tick(); relogio = setInterval(tick, 1000);
+        desliga = ponte.ouvir(s.id, (d) => {
+          if (!sessao || d.status !== 'enviado' || !d.pdf) return;
+          const id = sessao.id; encerrarSessao(false); ponte.apagar(id);
+          espera('Documento recebido do celular');
+          setTimeout(() => fechar({ pdf: d.pdf, paginas: Math.max(1, +d.paginas || 1), bytes: Math.round(String(d.pdf).length * 0.75), capa: capaDoPDF(d.pdf), nome: 'documento.pdf', origem: 'celular' }), 500);
+        });
+        Q('#sc27-wc').focus();
+      }
       function telaSemCamera(msg) {
         pararCamera();
         st.innerHTML = `<div class="sc27-sem">${svg(I.doc, 44)}<p>${esc(msg || 'Tire a foto da folha inteira, em cima de uma mesa escura e com boa luz. O sistema recorta e endireita sozinho.')}</p>
-          <button type="button" class="sc27-bt pri" id="sc27-c">${svg(I.cam, 20)}Tirar foto</button><button type="button" class="sc27-bt" id="sc27-a">${svg(I.arq, 20)}Escolher arquivo (foto ou PDF)</button>${paginas.length ? '<button type="button" class="sc27-bt" id="sc27-vr">Voltar às páginas</button>' : ''}</div>`;
+          <button type="button" class="sc27-bt pri" id="sc27-c">${svg(I.cam, 20)}Tirar foto</button><button type="button" class="sc27-bt" id="sc27-a">${svg(I.arq, 20)}Escolher arquivo (foto ou PDF)</button>${paginas.length ? '<button type="button" class="sc27-bt" id="sc27-vr">Voltar às páginas</button>' : ''}${usarQR && !paginas.length ? `<button type="button" class="sc27-bt" id="sc27-qrv">${svg(I.cel, 20)}Usar o celular (QR code)</button>` : ''}</div>`;
         bar.innerHTML = '';
         ligarArquivos();
+        if (Q('#sc27-qrv')) Q('#sc27-qrv').onclick = () => { escolheuWebcam = false; telaQR(); };
         Q('#sc27-c').focus();
       }
       function ligarArquivos() {
@@ -497,5 +605,5 @@
     } catch (e) { console.warn('[NEXUM] verPDF', e); }
   }
 
-  window.nxScanner = { abrir, verPDF, TIPOS, nomeTipo, _t: { detectar, recortar, tratar, montarPDF, pdfDePaginas, homografia } };
+  window.nxScanner = { abrir, verPDF, TIPOS, nomeTipo, ponte, capaDoPDF, ehCelular, _t: { detectar, recortar, tratar, montarPDF, pdfDePaginas, homografia } };
 })();
