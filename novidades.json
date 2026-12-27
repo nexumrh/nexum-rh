@@ -2,6 +2,26 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-mostrar-o-problema-no-chat",
+   "em": "2026-12-27T01:07:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Mostrar o problema no chat de suporte",
+   "texto": "No chat de suporte, o botão com o desenho de uma tela tira um print do que você está vendo e manda junto com os detalhes técnicos. Antes de enviar, você confere a imagem e pode cobrir o que não quiser mostrar. Quando o problema vira chamado técnico, o andamento aparece no próprio chat."
+  },
+  {
+   "id": "auto-2026-12-27-portal-mostrar-o-problema-ao-rh",
+   "em": "2026-12-27T01:07:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Mostrar o problema ao RH",
+   "texto": "No atendimento do Portal, o botão com o desenho de uma tela manda ao RH um print do que você está vendo. Você confere a imagem antes e pode cobrir o que não quiser mostrar."
+  },
+  {
    "id": "auto-2026-12-27-recrutamento-curriculo-lido-pela-ia-e",
    "em": "2026-12-27T01:06:00-03:00",
    "tag": "novidade",
