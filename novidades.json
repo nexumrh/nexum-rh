@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-portal-pedir-a-copia-completa-dos",
+   "em": "2026-12-27T13:40:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Pedir a cópia completa dos seus dados",
+   "texto": "Em Meus dados, no botão Fazer um pedido, agora você pode pedir à empresa a cópia completa dos seus dados. A resposta chega em até 15 dias e você acompanha em Meus pedidos."
+  },
+  {
    "id": "auto-2026-12-27-rh-ideias-e-melhorias-com-as",
    "em": "2026-12-27T13:38:00-03:00",
    "tag": "melhoria",
