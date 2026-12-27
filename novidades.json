@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-recrutamento-pretensao-custo-da-vaga-pedido",
+   "em": "2026-12-27T01:09:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Pretensão, custo da vaga, pedido de ajuste e primeiro dia",
+   "texto": "Na ficha do candidato, a pretensão salarial aparece ao lado da faixa do cargo, com aviso quando passa do máximo. Ao abrir uma vaga, você vê quanto o novo funcionário vai custar por mês e por ano, com encargos, 13º, férias, vale-transporte e benefícios. Na carta-proposta, o candidato pode pedir outro salário ou horário, e você aceita, recusa ou faz uma nova oferta. Depois do aceite, um clique manda o kit do primeiro dia, que ele vê no portal com mapa e botão de agenda. As faixas e o kit padrão ficam em Configurações > Salários e custos."
+  },
+  {
    "id": "auto-2026-12-27-rh-mostrar-o-problema-no-chat",
    "em": "2026-12-27T01:07:00-03:00",
    "tag": "novidade",
