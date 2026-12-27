@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-lixeira-com-restauracao",
+   "em": "2026-12-27T00:40:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Lixeira com restauração",
+   "texto": "Funcionários, batidas de ponto, documentos, férias e advertências apagados ficam 30 dias na Lixeira e voltam com 1 clique. Fica em Ferramentas > Lixeira. Depois de 30 dias são apagados de vez."
+  },
+  {
    "id": "auto-2026-12-27-rh-entrevista-de-desligamento-pelo-portal",
    "em": "2026-12-27T00:36:00-03:00",
    "tag": "novidade",
