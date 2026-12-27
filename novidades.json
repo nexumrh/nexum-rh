@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-recrutamento-roteiro-de-perguntas-na-entrevista",
+   "em": "2026-12-27T00:31:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Roteiro de perguntas na entrevista",
+   "texto": "As perguntas da vaga agora abrem ao lado do candidato: na entrevista presencial, em Entrevistas > Começar entrevista, e dentro da chamada de vídeo, na aba Roteiro, sem cobrir o vídeo. Em cada pergunta você anota a resposta e dá uma nota de 1 a 5, com a média na hora, perguntas extras, parecer e recomendação. Tudo fica salvo na ficha do candidato, que não vê o roteiro nem as notas. Vaga sem roteiro: a OLY monta as perguntas pela descrição da vaga."
+  },
+  {
    "id": "auto-2026-12-27-rh-indicadores-de-pessoas-por-loja",
    "em": "2026-12-27T00:21:00-03:00",
    "tag": "novidade",
