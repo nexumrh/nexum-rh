@@ -31,6 +31,13 @@
   const docDe = (c) => (c.x5x2 && c.x5x2.docId ? S.data.docs.find((d) => d.id === c.x5x2.docId) : null);
   const chaveES = (c) => `S-2206:${c.x5x2.data}:escala`;
   const esFeito = (c) => !!((c.esocial || {})[chaveES(c)]);
+  // [27/12] O eSocial pede o S-2206 com o código novo de jornada para TODOS os vínculos ativos, mesmo quem já estava
+  // dentro das 42 horas e não trocou de escala. Data de alteração usada: 16/12/2026 (início da regra nova).
+  const DATA_EC = '2026-12-16';
+  const chaveGeral = () => `S-2206:${DATA_EC}:jornada`;
+  const geralFeito = (c) => !!((c.esocial || {})[chaveGeral()]);
+  const semTroca = () => elegiveis().filter((c) => !(c.x5x2 && c.x5x2.data) && (!c.admissao || c.admissao < DATA_EC)
+    && !(c.historico || []).some((h) => h.tipo === 'escala' && h.data && h.data >= DATA_EC));
 
   // ---------- aditivo (MODELO: revisar antes de usar) ----------
   const MODELO_PADRAO = `ADITIVO AO CONTRATO INDIVIDUAL DE TRABALHO
@@ -105,13 +112,13 @@ CLÁUSULA 4ª. Continuam valendo todas as demais cláusulas do contrato de traba
 
   // ---------- tela ----------
   function render(el) {
-    const ref = dataRef(), lf = fora(ref), lt = trocados(), ok = escalasOk(ref), pode = typeof podeEditar === 'function' ? podeEditar() : true;
+    const ref = dataRef(), lf = fora(ref), lt = trocados(), lg = semTroca(), ok = escalasOk(ref), pode = typeof podeEditar === 'function' ? podeEditar() : true;
     const ass = lt.filter((c) => (docDe(c) || {}).status === 'assinado').length, env = lt.filter((c) => docDe(c)).length, es = lt.filter(esFeito).length;
     const prazo = iso(hoje()) > PRAZO_ESOCIAL ? `O prazo do governo era ${fd(PRAZO_ESOCIAL)}: confira com o contador.` : `Prazo do governo: ${fd(PRAZO_ESOCIAL)}.`;
     el.innerHTML = `<section class="panel"><h2 style="margin:0 0 6px">${ico('relogio')} Fim da escala 6x1</h2>
 <p style="margin:0 0 8px">${iso(hoje()) >= LEI5X2.ini42 ? 'Desde' : 'A partir de'} ${fd(LEI5X2.ini42)}, a jornada normal vai até 42 horas por semana, com dois dias de repouso remunerado, um deles de preferência no domingo. A partir de ${fd(LEI5X2.ini40)}, até 40 horas. O salário não pode ser reduzido.</p>
 <p class="hint" style="margin:0">Fonte: <a href="${FONTE_EC}" target="_blank" rel="noopener">Emenda Constitucional 141/2026</a>. A troca de jornada vai para o eSocial pelo S-2206. ${prazo} (<a href="${FONTE_ESOCIAL}" target="_blank" rel="noopener">gov.br/esocial</a>)</p></section>
-<div class="kpis"><div class="kpi"><b>${lf.length}</b><span>fora da regra</span></div><div class="kpi"><b>${lt.length}</b><span>escalas trocadas aqui</span></div><div class="kpi"><b>${ass}/${lt.length}</b><span>aditivos assinados</span></div><div class="kpi"><b>${es}/${lt.length}</b><span>S-2206 enviados</span></div></div>
+<div class="kpis"><div class="kpi"><b>${lf.length}</b><span>fora da regra</span></div><div class="kpi"><b>${lt.length}</b><span>escalas trocadas aqui</span></div><div class="kpi"><b>${ass}/${lt.length}</b><span>aditivos assinados</span></div><div class="kpi"><b>${es}/${lt.length}</b><span>S-2206 enviados</span></div><div class="kpi"><b>${lg.filter(geralFeito).length}/${lg.length}</b><span>S-2206 de quem não trocou</span></div></div>
 
 <section class="panel"><h2 style="margin:0 0 6px">1. Trocar a escala de quem está fora da regra</h2>
 ${!lf.length ? `<p class="hint" style="margin:0">${ico('ok')} Ninguém está fora da regra em ${fd(ref)}.</p>` : `
@@ -140,6 +147,13 @@ ${!lt.length ? '<p class="hint" style="margin:0">Aparece aqui quem teve a escala
 ${lt.map((c) => { const tj = typeof nxTpJornada === 'function' ? nxTpJornada(c, c.x5x2.data) : { cod: '' }; const nomes = window.NX_TP_JORNADA || {}; return `<tr><td><b>${esc(c.nome)}</b></td><td>${tj.cod ? `${esc(tj.cod)} <span class="hint">${esc(nomes[tj.cod] || '')}${tj.auto ? ' (pela escala, confira com o contador)' : ''}</span>` : '<span class="pill warn">Escolher ao baixar</span>'}</td><td><label class="row" style="gap:6px"><input type="checkbox" data-x5es="${esc(c.id)}" ${esFeito(c) ? 'checked' : ''} ${pode ? '' : 'disabled'}> ${esFeito(c) ? 'Sim' : 'Não'}</label></td></tr>`; }).join('')}
 </tbody></table></div>
 <div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="x5-xml">${ico('baixar', 16)} Baixar os S-2206 (${lt.filter((c) => !esFeito(c)).length})</button></div>`}
+<h3 style="margin:18px 0 6px">Quem não trocou de escala</h3>
+<p class="hint" style="margin:0 0 10px">O eSocial pede o S-2206 com o código novo de jornada para todos os funcionários ativos, mesmo quem já estava dentro das 42 horas, de férias ou afastado. Data de alteração usada: ${fd(DATA_EC)}, quando a regra nova começou; confira com o contador. Quem foi admitido depois dessa data vai pelo S-2200.</p>
+${!lg.length ? '<p class="hint" style="margin:0">Ninguém nesta situação.</p>' : `
+<div class="tbl-wrap"><table><thead><tr><th>Funcionário</th><th>Tipo de jornada no eSocial</th><th class="n">Horas por semana</th><th>Enviado pelo contador</th></tr></thead><tbody>
+${lg.map((c) => { const tj = typeof nxTpJornada === 'function' ? nxTpJornada(c, DATA_EC) : { cod: '' }; const nomes = window.NX_TP_JORNADA || {}; const e = escalaDoDia(c, DATA_EC, cfg()); const h = Math.round(Math.min(semanalMin(e) || 0, typeof limiteSemanalMin === 'function' ? limiteSemanalMin(DATA_EC) : 2520) / 60 * 100) / 100; return `<tr><td><b>${esc(c.nome)}</b><div class="hint">${esc(e.nome || '')}</div></td><td>${tj.cod ? `${esc(tj.cod)} <span class="hint">${esc(nomes[tj.cod] || '')}${tj.auto ? ' (pela escala, confira com o contador)' : ''}</span>` : '<span class="pill warn">Escolher ao baixar</span>'}</td><td class="n">${String(h).replace('.', ',')}</td><td><label class="row" style="gap:6px"><input type="checkbox" data-x5eg="${esc(c.id)}" ${geralFeito(c) ? 'checked' : ''} ${pode ? '' : 'disabled'}> ${geralFeito(c) ? 'Sim' : 'Não'}</label></td></tr>`; }).join('')}
+</tbody></table></div>
+<div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="x5-xmlg">${ico('baixar', 16)} Baixar os S-2206 de quem não trocou (${lg.filter((c) => !geralFeito(c)).length})</button></div>`}
 </section>`;
     const de = () => render(el);
     const add = $('#x5-add', el); if (add) add.onclick = () => { const atual = JSON.parse(JSON.stringify(listaEscalas(cfg()))); ESCALAS_PADRAO.filter((e) => /^cincodois/.test(e.id) && !atual.some((a) => a.id === e.id)).forEach((e) => atual.push(JSON.parse(JSON.stringify(e)))); cfg().escalaPadrao || (cfg().escalaPadrao = atual[0].id); cfg().escalas = atual; save('config'); audit('Adicionou as escalas 5x2 prontas'); de(); };
@@ -166,6 +180,12 @@ ${lt.map((c) => { const tj = typeof nxTpJornada === 'function' ? nxTpJornada(c, 
     const mo = $('#x5-mod', el); if (mo) mo.onclick = () => editarModelo(de);
     const im = $('#x5-imp', el); if (im) im.onclick = () => printDoc('Aditivos da escala 5x2', lt.map(htmlAditivo).join('<div class="pb" style="page-break-after:always"></div>'));
     $$('[data-x5es]', el).forEach((i) => { i.onchange = () => { const c = colabById(i.dataset.x5es); if (!c) return; c.esocial = Object.assign({}, c.esocial || {}); const k = chaveES(c); if (i.checked) c.esocial[k] = iso(hoje()); else delete c.esocial[k]; save('colab'); audit(`S-2206 da escala de ${c.nome}: ${i.checked ? 'enviado' : 'desmarcado'}`); de(); }; });
+    $$('[data-x5eg]', el).forEach((i) => { i.onchange = () => { const c = colabById(i.dataset.x5eg); if (!c) return; c.esocial = Object.assign({}, c.esocial || {}); const k = chaveGeral(); if (i.checked) c.esocial[k] = iso(hoje()); else delete c.esocial[k]; save('colab'); audit(`S-2206 da jornada nova de ${c.nome}: ${i.checked ? 'enviado' : 'desmarcado'}`); de(); }; });
+    const xg = $('#x5-xmlg', el); if (xg) xg.onclick = () => {
+      if (typeof nxEsocialPreparar !== 'function' || typeof nxEsocialBaixar !== 'function') return toast('O gerador do eSocial não carregou. Atualize a página.', !0);
+      const alvo = semTroca().filter((c) => !geralFeito(c)); if (!alvo.length) return toast('Todos os S-2206 já foram marcados como enviados.');
+      nxEsocialBaixar(alvo.map((c) => nxEsocialPreparar({ c, k: chaveGeral() })).filter(Boolean));
+    };
     const xm = $('#x5-xml', el); if (xm) xm.onclick = () => {
       if (typeof nxEsocialPreparar !== 'function' || typeof nxEsocialBaixar !== 'function') return toast('O gerador do eSocial não carregou. Atualize a página.', !0);
       const alvo = lt.filter((c) => !esFeito(c)); if (!alvo.length) return toast('Todos os S-2206 já foram marcados como enviados.');
@@ -183,7 +203,7 @@ ${lt.map((c) => { const tj = typeof nxTpJornada === 'function' ? nxTpJornada(c, 
         const ref = dataRef(), n = fora(ref).length;
         if (n) l.unshift({ p: -2, t: `Escala 5x2: ${n} funcionário${n > 1 ? 's' : ''} fora da regra`, s: `${iso(hoje()) >= LEI5X2.ini42 ? 'Desde' : 'A partir de'} ${fd(LEI5X2.ini42)}, o limite é de 42 horas e duas folgas por semana. Abra o ${TITULO}.`, cls: iso(hoje()) >= LEI5X2.ini42 ? 'bad' : 'warn', v: ID });
         else {
-          const lt = trocados(), pend = lt.filter((c) => !esFeito(c)).length;
+          const lt = trocados(), pend = lt.filter((c) => !esFeito(c)).length + semTroca().filter((c) => !geralFeito(c)).length;
           if (pend) l.push({ p: 5, t: `Escala 5x2: ${pend} S-2206 para o contador`, s: `Prazo do governo: ${fd(PRAZO_ESOCIAL)}. Abra o ${TITULO}.`, cls: 'warn', v: ID });
         }
       } catch (e) { /* segue */ }
@@ -193,5 +213,5 @@ ${lt.map((c) => { const tj = typeof nxTpJornada === 'function' ? nxTpJornada(c, 
   // atalho em Configurações
   window.NX_ABAS = window.NX_ABAS || [];
   NX_ABAS.push({ id: ID, nome: 'Escala 5x2', pode: () => !!S.user, render });
-  window.nxAssistente5x2 = { fora, trocados, sugerida, trocar, enviarAditivos, textoAditivo, MODELO_PADRAO };
+  window.nxAssistente5x2 = { fora, trocados, semTroca, chaveGeral, sugerida, trocar, enviarAditivos, textoAditivo, MODELO_PADRAO };
 })();

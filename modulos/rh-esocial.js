@@ -59,7 +59,7 @@
   function horas(c, data) {
     // horas da escala do funcionário, sem passar do limite da lei na data (EC 141/2026: 42h desde 16/12/2026, 40h a partir de 16/12/2027)
     const lim = typeof limiteSemanalMin === 'function' ? limiteSemanalMin(data) : 2640;
-    try { const e = typeof escalaDe === 'function' ? escalaDe(c, S.data.config) : null; const m = e && typeof semanalMin === 'function' ? semanalMin(e) : 0; if (m > 0) return Math.round(Math.min(m, lim) / 60 * 100) / 100; } catch (e) { }
+    try { const e = escalaNaData(c, data); const m = e && typeof semanalMin === 'function' ? semanalMin(e) : 0; if (m > 0) return Math.round(Math.min(m, lim) / 60 * 100) / 100; } catch (e) { }
     return Math.min(+S.data.config.jornada || +empresa().jornada || 44, lim / 60);
   }
 

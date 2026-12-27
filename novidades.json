@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-salario-minimo-de-2027",
+   "em": "2026-12-27T14:08:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Salário mínimo de 2027",
+   "texto": "O NEXUM RH já tem o salário mínimo de 2027, de R$ 1.743,00, valendo a partir de 01/01/2027. Cada mês da folha usa as tabelas do próprio ano: dezembro de 2026 continua com as de 2026. Em Configurações, Tabelas legais, escolha o ano para conferir. A tela Salário mínimo de 2027 mostra quem ganha menos que o mínimo novo e reajusta com um clique a partir de janeiro. No Assistente da 5x2, quem não trocou de escala também ganhou o S-2206 da jornada nova para o contador."
+  },
+  {
    "id": "auto-2026-12-27-rh-advertencia-escrita-pela-ia",
    "em": "2026-12-27T13:46:00-03:00",
    "tag": "novidade",

@@ -9,6 +9,8 @@ execFileSync('node', [path.join(aqui, 'extrair-calculos.mjs'), idx, tmp], { stdi
 const C = createRequire(import.meta.url)(tmp);
 const casos = JSON.parse(fs.readFileSync(path.join(aqui, 'casos-calculo.json'), 'utf8'));
 let ok = 0, falhou = 0, conhecidas = 0; const linhas = [];
+// os casos abaixo são de 2026: fixa o ano das tabelas para o teste não mudar de resultado com a data de hoje
+C.S.tabRef = 2026;
 const perto = (a, b) => typeof b === 'number' ? Math.abs((+a || 0) - b) <= 0.011 : a === b;
 function conferir(grupo, caso, obtido, esperado) {
   const dif = [];
@@ -38,6 +40,17 @@ if (casos.jornada5x2) {
     if (c.esperado.contem) o.contem = String(o.texto || '').includes(c.esperado.contem) ? c.esperado.contem : `(não achei) ${o.texto || JSON.stringify(r)}`;
     conferir('Escala 5x2', c, o, c.esperado);
   }
+}
+// Tabelas por ano: cada mês usa as tabelas do próprio ano (salário mínimo de 2027: Decreto 13.219/2026)
+if (casos.tabelasPorAno) {
+  for (const c of casos.tabelasPorAno) {
+    const itens = {};
+    C.S.data = { config: c.config || {}, folhas: (c.folhas || []).map((f) => ({ comp: f.comp, itens: f.itens.map((i) => (itens[i.id] = { ...i })) })), ferias: [] };
+    C.S.tabRef = c.tabRef;
+    let r; try { r = c.fn === 'folhaItem' ? C.folhaItem(itens[c.item]) : c.fn === 'T' ? C.T(...(c.args || [])) : C[c.fn](...(c.args || [])); } catch (e) { r = { erro: e.message }; }
+    conferir('Tabelas por ano', c, r && typeof r === 'object' ? r : { v: r }, c.esperado);
+  }
+  C.S.tabRef = 2026;
 }
 console.log(linhas.join('\n'));
 console.log(`\n${ok} certos, ${falhou} errados, ${conhecidas} diferenças já conhecidas (ver LEIA-ME)`);

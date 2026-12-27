@@ -984,5 +984,157 @@
         }
       }
     ]
-  }
+  },
+  "tabelasPorAno": [
+    {
+      "nome": "INSS de R$ 1.743 com a tabela de 2027 (1ª faixa = salário mínimo)",
+      "fn": "calcINSS",
+      "tabRef": 2027,
+      "args": [
+        1743
+      ],
+      "esperado": {
+        "v": 130.73
+      },
+      "conta": "1743 x 7,5%"
+    },
+    {
+      "nome": "INSS de R$ 3.000 com a tabela de 2027",
+      "fn": "calcINSS",
+      "tabRef": 2027,
+      "args": [
+        3000
+      ],
+      "esperado": {
+        "v": 246.77
+      },
+      "conta": "130,725 + (2902,84-1743) x 9% + (3000-2902,84) x 12%"
+    },
+    {
+      "nome": "Salário mínimo de janeiro de 2027",
+      "fn": "T",
+      "args": [
+        "2027-01"
+      ],
+      "esperado": {
+        "salMin": 1743,
+        "ano": 2027
+      }
+    },
+    {
+      "nome": "Salário mínimo de dezembro de 2026 continua o antigo",
+      "fn": "T",
+      "args": [
+        "2026-12"
+      ],
+      "esperado": {
+        "salMin": 1621,
+        "ano": 2026
+      }
+    },
+    {
+      "nome": "Folha de dezembro de 2026 usa a tabela de 2026, mesmo calculada depois",
+      "fn": "folhaItem",
+      "item": "dez",
+      "folhas": [
+        {
+          "comp": "2026-12",
+          "itens": [
+            {
+              "id": "dez",
+              "sal": 1743
+            }
+          ]
+        },
+        {
+          "comp": "2027-01",
+          "itens": [
+            {
+              "id": "jan",
+              "sal": 1743
+            }
+          ]
+        }
+      ],
+      "esperado": {
+        "inss": 132.55
+      },
+      "conta": "121,575 + (1743-1621) x 9%"
+    },
+    {
+      "nome": "Folha de janeiro de 2027 usa a tabela de 2027",
+      "fn": "folhaItem",
+      "item": "jan",
+      "folhas": [
+        {
+          "comp": "2026-12",
+          "itens": [
+            {
+              "id": "dez",
+              "sal": 1743
+            }
+          ]
+        },
+        {
+          "comp": "2027-01",
+          "itens": [
+            {
+              "id": "jan",
+              "sal": 1743
+            }
+          ]
+        }
+      ],
+      "esperado": {
+        "inss": 130.73
+      }
+    },
+    {
+      "nome": "Tabela de 2026 editada pela empresa não passa para 2027",
+      "fn": "T",
+      "args": [
+        2027
+      ],
+      "config": {
+        "tabelas": {
+          "ano": 2026,
+          "salMin": 1621,
+          "dep": 999,
+          "inss": [
+            [
+              1621,
+              0.075
+            ]
+          ],
+          "irrf": []
+        }
+      },
+      "esperado": {
+        "salMin": 1743,
+        "dep": 189.59
+      }
+    },
+    {
+      "nome": "Salário-família de 2026 (Portaria MPS/MF 13/2026)",
+      "fn": "salFamTab",
+      "args": [
+        2026
+      ],
+      "esperado": {
+        "valor": 67.54,
+        "limite": 1980.38
+      }
+    },
+    {
+      "nome": "Salário-família de 2025",
+      "fn": "salFamTab",
+      "args": [
+        2025
+      ],
+      "esperado": {
+        "valor": 65,
+        "limite": 1906.04
+      }
+    }
+  ]
 }
