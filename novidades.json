@@ -2,6 +2,26 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-saude-e-seguranca-aso-epi",
+   "em": "2026-12-27T00:33:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Saúde e segurança: ASO, EPI e treinamentos de NR",
+   "texto": "Em Contratação > Saúde e segurança, o RH controla os exames ocupacionais (ASO), a entrega de EPI e os treinamentos de NR de cada funcionário, com aviso antes de vencer. A ficha de entrega de EPI e o certificado de treinamento vão para o funcionário assinar no Portal, e os eventos S-2220 e S-2240 do eSocial aparecem com o prazo."
+  },
+  {
+   "id": "auto-2026-12-27-portal-saude-e-seguranca-no-portal",
+   "em": "2026-12-27T00:33:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Saúde e segurança no Portal",
+   "texto": "Nova tela Saúde e segurança, em Outros: o funcionário vê a data do próximo exame periódico, os EPIs que estão com ele, os treinamentos feitos e assina a ficha de entrega do EPI e o certificado do treinamento. Também dá para pedir a troca de um EPI."
+  },
+  {
    "id": "auto-2026-12-27-recrutamento-roteiro-de-perguntas-na-entrevista",
    "em": "2026-12-27T00:31:00-03:00",
    "tag": "novidade",
