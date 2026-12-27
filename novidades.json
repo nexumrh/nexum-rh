@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-recrutamento-portal-do-candidato-em-espanhol",
+   "em": "2026-12-27T01:01:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Portal do candidato em espanhol, com vagas salvas",
+   "texto": "O Portal do candidato agora tem o botão Español no topo, para quem fala espanhol acompanhar tudo no próprio idioma. O link da vaga com lang=es já abre em espanhol. Os candidatos também podem salvar uma vaga para decidir depois e mandar a vaga a um amigo pelo WhatsApp; quem chega por esse link aparece com a origem Indicação de amigo."
+  },
+  {
    "id": "auto-2026-12-27-recrutamento-testes-prontos-por-cargo",
    "em": "2026-12-27T00:50:00-03:00",
    "tag": "novidade",
