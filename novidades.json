@@ -2,6 +2,46 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-recrutamento-testes-prontos-por-cargo",
+   "em": "2026-12-27T00:50:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Testes prontos por cargo",
+   "texto": "Em Questionários, Testes por cargo: triagem curta e teste completo para vendedor de celular, caixa, técnico de assistência, estoque e gerente. Veja as perguntas, ajuste se quiser e use na inscrição da vaga ou envie ao candidato."
+  },
+  {
+   "id": "auto-2026-12-27-recrutamento-dia-de-teste-na-loja",
+   "em": "2026-12-27T00:50:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Dia de teste na loja",
+   "texto": "Marque algumas horas do candidato na loja pela ficha dele ou em Entrevistas. O gerente avalia pelo celular, em Minha loja, com um checklist de um toque (atendimento, postura, pontualidade e conhecimento de produto), e a nota vai para a ficha."
+  },
+  {
+   "id": "auto-2026-12-27-recrutamento-avaliacao-rapida-da-entrevista-em",
+   "em": "2026-12-27T00:50:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Avaliação rápida da entrevista em grupo",
+   "texto": "Na entrevista em grupo, cada candidato aparece num cartão com notas de um toque e observação, e no fim sai o ranking da turma. Também dá para marcar dinâmica presencial com até 12 candidatos."
+  },
+  {
+   "id": "auto-2026-12-27-recrutamento-video-de-apresentacao-do-candidato",
+   "em": "2026-12-27T00:50:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Vídeo de apresentação do candidato",
+   "texto": "O candidato pode gravar quem ele é em até 30 segundos no portal. O vídeo aparece na ficha para você assistir antes de chamar."
+  },
+  {
    "id": "auto-2026-12-27-rh-documentos-pela-camera-e-pedido",
    "em": "2026-12-27T00:49:00-03:00",
    "tag": "novidade",
