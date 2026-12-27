@@ -316,7 +316,7 @@
   }
 
   /* ---------- 7. RH: andamento do chamado técnico dentro do chat ---------- */
-  var ETAPAS = [['novo', 'Recebido'], ['analise', 'Em análise'], ['correcao', 'Em correção'], ['publicado', 'Corrigido'], ['confirmado', 'Confirmado']];
+  var ETAPAS = [['novo', 'Em análise'], ['analise', 'Em análise'], ['correcao', 'Em correção'], ['publicado', 'Corrigido'], ['confirmado', 'Confirmado']];
   function faixaTec() {
     try {
       if (ctx() !== 'rh' || SUP.tela === 'lista') return; var d = SUP.doc; if (!d || !d.tec || !d.tec.etapa) return;
@@ -324,7 +324,7 @@
       var k = ETAPAS.findIndex(function (e) { return e[0] === d.tec.etapa; }); if (k < 0) return;
       var resp = (d.msgs || []).some(function (m) { return m.tecResp && m.tecId === d.tec.id && m.em >= (d.tec.em || ''); });
       var pede = d.tec.etapa === 'publicado' && !resp && ['bot', 'analise'].indexOf(d.status) >= 0;
-      var h = '<div class="nxmp-tec" role="status"><b>' + ico(I.ferramenta, 16) + 'Chamado técnico ' + E(d.tec.id || '') + ': ' + E(ETAPAS[k][1]) + '</b>'
+      var h = '<div class="nxmp-tec" role="status"><b>' + ico(I.ferramenta, 16) + 'Chamado técnico ' + E(d.tec.id ? 'CT-' + String(d.tec.id).slice(0, 6).toUpperCase() : '') + ': ' + E(ETAPAS[k][1]) + '</b>'
         + '<div class="nxmp-et" aria-hidden="true">' + ETAPAS.slice(0, 4).map(function (e, i) { return '<span class="' + (i <= Math.min(k, 3) ? 'on' : '') + '"></span>'; }).join('') + '</div>'
         + '<small>' + E({ novo: 'A equipe técnica recebeu o seu chamado.', analise: 'A equipe técnica está analisando o problema.', correcao: 'O problema foi encontrado e está sendo corrigido.', publicado: 'A correção já está no ar. Atualize a página e confira.', confirmado: 'Você confirmou que está resolvido. Obrigado!' }[d.tec.etapa] || '') + '</small>'
         + (pede ? '<div class="nxmp-r"><button type="button" class="p" data-nxmp-tec="ok">Resolveu</button><button type="button" data-nxmp-tec="nao">Ainda não</button></div>' : '') + '</div>';
