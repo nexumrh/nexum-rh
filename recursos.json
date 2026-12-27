@@ -330,6 +330,27 @@
    "nome": "Histórico de salário",
    "grupo": "Telas",
    "texto": "Pagamentos e você > Histórico de salário: último aumento e linha do tempo de reajustes, promoções e cargos."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-advertencia-ia-27dez",
+   "nome": "Advertência redigida pela IA",
+   "grupo": "Telas",
+   "texto": "O RH escreve o fato numa frase e a IA monta a advertência ou suspensão com o histórico registrado. O RH confere antes de registrar."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-politicas-27dez",
+   "nome": "Políticas da empresa com aceite (lado do RH)",
+   "grupo": "Telas",
+   "texto": "Biblioteca de regras internas com versões, envio para aceite no Portal e lista de quem aceitou."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-politicas-27dez",
+   "nome": "Políticas da empresa",
+   "grupo": "Telas",
+   "texto": "Tela com as regras internas em vigor e o aceite de cada uma."
   }
  ]
 }

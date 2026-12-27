@@ -2,6 +2,36 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-advertencia-escrita-pela-ia",
+   "em": "2026-12-27T13:46:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Advertência escrita pela IA",
+   "texto": "Em Advertências e Suspensões, escreva o que aconteceu numa frase, por exemplo: chegou 2h atrasado sem avisar. A IA monta o documento formal com o fato, a data e o histórico registrado no sistema (medidas anteriores, atrasos do ponto e faltas). Você confere, ajusta e só então registra e envia para o funcionário assinar no Portal."
+  },
+  {
+   "id": "auto-2026-12-27-rh-politicas-da-empresa-com-aceite",
+   "em": "2026-12-27T13:46:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Políticas da empresa com aceite",
+   "texto": "Em Comunicação > Políticas da empresa, monte a biblioteca das regras internas (uso do celular, uniforme, horários, conduta), com modelos prontos para ajustar. Cada versão publicada vai para todos aceitarem no Portal, quem entra na empresa recebe sozinho e você vê quem aceitou e cobra quem falta."
+  },
+  {
+   "id": "auto-2026-12-27-portal-politicas-da-empresa",
+   "em": "2026-12-27T13:46:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Políticas da empresa",
+   "texto": "Em Outros > Políticas da empresa, veja as regras internas que valem para você e confirme a leitura de cada uma com a assinatura de sempre."
+  },
+  {
    "id": "auto-2026-12-27-portal-folga-banco-gestor-27dez",
    "em": "2026-12-27T13:41:00-03:00",
    "tag": "melhoria",
