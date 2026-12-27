@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-indicadores-de-pessoas-por-loja",
+   "em": "2026-12-27T00:21:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Indicadores de pessoas por loja",
+   "texto": "Em Ferramentas > Indicadores de pessoas, veja a rotatividade, o absenteísmo e o custo da folha de cada loja, mês a mês, com gráficos e planilha. O sistema avisa no Dashboard e no Painel do RH quando algum desses números sobe acima da média dos 3 meses anteriores, e você pode ajustar os limites dos alertas."
+  },
+  {
    "id": "auto-2026-12-27-rh-cbo-preenchido-pelo-cargo",
    "em": "2026-12-27T00:12:00-03:00",
    "tag": "melhoria",
