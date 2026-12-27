@@ -1,0 +1,293 @@
+{
+ "sobre": "Catálogo do liga e desliga de recursos (Painel do Dono > Aparelhos e recursos). Ponto, biometria, rosto, escala, banco de horas, suporte, segurança e bloqueio nunca entram aqui.",
+ "atualizado": "2026-12-27",
+ "itens": [
+  {
+   "app": "rh",
+   "arquivo": "rh-telas-alto-padrao-22dez",
+   "nome": "Telas com visual de alto padrão",
+   "grupo": "Visual",
+   "texto": "Contratos, Cartão Ponto, Férias, Reuniões, Holerite, Demissão, Admissão, Adiantamentos e Financeiro com o visual de 22/12. Desligado, essas telas voltam ao visual de antes."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-cargos-alto-padrao-23dez",
+   "nome": "Cargos e salários com visual novo",
+   "grupo": "Visual",
+   "texto": "Faixa de abertura, enquadramento da equipe e posição na faixa. Desligado, a tela volta ao visual de antes."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-ocorr-cartoes-21dez",
+   "nome": "Advertências e ocorrências em cartões",
+   "grupo": "Visual",
+   "texto": "Advertências, suspensões e ocorrências mostradas em cartões. Desligado, voltam à lista de antes."
+  },
+  {
+   "app": "rh",
+   "arquivo": "nx-doc-disciplinar-21dez",
+   "nome": "Documento de advertência e suspensão com visual novo",
+   "grupo": "Visual",
+   "texto": "O documento impresso de advertência e suspensão no visual de 21/12."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-codigo-logo-22dez",
+   "nome": "Código da empresa embaixo da logo",
+   "grupo": "Visual",
+   "texto": "Mostra o código da empresa (o do Portal) embaixo da logo do menu."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-portal-acesso-21dez",
+   "nome": "Situação do Portal no topo",
+   "grupo": "Visual",
+   "texto": "Faixa com a situação do Portal do Colaborador no topo do RH."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-painel-graficos-20dez",
+   "nome": "Gráficos no Painel do RH",
+   "grupo": "Telas",
+   "texto": "Gráficos da tela Painel do RH."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-alertas-20dez",
+   "nome": "Alertas trabalhistas na tela inicial",
+   "grupo": "Telas",
+   "texto": "Lista de alertas trabalhistas no Dashboard."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-indicadores-pessoas-27dez",
+   "nome": "Indicadores de pessoas",
+   "grupo": "Telas",
+   "texto": "Ferramentas > Indicadores de pessoas (rotatividade, absenteísmo e custo da folha por loja) e a faixa de alerta no Dashboard."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-fechamento-simples-23dez",
+   "nome": "Fechamento do mês mais simples",
+   "grupo": "Telas",
+   "texto": "Fechamento com Concluir sempre liberado e só o que falta. Desligado, volta o fechamento guiado de antes."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-fechamento-lista-22dez",
+   "nome": "Conferir funcionário por funcionário no fechamento",
+   "grupo": "Telas",
+   "texto": "Etapa de conferência por funcionário no fechamento do mês."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-ferias-ano-22dez",
+   "nome": "Programação anual de férias",
+   "grupo": "Telas",
+   "texto": "Tela de programação de férias do ano."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-ferias-pedidos-21dez",
+   "nome": "Pedidos de férias pelo Portal (lado do RH)",
+   "grupo": "Telas",
+   "texto": "Aprovação dos pedidos de férias que chegam pelo Portal, com aviso e recibo prontos."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-declaracoes-22dez",
+   "nome": "Declarações pelo Portal (lado do RH)",
+   "grupo": "Telas",
+   "texto": "Registro das declarações emitidas pelo Portal e Conferir código em Pedidos."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-13-portal-22dez",
+   "nome": "Recibo do 13º no Portal (lado do RH)",
+   "grupo": "Telas",
+   "texto": "Botão Portal e assinaturas em Holerite > 13º."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-cbo-auto-27dez",
+   "nome": "CBO pelo cargo no cadastro",
+   "grupo": "Telas",
+   "texto": "Preenche o CBO sozinho pelo cargo no cadastro do funcionário."
+  },
+  {
+   "app": "rh",
+   "arquivo": "nx-clube-logo-23dez",
+   "nome": "Logo do parceiro no Clube de descontos",
+   "grupo": "Telas",
+   "texto": "Logo nos cartões do Clube de descontos."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-ofertas-nexum-23dez",
+   "nome": "Ofertas da NEXUM nos Avisos",
+   "grupo": "Telas",
+   "texto": "Ofertas mandadas pelo CRM no sino do administrador."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-indicacao-20dez",
+   "nome": "Indique o NEXUM",
+   "grupo": "Telas",
+   "texto": "Painel Indique e ganhe."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-resumo-semanal-22dez",
+   "nome": "Resumo semanal por e-mail",
+   "grupo": "Telas",
+   "texto": "Opção de resumo semanal em Configurações > Empresa."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-beneficios",
+   "nome": "Benefícios (VR, VA e flexível)",
+   "grupo": "Módulos",
+   "texto": "Controle de vale-refeição, vale-alimentação e benefício flexível."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-pagamentos",
+   "nome": "Arquivos de pagamento",
+   "grupo": "Módulos",
+   "texto": "Geração dos arquivos de pagamento a partir da folha fechada."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-importacao",
+   "nome": "Importação da implantação",
+   "grupo": "Módulos",
+   "texto": "Importação de funcionários e dados na implantação."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-whatsapp",
+   "nome": "Avisos automáticos por WhatsApp",
+   "grupo": "Módulos",
+   "texto": "Avisos por WhatsApp (holerite disponível, documento para assinar)."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-perfil-carteira-21dez",
+   "nome": "Carteirinha e Meu perfil novos",
+   "grupo": "Visual",
+   "texto": "Carteirinha e Meu perfil com visual de empresa grande."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-documento-21dez",
+   "nome": "Janela de documentos com visual novo",
+   "grupo": "Visual",
+   "texto": "Janela de leitura e assinatura de documentos no visual de 21/12."
+  },
+  {
+   "app": "portal",
+   "arquivo": "nx-doc-disciplinar-21dez",
+   "nome": "Documento de advertência e suspensão com visual novo",
+   "grupo": "Visual",
+   "texto": "O documento de advertência e suspensão no visual de 21/12."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-holerite-tela-21dez",
+   "nome": "Holerite inteiro na tela",
+   "grupo": "Telas",
+   "texto": "Holerite mostrado inteiro na tela."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-ferias-21dez",
+   "nome": "Férias com aprovação do gestor",
+   "grupo": "Telas",
+   "texto": "Pedido de férias pelo Portal e OLIVIA explicando o holerite."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-ferias-docs-21dez",
+   "nome": "Aviso e recibo de férias na tela de Férias",
+   "grupo": "Telas",
+   "texto": "Aviso e recibo de férias abrem na tela de Férias."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-chat-21dez",
+   "nome": "Chat com o RH",
+   "grupo": "Telas",
+   "texto": "Fale com o RH > Chat com o RH."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-declaracoes-22dez",
+   "nome": "Declarações",
+   "grupo": "Telas",
+   "texto": "Documentos > Declarações (vínculo, rendimentos, informe e contrato)."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-13-recibo-22dez",
+   "nome": "Recibos do 13º em Holerites",
+   "grupo": "Telas",
+   "texto": "Recibos do 13º salário para assinar em Holerites."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-leitura-es",
+   "nome": "Leitura fácil e espanhol",
+   "grupo": "Telas",
+   "texto": "Modo leitura fácil e textos em espanhol."
+  },
+  {
+   "app": "portal",
+   "arquivo": "nx-clube-logo-23dez",
+   "nome": "Logo do parceiro no Clube de descontos",
+   "grupo": "Telas",
+   "texto": "Logo nos cartões do Clube de descontos."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-sst-27dez",
+   "nome": "Saúde e segurança (ASO, EPI e NR)",
+   "grupo": "Telas",
+   "texto": "Controle de exames, EPI e treinamentos de NR por funcionário, com avisos antes de vencer."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-clima-27dez",
+   "nome": "Pesquisa de clima do mês (lado do RH)",
+   "grupo": "Telas",
+   "texto": "Painel da pesquisa de clima por loja."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-entrevista-saida-27dez",
+   "nome": "Entrevista de desligamento pelo Portal (lado do RH)",
+   "grupo": "Telas",
+   "texto": "Envio e leitura da entrevista de desligamento."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-sst-27dez",
+   "nome": "Saúde e segurança",
+   "grupo": "Telas",
+   "texto": "Tela Saúde e segurança: exames, EPI e treinamentos do funcionário."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-clima-27dez",
+   "nome": "Pesquisa de clima do mês",
+   "grupo": "Telas",
+   "texto": "Nota do mês e comentário opcional, anônimos."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-entrevista-saida-27dez",
+   "nome": "Entrevista de desligamento",
+   "grupo": "Telas",
+   "texto": "Entrevista de desligamento respondida pelo Portal."
+  }
+ ]
+}
