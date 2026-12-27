@@ -2,6 +2,17 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-aviso-de-batida-esquecida-no",
+   "em": "2026-12-27T00:46:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh",
+    "portal"
+   ],
+   "titulo": "Aviso de batida esquecida no celular",
+   "texto": "Quem bateu a entrada e não registrou a saída depois do horário da escala, ou não registrou a volta do intervalo, recebe um aviso no celular, mesmo com o Portal fechado. Vale para quem ativou as notificações no Portal. O aviso só lembra, não registra a batida. O RH liga, desliga e escolhe a tolerância em Configurações > Batida esquecida."
+  },
+  {
    "id": "auto-2026-12-27-rh-respostas-das-pesquisas-mais-protegidas",
    "em": "2026-12-27T00:45:00-03:00",
    "tag": "novidade",
