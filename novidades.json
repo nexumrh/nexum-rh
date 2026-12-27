@@ -2,6 +2,26 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-entrevista-de-desligamento-pelo-portal",
+   "em": "2026-12-27T00:36:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Entrevista de desligamento pelo Portal",
+   "texto": "Ao registrar uma demissão, a entrevista de desligamento vai sozinha para o Portal do funcionário. Em Demissão > Entrevistas de desligamento você vê os motivos mais comuns por período, por loja e por gestor, as notas de liderança, salário, ambiente e empresa, quem ainda não respondeu e baixa a planilha. O envio automático pode ser desligado na mesma tela."
+  },
+  {
+   "id": "auto-2026-12-27-portal-entrevista-de-desligamento-mais-facil",
+   "em": "2026-12-27T00:36:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Entrevista de desligamento mais fácil",
+   "texto": "Quem sai da empresa responde a entrevista de desligamento pelo Portal com toques: motivo da saída, notas de 0 a 10 e comentários. As respostas vão para o RH e não mudam nada nas verbas."
+  },
+  {
    "id": "auto-2026-12-27-portal-pesquisa-de-clima-do-mes",
    "em": "2026-12-27T00:34:00-03:00",
    "tag": "novidade",
