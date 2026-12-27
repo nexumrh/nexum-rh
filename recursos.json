@@ -302,6 +302,34 @@
    "nome": "Entrevista de desligamento",
    "grupo": "Telas",
    "texto": "Entrevista de desligamento respondida pelo Portal."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-indicar-amigo-27dez",
+   "nome": "Indicações dos funcionários",
+   "grupo": "Telas",
+   "texto": "Admissão > Indicações dos funcionários: indicações de amigos feitas pelo Portal, contratação marcada sozinha e bônus por indicação (desligado até a empresa ligar)."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-salario-motivo-27dez",
+   "nome": "Motivo da mudança de salário",
+   "grupo": "Telas",
+   "texto": "Na edição do funcionário, o motivo e a data da mudança de salário ou cargo, que aparecem no histórico de salário do Portal."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-indicar-amigo-27dez",
+   "nome": "Vagas e indicações",
+   "grupo": "Telas",
+   "texto": "Vagas abertas do Recrutamento no Portal, com Indicar um amigo e o acompanhamento até a contratação."
+  },
+  {
+   "app": "portal",
+   "arquivo": "portal-historico-salario-27dez",
+   "nome": "Histórico de salário",
+   "grupo": "Telas",
+   "texto": "Pagamentos e você > Histórico de salário: último aumento e linha do tempo de reajustes, promoções e cargos."
   }
  ]
 }

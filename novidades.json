@@ -2,6 +2,46 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-portal-folga-banco-gestor-27dez",
+   "em": "2026-12-27T13:41:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Folga pelo banco de horas com aprovação do gestor",
+   "texto": "Com 8 horas ou mais no banco, peça a folga em Jornada > Escala ou em Banco de horas: escolha o dia e veja quanto sai do saldo. O seu gestor aprova e a escala muda sozinha."
+  },
+  {
+   "id": "auto-2026-12-27-rh-folga-banco-gestor-rh-27dez",
+   "em": "2026-12-27T13:41:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "O gestor aprova a folga pelo banco de horas",
+   "texto": "Os pedidos de folga pelo banco de horas feitos no Portal aparecem em Banco de Horas e no Dashboard. O gestor vê os da loja dele, confere o saldo e aprova; a escala muda sozinha e as horas saem do banco."
+  },
+  {
+   "id": "auto-2026-12-27-portal-historico-salario-27dez",
+   "em": "2026-12-27T13:41:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Meu histórico de salário",
+   "texto": "Em Pagamentos e você > Histórico de salário: quando foi o seu último aumento e a linha do tempo dos reajustes, promoções e mudanças de cargo, com a data e o motivo registrados pelo RH."
+  },
+  {
+   "id": "auto-2026-12-27-rh-motivo-salario-27dez",
+   "em": "2026-12-27T13:41:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Motivo da mudança de salário ou cargo",
+   "texto": "Ao editar o salário ou o cargo de um funcionário, escolha o motivo e a data. Eles aparecem no histórico de salário do funcionário no Portal."
+  },
+  {
    "id": "auto-2026-12-27-portal-pedir-a-copia-completa-dos",
    "em": "2026-12-27T13:40:00-03:00",
    "tag": "novidade",

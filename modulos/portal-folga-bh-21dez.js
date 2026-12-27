@@ -8,7 +8,8 @@
    - Quanto sai do banco: a jornada daquele dia na escala (padrão) ou 8h fixas, conforme a configuração
      folgaBH.debito ('jornada' ou '8h') que o RH escolhe na hora de aprovar.
    Nada aqui mexe no ponto, na biometria nem no cálculo do banco de horas.
-   Voltar: tirar a linha deste arquivo no nexum_portal.html. */
+   Voltar: tirar a linha deste arquivo no nexum_portal.html.
+   27/12: textos dizem que o gestor (ou o RH) aprova, e Jornada > Escala ganha o atalho "Pedir folga". */
 (function () {
   'use strict';
   if (typeof P === 'undefined' || typeof G !== 'function' || typeof modal !== 'function' || typeof extratoBH !== 'function' || typeof vBH !== 'function') return;
@@ -65,8 +66,8 @@
     modal('Pedir folga com o banco de horas', `
       <div class="fld"><label for="fbh-d">Dia da folga</label><select class="inp" id="fbh-d">${opts(dias.map((x) => [x.dia, rot(x)]), prim.dia)}</select></div>
       <div id="fbh-calc"></div>
-      <div class="fld"><label for="fbh-m">Mensagem para o RH (opcional)</label><input class="inp" id="fbh-m" maxlength="200" placeholder="Ex.: consulta médica, compromisso familiar"></div>
-      <p class="hint" style="margin-bottom:0">O banco de horas compensa as horas a mais com folga, conforme o acordo de compensação da empresa (CLT, art. 59, §§ 2º e 5º). O dia só vira folga se o RH aprovar. Se o RH recusar, seu saldo fica como está.</p>`, {
+      <div class="fld"><label for="fbh-m">Mensagem para o gestor (opcional)</label><input class="inp" id="fbh-m" maxlength="200" placeholder="Ex.: consulta médica, compromisso familiar"></div>
+      <p class="hint" style="margin-bottom:0">O banco de horas compensa as horas a mais com folga, conforme o acordo de compensação da empresa (CLT, art. 59, §§ 2º e 5º). O dia só vira folga se o seu gestor ou o RH aprovar. Aprovado, a escala muda sozinha. Se recusarem, seu saldo fica como está.</p>`, {
       size: 'sm',
       foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn" id="fbh-ok">Enviar pedido</button>',
       onMount: (m) => {
@@ -87,9 +88,9 @@
           if (st2.disp < MIN_PEDIR || x.min > st2.disp) return toast('Seu saldo mudou e não cobre mais esse dia.', true);
           novaSolic('folga', { dia: x.dia, motivo: $('#fbh-m', m).value.trim().slice(0, 200), bh: true, min: x.min, saldo: st2.saldo, modo: modo() });
           closeModal(true);
-          toast('Pedido enviado ao RH. Você acompanha aqui no Banco de horas.');
+          toast('Pedido enviado ao seu gestor. Você acompanha aqui no Banco de horas.');
           try { if (typeof badges === 'function') badges(); } catch (e) { self.__eng && __eng(e); }
-          if (alvo && alvo.isConnected) vBH(alvo);
+          if (alvo && alvo.isConnected) vBH(alvo); else if (!alvo && typeof go === 'function') go(P.view);
         };
       }
     });
@@ -102,13 +103,13 @@
     sec.id = 'fbh21';
     let topo = '';
     if (st.disp >= MIN_PEDIR) {
-      topo = `<div class="fbh21-top"><div><h2 style="margin:0">Folga com o banco de horas</h2><p>Você tem ${H(st.disp)} livres a seu favor. Com 8 horas ou mais, pode pedir um dia de folga para compensar. O RH aprova ou recusa.</p></div><button class="btn" id="fbh21-pedir">${ICO.cal}Pedir folga</button></div>`;
+      topo = `<div class="fbh21-top"><div><h2 style="margin:0">Folga com o banco de horas</h2><p>Você tem ${H(st.disp)} livres a seu favor. Com 8 horas ou mais, pode pedir um dia de folga para compensar. O seu gestor ou o RH aprova, e a escala muda sozinha.</p></div><button class="btn" id="fbh21-pedir">${ICO.cal}Pedir folga</button></div>`;
     } else if (st.saldo > 0 || ped.length) {
       topo = `<h2 style="margin:0 0 4px">Folga com o banco de horas</h2><p class="fbh21-mini">Com 8 horas ou mais a seu favor, você pode pedir um dia de folga pelo banco de horas.${st.disp > 0 ? ` Faltam ${H(MIN_PEDIR - st.disp)}.` : ''}${st.reservado ? ` ${H(st.reservado)} já estão em pedidos em análise.` : ''}</p>`;
     } else return null;
     const lista = ped.length ? `<ul class="list" style="margin-top:12px">${ped.slice(0, 8).map((s) => {
       const o = s.dados || {};
-      const det = s.status === 'pendente' ? 'O RH vai responder aqui.' : s.status === 'aprovada' ? `${H(+o.min || 0)} saíram do banco${s.resposta ? ' · RH: ' + E(s.resposta) : ''}` : `Seu saldo não mudou${s.resposta ? ' · RH: ' + E(s.resposta) : ''}`;
+      const det = s.status === 'pendente' ? 'A resposta aparece aqui.' : s.status === 'aprovada' ? `${H(+o.min || 0)} saíram do banco${s.resposta ? ' · RH: ' + E(s.resposta) : ''}` : `Seu saldo não mudou${s.resposta ? ' · RH: ' + E(s.resposta) : ''}`;
       return `<li><div class="t"><div>Folga em ${fd(o.dia)} · ${H(+o.min || 0)} do banco</div><div>Pedido em ${fdt(s.criadoEm)} · ${det}</div></div>${stPill(s.status)}</li>`;
     }).join('')}</ul>` : '';
     sec.innerHTML = topo + lista;
@@ -134,6 +135,25 @@
     resumoSolic = function (s) {
       const r = rs.apply(this, arguments);
       try { if (s && s.tipo === 'folga' && s.dados && s.dados.bh) return `${r} · com o banco de horas (${H(+s.dados.min || 0)})`; } catch (e) { self.__eng && __eng(e); }
+      return r;
+    };
+  }
+
+  // 27/12: atalho em Jornada > Escala, para quem tem 8h ou mais livres no banco
+  if (typeof vEscala === 'function') {
+    const ve = vEscala;
+    vEscala = function (a) { // eslint-disable-line no-global-assign
+      const r = ve.apply(this, arguments);
+      try {
+        const st = situacao();
+        if (a && st.disp >= MIN_PEDIR && !a.querySelector('#fbh27-esc')) {
+          const d = document.createElement('section');
+          d.className = 'panel fbh21'; d.id = 'fbh27-esc';
+          d.innerHTML = `<div class="fbh21-top"><div><h2 style="margin:0">Folga com o banco de horas</h2><p>Você tem ${H(st.disp)} livres no banco. Escolha um dia de trabalho para folgar: o seu gestor aprova e a escala muda sozinha.</p></div><button class="btn" id="fbh27-pedir">${ICO.cal}Pedir folga</button></div>`;
+          a.insertBefore(d, a.firstChild);
+          d.querySelector('#fbh27-pedir').onclick = () => abrirPedido(null);
+        }
+      } catch (e) { self.__eng && __eng(e); }
       return r;
     };
   }

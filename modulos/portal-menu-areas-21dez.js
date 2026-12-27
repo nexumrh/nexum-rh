@@ -11,6 +11,7 @@
    - Declarações (22/12): aba em Documentos, depois de Contratos (a tela vem de modulos/portal-declaracoes-22dez.js).
    - Meu perfil (23/12): item principal do menu, depois de Fale com o RH, e não mais aba de Pagamentos e você.
      Para voltar só essa parte: trocar PERFIL_NO_MENU para false.
+   - Histórico de salário (27/12): aba em Pagamentos e você, depois de Holerites (a tela vem de modulos/portal-historico-salario-27dez.js).
    Para voltar como era: tirar a linha <script src="modulos/portal-menu-areas-21dez.js"> do nexum_portal.html. */
 (function () {
   'use strict';
@@ -33,7 +34,7 @@
   const AREAS = [
     { k: 'jornada', nome: 'Jornada', abas: [['escala', 'Escala'], ['espelho', 'Espelho'], ['bh', 'Banco de horas'], ['he', 'Horas extras']] },
     { k: 'documentos', nome: 'Documentos', abas: [['docs', 'Documentos'], ['contratos', 'Contratos'], ['declar', 'Declarações'], ['ocorr', 'Atestados'], ['advert', 'Advertências'], ['comprov', 'Comprovantes'], ['regimento', 'Regimento']] },
-    { k: 'pagamentos', nome: 'Pagamentos e você', abas: [['holerites', 'Holerites'], ['ferias', 'Férias'], ['metas', 'Metas'], ['carteira', 'Carteirinha'], ['clube', 'Clube de descontos'], ['perfil', 'Meu perfil'], ['solic', 'Solicitações']] }
+    { k: 'pagamentos', nome: 'Pagamentos e você', abas: [['holerites', 'Holerites'], ['carreira', 'Histórico de salário'], ['ferias', 'Férias'], ['metas', 'Metas'], ['carteira', 'Carteirinha'], ['clube', 'Clube de descontos'], ['perfil', 'Meu perfil'], ['solic', 'Solicitações']] }
   ];
   if (PERFIL_NO_MENU) AREAS[2].abas = AREAS[2].abas.filter(([k]) => k !== 'perfil');
   const SOLTOS = ['inicio', 'ponto', 'chat'].concat(PERFIL_NO_MENU ? ['perfil'] : []); // itens que continuam sozinhos no menu
