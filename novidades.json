@@ -2,6 +2,26 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-portal-pesquisa-de-clima-do-mes",
+   "em": "2026-12-27T00:34:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Pesquisa de clima do mês",
+   "texto": "Uma vez por mês o Portal pergunta, de 0 a 10, como foi o seu mês de trabalho, com espaço para um comentário se quiser. É anônima: ninguém fica sabendo quem respondeu nem a nota."
+  },
+  {
+   "id": "auto-2026-12-27-rh-pesquisa-de-clima-com-resultado",
+   "em": "2026-12-27T00:34:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Pesquisa de clima com resultado por loja",
+   "texto": "Em Portal > Pesquisas, a nova pesquisa de clima mostra a média de 0 a 10 de cada loja, a evolução dos últimos meses e os comentários da equipe. O resultado do mês aparece no dia 1º do mês seguinte, só das lojas com 3 respostas ou mais, para proteger quem respondeu."
+  },
+  {
    "id": "auto-2026-12-27-rh-saude-e-seguranca-aso-epi",
    "em": "2026-12-27T00:33:00-03:00",
    "tag": "novidade",
