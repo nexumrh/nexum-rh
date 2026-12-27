@@ -2,6 +2,36 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-recrutamento-curriculo-lido-pela-ia-e",
+   "em": "2026-12-27T01:06:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Currículo lido pela IA e aviso de candidato repetido",
+   "texto": "Em Candidatos, use Ler currículo com IA: arraste o PDF ou a foto do currículo que chegou pelo WhatsApp ou por e-mail. A OLY preenche os dados, mostra as vagas que combinam e o convite sai com o perfil já preenchido. A ficha e o cartão também avisam quando a mesma pessoa já participou antes, mesmo com outro cadastro, com a vaga, o mês, até onde chegou e a nota."
+  },
+  {
+   "id": "auto-2026-12-27-recrutamento-conferencia-dos-documentos-da-admissao",
+   "em": "2026-12-27T01:06:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Conferência dos documentos da admissão pela IA",
+   "texto": "Quando o candidato manda os documentos da admissão, a OLY confere se a foto está legível, se o CPF é válido e é o mesmo da proposta, se o nome bate com a ficha e se a CNH está no prazo. Os documentos sem problema ficam juntos para marcar como conferidos de uma vez, e você olha só os que têm problema."
+  },
+  {
+   "id": "auto-2026-12-27-recrutamento-candidatura-pelo-curriculo-e-por",
+   "em": "2026-12-27T01:06:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Candidatura pelo currículo e por áudio",
+   "texto": "No portal do candidato, a pessoa manda a foto ou o PDF do currículo e a IA preenche o perfil para ela só conferir e enviar. Quem tem dificuldade para escrever pode responder as perguntas falando: a IA escreve e a pessoa confere. As respostas faladas aparecem marcadas na ficha."
+  },
+  {
    "id": "auto-2026-12-27-rh-encerrar-um-login-em-todos",
    "em": "2026-12-27T01:04:00-03:00",
    "tag": "melhoria",
