@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-28-recrutamento-indicadores-da-vaga",
+   "em": "2026-12-28T10:09:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Indicadores da vaga",
+   "texto": "Em Gestão > Relatórios, veja por vaga e no geral quantos dias levou da abertura até a contratação, em qual etapa as pessoas foram reprovadas ou desistiram e de onde veio quem foi contratado: Trabalhe conosco, indicação, mutirão, banco de talentos, vaga interna, cartaz na loja e anúncios. Clique numa vaga para ver só os números dela e exporte tudo em planilha."
+  },
+  {
    "id": "auto-2026-12-27-rh-horista-no-cadastro-e-horas",
    "em": "2026-12-27T23:14:00-03:00",
    "tag": "novidade",
