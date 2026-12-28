@@ -2,6 +2,26 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-28-rh-lembrar-gerente-experiencia-28dez",
+   "em": "2026-12-28T10:08:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Lembrar o gerente da avaliação da experiência",
+   "texto": "Em Avaliação de desempenho > Avaliação da experiência, quando o prazo do gerente está terminando aparece o botão Lembrar o gerente, com a mensagem pronta para o WhatsApp. Se o prazo já passou, o lembrete abre um novo prazo de 3 dias e o mesmo link volta a funcionar. O Dashboard também avisa quem precisa ser lembrado."
+  },
+  {
+   "id": "auto-2026-12-28-recrutamento-nota-experiencia-recrutamento-28dez",
+   "em": "2026-12-28T10:08:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Nota da experiência no Recrutamento",
+   "texto": "Com o NEXUM RH conectado, a nota que o gerente dá aos 45 e 90 dias de experiência aparece na ficha do candidato aprovado. Quem não foi efetivado deixa de contar no Perfil de quem deu certo, e o Ranking da vaga mostra qual etapa da seleção mais acertou nas contratações. Vem só a nota, a recomendação e um resumo curto, sem o texto do avaliador."
+  },
+  {
    "id": "auto-2026-12-27-rh-horista-no-cadastro-e-horas",
    "em": "2026-12-27T23:14:00-03:00",
    "tag": "novidade",

@@ -48,6 +48,21 @@ function emExp51() {
     })).filter(a => a.dias >= 1 && a.dias <= 100).sort((a, e) => e.dias - a.dias);
 }
 
+const marcos51 = () => {
+    const a = new Set([ 45, 90 ]);
+    return EXP51.l.forEach(e => [ 30, 60 ].includes(+e.marco) && a.add(+e.marco)), [ ...a ].sort((a, e) => a - e);
+}, expira51 = a => {
+    const e = a && a.expira;
+    return e ? "function" == typeof e.toDate ? e.toDate() : e.seconds ? new Date(1e3 * e.seconds) : new Date(e) : null;
+}, prazo51 = a => {
+    const e = expira51(a);
+    return e && !isNaN(e) ? diffD(hoje(), new Date(e.getFullYear(), e.getMonth(), e.getDate())) : null;
+}, lembrar51 = a => {
+    if (!a || "aberta" !== a.status) return !1;
+    const e = prazo51(a);
+    return null != e && e <= 2 && !(a.lembradoEm && Date.now() - new Date(a.lembradoEm).getTime() < 864e5);
+};
+
 const dataMarco51 = (a, e) => iso(addD(pd(a.admissao), e - 1)), aval51 = (a, e) => EXP51.l.filter(o => o.colabId === a.id && +o.marco === e).sort((a, e) => String(e.criadoEm || "").localeCompare(String(a.criadoEm || "")))[0];
 
 function celula51(a, e, o) {
@@ -60,18 +75,23 @@ function celula51(a, e, o) {
         }[t.decisao];
         return `<button class="nt51 ${a[0]}" data-ex51v="${esc(t.id)}">${String(+t.media || 0).replace(".", ",")} · ${"ok" === a[0] ? "continuar" : "warn" === a[0] ? "atenção" : "não continuar"}</button><div class="d">${e ? "Decisão: " + e : '<b style="color:var(--warn,#B45309)">Esperando sua decisão</b>'}</div>`;
     }
-    return t && "aberta" === t.status ? `<span class="pill warn">Com o gerente</span><div class="d">${esc(t.gerente || "")}</div>${o ? `<button class="btn ghost sm" data-ex51l="${esc(t.id)}">Reenviar link</button>` : ""}` : `<div class="d">${n < 0 ? "passou em " : "em "}${fd(i)}${n >= 0 && n <= 7 ? ` · <b>${n ? n + " dia" + (1 === n ? "" : "s") : "hoje"}</b>` : ""}</div>${o ? `<button class="btn ${n <= 7 ? "" : "sec"} sm" data-ex51e="${a.id}|${e}">Enviar ao gerente</button>` : ""}`;
+    if (t && "aberta" === t.status) {
+        const a = prazo51(t), e = null == a ? "" : a < 0 ? `<b style="color:var(--bad,#B42318)">prazo passou</b>` : a ? `prazo em ${a} dia${1 === a ? "" : "s"}` : "<b>prazo termina hoje</b>";
+        return `<span class="pill warn">Com o gerente</span><div class="d">${esc(t.gerente || "")}${e ? " · " + e : ""}${t.lembradoEm ? `<br>lembrado em ${new Date(t.lembradoEm).toLocaleDateString("pt-BR")}` : ""}</div>${o ? null != a && a <= 2 ? `<button class="btn sm" data-ex51r="${esc(t.id)}">Lembrar o gerente</button>` : `<button class="btn ghost sm" data-ex51l="${esc(t.id)}">Reenviar link</button>` : ""}`;
+    }
+    return [ 30, 60 ].includes(e) ? '<div class="d">—</div>' : `<div class="d">${n < 0 ? "passou em " : "em "}${fd(i)}${n >= 0 && n <= 7 ? ` · <b>${n ? n + " dia" + (1 === n ? "" : "s") : "hoje"}</b>` : ""}</div>${o ? `<button class="btn ${n <= 7 ? "" : "sec"} sm" data-ex51e="${a.id}|${e}">Enviar ao gerente</button>` : ""}`;
 }
 
 async function vExp51(a) {
     if (a.innerHTML = '<div class="panel"><p class="hint">Carregando as avaliações…</p></div>', 
     await exp51Carregar(!0), "exp" !== S.view) return;
     const e = emExp51(), o = podeEditar(), t = EXP51.l.filter(a => "respondida" === a.status && !a.decisao).length;
-    a.innerHTML = `<section class="panel"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:260px"><h2 style="margin:0 0 4px">Avaliação da experiência</h2><p class="hint" style="margin:0">Mande o link para o gerente avaliar o funcionário aos 30, 60 e 90 dias: pontualidade, desempenho, atendimento, serviço, cordialidade e mais. Com a nota, o sistema diz se compensa prorrogar ou efetivar.</p></div>${t ? `<span class="pill warn">${t} esperando sua decisão</span>` : ""}</div>\n    ${"regras" === EXP51.erro ? '<p class="pill bad" style="white-space:normal;margin-top:10px">As regras do Firebase ainda não têm a avaliação da experiência. Publique as regras novas (versão 2026-10-27a) para usar esta tela.</p>' : ""}</section>\n    ${e.length ? `<section class="panel"><table class="tbl ex51" style="width:100%"><thead><tr><th>Funcionário</th><th>30 dias</th><th>60 dias</th><th>90 dias</th></tr></thead><tbody>${e.map(({c: a, dias: e}) => `<tr><td><b>${esc(a.nome)}</b><div class="hint">${esc(a.cargo || "")}${a.loja ? " · " + esc(((S.data.config.lojas || []).find(e => e.id === a.loja) || {}).nome || "") : ""}<br>admissão ${fd(a.admissao)} · ${e} dia${1 === e ? "" : "s"} de casa</div></td>${[ 30, 60, 90 ].map(e => `<td class="mc" data-l="${e} dias">${celula51(a, e, o)}</td>`).join("")}</tr>`).join("")}</tbody></table></section>` : '<div class="panel empty"><b>Ninguém em experiência agora</b>Funcionários com até 90 dias de casa aparecem aqui, com os marcos de 30, 60 e 90 dias.</div>'}`, 
+    a.innerHTML = `<section class="panel"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:260px"><h2 style="margin:0 0 4px">Avaliação da experiência</h2><p class="hint" style="margin:0">Mande o link para o gerente avaliar o funcionário aos 45 e 90 dias: pontualidade, desempenho, atendimento, serviço, cordialidade e mais. Com a nota, o sistema diz se compensa prorrogar ou efetivar.</p></div>${t ? `<span class="pill warn">${t} esperando sua decisão</span>` : ""}</div>\n    ${"regras" === EXP51.erro ? '<p class="pill bad" style="white-space:normal;margin-top:10px">As regras do Firebase ainda não têm a avaliação da experiência. Publique as regras novas (versão 2026-10-27a) para usar esta tela.</p>' : ""}</section>\n    ${e.length ? `<section class="panel"><table class="tbl ex51" style="width:100%"><thead><tr><th>Funcionário</th>${marcos51().map(a => `<th>${a} dias</th>`).join("")}</tr></thead><tbody>${e.map(({c: a, dias: e}) => `<tr><td><b>${esc(a.nome)}</b><div class="hint">${esc(a.cargo || "")}${a.loja ? " · " + esc(((S.data.config.lojas || []).find(e => e.id === a.loja) || {}).nome || "") : ""}<br>admissão ${fd(a.admissao)} · ${e} dia${1 === e ? "" : "s"} de casa</div></td>${marcos51().map(e => `<td class="mc" data-l="${e} dias">${celula51(a, e, o)}</td>`).join("")}</tr>`).join("")}</tbody></table></section>` : '<div class="panel empty"><b>Ninguém em experiência agora</b>Funcionários com até 90 dias de casa aparecem aqui, com os marcos de 45 e 90 dias.</div>'}`, 
     $$("[data-ex51e]", a).forEach(e => e.onclick = () => {
         const [o, t] = e.dataset.ex51e.split("|");
         enviar51(colabById(o), +t, a);
-    }), $$("[data-ex51l]", a).forEach(a => a.onclick = () => mostrarLink51(EXP51.l.find(e => e.id === a.dataset.ex51l))), 
+    }), $$("[data-ex51l]", a).forEach(a => a.onclick = () => mostrarLink51(EXP51.l.find(e => e.id === a.dataset.ex51l))),
+    $$("[data-ex51r]", a).forEach(e => e.onclick = () => lembrete51(EXP51.l.find(a => a.id === e.dataset.ex51r), a)), 
     $$("[data-ex51v]", a).forEach(e => e.onclick = () => ver51(EXP51.l.find(a => a.id === e.dataset.ex51v), a));
 }
 
@@ -105,7 +125,7 @@ function enviar51(a, e, o) {
                 try {
                     await FB.db.collection("avalExp").doc(d).set(l);
                 } catch (a) {
-                    return p.disabled = !1, toast(a && "permission-denied" === a.code ? "As regras do Firebase ainda não foram atualizadas (versão 2026-10-27a)." : "Não consegui gerar o link. Tente de novo.", !0);
+                    return p.disabled = !1, toast(a && "permission-denied" === a.code ? 45 === e ? "A avaliação de 45 dias ainda está sendo liberada no servidor. Tente de novo mais tarde." : "As regras do Firebase ainda não foram atualizadas (versão 2026-10-27a)." : "Não consegui gerar o link. Tente de novo.", !0);
                 }
                 EXP51.l.push(Object.assign({
                     id: d
@@ -123,6 +143,34 @@ function mostrarLink51(a) {
         foot: `<button class="btn sec" id="l51-c">Copiar</button><a class="btn sec" href="mailto:?subject=${encodeURIComponent("Avaliação de experiência · " + a.colabNome)}&body=${encodeURIComponent(o)}">E-mail</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${a.whats ? "55" + a.whats : ""}?text=${encodeURIComponent(o)}">WhatsApp</a>`,
         onMount: a => {
             $("#l51-c", a).onclick = () => copiar(e, "Link copiado.");
+        }
+    });
+}
+
+function lembrete51(a, e) {
+    if (!a) return;
+    const o = prazo51(a), t = null != o && o < 0, i = link51(a.id), n = iso(addD(hoje(), 3)), r = `Olá, ${a.gerente.split(" ")[0]}! Lembrete: a avaliação de ${a.colabNome.split(" ")[0]} no período de experiência (${a.marco} dias) ${t ? "ainda não foi respondida. Abri um novo prazo, até " + fd(n) : o ? "fecha em " + o + " dia" + (1 === o ? "" : "s") : "fecha hoje"}. Leva 2 minutos: ${i}`;
+    modal(`Lembrar ${a.gerente.split(" ")[0]}`, `<p class="hint" style="margin-top:0">${t ? `O prazo desta avaliação passou e o link parou de aceitar respostas. Ao lembrar, o prazo vai até <b>${fd(n)}</b> e o mesmo link volta a funcionar.` : `A avaliação de <b>${esc(a.colabNome)}</b> ainda não foi respondida e o prazo está terminando. Mande o lembrete para <b>${esc(a.gerente)}</b>.`}</p><div class="inp" style="height:auto;padding:10px;white-space:pre-wrap">${esc(r)}</div>`, {
+        foot: `<button class="btn sec" id="lb51-c">Copiar</button><a class="btn" id="lb51-w" target="_blank" rel="noopener" href="https://wa.me/${a.whats ? "55" + a.whats : ""}?text=${encodeURIComponent(r)}">Mandar pelo WhatsApp</a>`,
+        onMount: o => {
+            const l = async () => {
+                const o = {
+                    lembradoEm: (new Date).toISOString(),
+                    lembretes: (+a.lembretes || 0) + 1
+                };
+                t && (o.expira = firebase.firestore.Timestamp.fromDate(new Date(n + "T23:59:59")));
+                try {
+                    await FB.db.collection("avalExp").doc(a.id).update(o), Object.assign(a, o), audit(`Lembrou ${a.gerente} da avaliação de ${a.marco} dias de ${a.colabNome}`),
+                    e && "exp" === S.view && vExp51(e).then(() => abas49("desemp", "exp"));
+                } catch (a) {
+                    toast("Não consegui registrar o lembrete. Tente de novo.", !0);
+                }
+            };
+            $("#lb51-c", o).onclick = () => {
+                copiar(r, "Lembrete copiado."), l();
+            }, $("#lb51-w", o).onclick = () => {
+                l(), setTimeout(closeModal, 300);
+            };
         }
     });
 }
@@ -203,7 +251,7 @@ function ver51(a, e) {
 
 function pendencias51() {
     const a = EXP51.l.filter(a => "respondida" === a.status && !a.decisao), e = [];
-    return emExp51().forEach(({c: a}) => [ 30, 60, 90 ].forEach(o => {
+    return emExp51().forEach(({c: a}) => [ 45, 90 ].forEach(o => {
         const t = diffD(hoje(), pd(dataMarco51(a, o)));
         t >= -3 && t <= 5 && !aval51(a, o) && e.push({
             c: a,
@@ -212,7 +260,8 @@ function pendencias51() {
         });
     })), {
         dec: a,
-        venc: e
+        venc: e,
+        lem: EXP51.l.filter(lembrar51)
     };
 }
 
@@ -225,7 +274,7 @@ function pendencias51() {
             exp51Carregar().then(() => {
                 if (!e.isConnected || $("#ex51-av", e)) return;
                 const a = pendencias51();
-                (a.dec.length || a.venc.length) && (e.insertAdjacentHTML("afterbegin", `<section class="panel" id="ex51-av" style="border-left:4px solid var(--pri)"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>Avaliação da experiência</b><div class="hint">${[ a.dec.length ? `${a.dec.length} avaliação${a.dec.length > 1 ? "ões" : ""} respondida${a.dec.length > 1 ? "s" : ""} esperando sua decisão (${a.dec.slice(0, 3).map(a => esc(a.colabNome.split(" ")[0]) + " " + String(+a.media || 0).replace(".", ",")).join(", ")})` : "", a.venc.length ? `${a.venc.length} marco${a.venc.length > 1 ? "s" : ""} de experiência chegando sem avaliação (${a.venc.slice(0, 3).map(a => esc(a.c.nome.split(" ")[0]) + " " + a.m + "d").join(", ")})` : "" ].filter(Boolean).join(" · ")}</div></div><button class="btn sm" id="ex51-ir">Abrir</button></div></section>`), 
+                (a.dec.length || a.venc.length || a.lem.length) && (e.insertAdjacentHTML("afterbegin", `<section class="panel" id="ex51-av" style="border-left:4px solid var(--pri)"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>Avaliação da experiência</b><div class="hint">${[ a.dec.length ? `${a.dec.length} avaliação${a.dec.length > 1 ? "ões" : ""} respondida${a.dec.length > 1 ? "s" : ""} esperando sua decisão (${a.dec.slice(0, 3).map(a => esc(a.colabNome.split(" ")[0]) + " " + String(+a.media || 0).replace(".", ",")).join(", ")})` : "", a.venc.length ? `${a.venc.length} marco${a.venc.length > 1 ? "s" : ""} de experiência chegando sem avaliação (${a.venc.slice(0, 3).map(a => esc(a.c.nome.split(" ")[0]) + " " + a.m + "d").join(", ")})` : "", a.lem.length ? `${a.lem.length} com o gerente e o prazo terminando: lembre o gerente (${a.lem.slice(0, 3).map(a => esc(a.colabNome.split(" ")[0]) + " " + a.marco + "d").join(", ")})` : "" ].filter(Boolean).join(" · ")}</div></div><button class="btn sm" id="ex51-ir">Abrir</button></div></section>`), 
                 $("#ex51-ir", e).onclick = () => go("exp"));
             });
         } catch (a) {

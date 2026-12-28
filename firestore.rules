@@ -585,7 +585,7 @@ service cloud.firestore {
       allow get: if tok.size() >= 20;
       allow list: if superadmin() || (logado() && staff(resource.data.tid));
       allow create: if logado() && staff(request.resource.data.tid) && tok.size() >= 20 && request.resource.data.status == 'aberta'
-        && request.resource.data.colabId is string && request.resource.data.marco in [30, 60, 90];
+        && request.resource.data.colabId is string && request.resource.data.marco in [30, 45, 60, 90]; // [28/12] avaliação de 45 dias
       allow update: if (logado() && staff(resource.data.tid))
         || (resource.data.status == 'aberta' && resource.data.expira > request.time && request.resource.data.status == 'respondida'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notas', 'media', 'recomendacao', 'obs', 'avaliador', 'respondidoEm', 'status'])

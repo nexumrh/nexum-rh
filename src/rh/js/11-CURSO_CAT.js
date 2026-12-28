@@ -541,7 +541,7 @@ const CURSO_CAT = [ {
     id: "rh-exp",
     mod: "rh",
     titulo: "Avaliação da experiência",
-    serve: "O gerente avalia o funcionário aos 30, 60 e 90 dias por um link, e o sistema diz se compensa continuar.",
+    serve: "O gerente avalia o funcionário aos 45 e 90 dias por um link, e o sistema diz se compensa continuar.",
     dur: 60.2,
     v: "b16edace"
 }, {

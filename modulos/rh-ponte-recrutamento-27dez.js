@@ -14,6 +14,11 @@
       ao Recrutamento só a data de admissão e de saída de cada pessoa, com nome e CPF trocados por
       um código (hash). O Recrutamento compara com quem ele aprovou.
 
+   4) Avaliação da experiência (28/12/2026): junto com cada contratado vai só a nota (0 a 10) de cada
+      marco (45 e 90 dias; 30 e 60 dos registros antigos), a recomendação, a decisão do RH e um resumo
+      curto com os critérios mais fortes e os que precisam melhorar. Não vai o texto que o avaliador
+      escreveu, nem o nome do gerente, nem dado pessoal.
+
    Grava em tenants/{empresa}/rsPonte/{chave} (só quem tem a chave lê) e lê tenants/{empresa}/rsRet.
    Precisa das regras da COLAR-TUDO-27-dez-v18 (item 2). Sem elas o Recrutamento não lê o resumo.
    Não mexe em biometria, ponto ou folha.
@@ -33,7 +38,7 @@
   const numero = (v) => { if (typeof v === 'number') return v; const s = String(v || '').replace(/[^\d,.-]/g, ''); return parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s) || 0; };
   const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const rsVaga = (id) => /^rs_/.test(String(id || ''));
-  const VERSAO = 1;
+  const VERSAO = 2;
   const P = { token: null, lido: 0, ult: '', ocupado: false, erro: '', em: '', retLido: 0 };
 
   const pronto = () => typeof FB_ON !== 'undefined' && FB_ON && typeof FB !== 'undefined' && FB.tid && typeof S !== 'undefined' && S && S.user && S.data && Array.isArray(S.data.colab) && !S.user.contador;
@@ -127,14 +132,56 @@
     return out.sort((a, b) => b.em.localeCompare(a.em)).slice(0, 150);
   }
 
+  /* ---------- 4) avaliação da experiência: só a nota, a recomendação e um resumo curto ---------- */
+  const CRIT_EXP = { pontualidade: 'Pontualidade', desempenho: 'Desempenho', atendimento: 'Atendimento ao cliente', servico: 'Qualidade do serviço', cordialidade: 'Cordialidade', iniciativa: 'Iniciativa', normas: 'Normas e postura', organizacao: 'Organização' };
+  const CRIT_RH = ['Pontualidade', 'Qualidade do trabalho', 'Atendimento ao cliente', 'Trabalho em equipe', 'Normas', 'Iniciativa e aprendizado'];
+  const recCurta = (r) => /encerrar/.test(r || '') ? 'encerrar' : /acompanh/.test(r || '') ? 'acompanhar' : /efetivar/.test(r || '') ? 'efetivar' : /prorrogar/.test(r || '') ? 'prorrogar' : '';
+  function resumoCrit(pares) {
+    const l = pares.filter((x) => x[1] >= 1 && x[1] <= 5);
+    if (l.length < 2) return '';
+    const fortes = l.filter((x) => x[1] >= 4).sort((a, b) => b[1] - a[1]).slice(0, 2).map((x) => x[0]);
+    const fracos = l.filter((x) => x[1] <= 2).sort((a, b) => a[1] - b[1]).slice(0, 2).map((x) => x[0]);
+    return [fortes.length ? 'Pontos fortes: ' + fortes.join(', ') : '', fracos.length ? 'A melhorar: ' + fracos.join(', ') : ''].filter(Boolean).join('. ').slice(0, 160);
+  }
+  let expLido = 0;
+  async function carregarExp() {
+    try { if (typeof exp51Carregar === 'function' && Date.now() - expLido > 3 * 60e3) { expLido = Date.now(); await exp51Carregar(); } } catch (e) { eng(e); }
+  }
+  function avaliacoesDe(c) {
+    const por = {};
+    const pega = (x) => { if (!x || ![30, 45, 60, 90].includes(x.m)) return; const o = por[x.m]; if (!o || String(x.em) > String(o.em)) por[x.m] = x; };
+    try {
+      const l = (typeof EXP51 !== 'undefined' && Array.isArray(EXP51.l)) ? EXP51.l : [];
+      l.forEach((a) => {
+        if (!a || a.colabId !== c.id || a.status !== 'respondida') return;
+        const notas = a.notas || {};
+        pega({ m: +a.marco, n: Math.round((+a.media || 0) * 10) / 10, r: recCurta(a.recomendacao), d: recCurta(a.decisao), f: 'g', em: String(a.respondidoEm || a.criadoEm || '').slice(0, 10), s: resumoCrit(Object.keys(CRIT_EXP).map((k) => [CRIT_EXP[k], +notas[k] || 0])) });
+      });
+    } catch (e) { eng(e); }
+    try {
+      (S.data.avaliacoes || []).forEach((a) => {
+        if (!a || a.colabId !== c.id) return;
+        const m = +a.fase; if (![45, 90].includes(m)) return;
+        const notas = Array.isArray(a.notas) ? a.notas : [];
+        const x = { m, n: Math.round((+a.media || 0) * 2 * 10) / 10, r: recCurta(a.recomendacao), d: '', f: 'rh', em: String(a.em || '').slice(0, 10), s: resumoCrit(CRIT_RH.map((t, i) => [t, +notas[i] || 0])) };
+        const o = por[m];
+        // a do gerente vale mais; a do RH entra quando não houver a do gerente no mesmo marco
+        if (!o || (o.f !== 'g' && String(x.em) > String(o.em))) por[m] = x;
+      });
+    } catch (e) { eng(e); }
+    return Object.values(por).sort((a, b) => a.m - b.m).map((x) => { const o = { m: x.m, n: x.n, f: x.f, em: x.em }; if (x.r) o.r = x.r; if (x.d) o.d = x.d; if (x.s) o.s = x.s; return o; });
+  }
+
   /* ---------- 3) permanência: admissão e saída, com nome e CPF em código ---------- */
   async function contratados() {
     const lim = somaDias(hojeIso(), -800), out = [];
+    await carregarExp();
     for (const c of (S.data.colab || [])) {
       try {
         if (!c || c.tipo === 'pj' || !c.admissao || c.admissao < lim || c.status === 'admissao') continue;
         const cpf = String(c.cpf || '').replace(/\D/g, ''), adm = (S.data.admis || []).find((a) => a && a.colabId === c.id);
         out.push({ c: cpf.length === 11 ? await hash('cpf:' + cpf) : '', n: await hash('nome:' + norm(c.nome)), adm: c.admissao, desl: c.status === 'desligado' ? String(c.desligamento || '') : '', rs: adm && /recrutamento/i.test(String(adm.origem || '')) ? 1 : 0, ref: String(c.rsRef || (adm && adm.rsRef) || '').slice(0, 200) });
+        const av = avaliacoesDe(c); if (av.length) out[out.length - 1].av = av;
       } catch (e) { eng(e); }
     }
     return out.slice(0, 1500);
@@ -237,5 +284,5 @@
   function ciclo() { if (!podeMontar()) return; sincronizar(false); retornos(); }
   setTimeout(ciclo, 6000);
   setInterval(ciclo, 5 * 60e3);
-  window.nxPonteRS = { montar, sincronizar, retornos, substituicoes, internos, estado: () => ({ conectado: !!P.token, erro: P.erro, em: P.em }) };
+  window.nxPonteRS = { montar, sincronizar, retornos, substituicoes, internos, avaliacoesDe, estado: () => ({ conectado: !!P.token, erro: P.erro, em: P.em }) };
 })();
