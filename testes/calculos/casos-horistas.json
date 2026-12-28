@@ -1,0 +1,56 @@
+{
+  "sobre": "Horistas e DSR de um sexto (Portaria MTE 2.041/2026, arts. 10 a 12; Lei 605/1949; Súmula 146 do TST). Testa o módulo modulos/rh-dsr-horista-20dez.js junto com as contas do index.html. Cada caso gera as marcações do ponto: dias de segunda a sexta com 'marcas', e os dias de 'dias' trocados (null = sem marcação).",
+  "escalas": {
+    "seg_sex8h24_42h": { "id": "e42", "nome": "5x2 42h", "tipo": "semanal", "dias": [null, { "ent": "08:00", "sai": "17:24", "int": 60 }, { "ent": "08:00", "sai": "17:24", "int": 60 }, { "ent": "08:00", "sai": "17:24", "int": 60 }, { "ent": "08:00", "sai": "17:24", "int": 60 }, { "ent": "08:00", "sai": "17:24", "int": 60 }, null] }
+  },
+  "casos": [
+    {
+      "nome": "Horista, janeiro/2027 completo com o feriado de 1º de janeiro (sexta)",
+      "conta": "20 dias de 8h24 = 168h (10.080 min) x R$ 11,52 = 1.935,36. Repouso: cada semana sem falta paga um sexto das horas normais dela: 168h / 6 = 28h = 322,56 (a semana de 28/12 a 03/01 não tem horas em janeiro; a parte de dezembro sai na folha de dezembro). Feriado de 01/01 em dia da escala: jornada do dia, 8h24 = 96,77. Total 2.354,69.",
+      "hoje": "2027-02-10", "comp": "2027-01", "periodo": ["2026-12-28", "2027-02-05"],
+      "colab": { "id": "h1", "admissao": "2026-01-01", "remun": "hora", "valorHora": 11.52, "salario": 2419.2, "escalaId": "e42" },
+      "marcas": ["08:00", "12:00", "13:00", "17:24"], "dias": { "2027-01-01": null },
+      "opcoes": { "he": "folha", "faltas": true, "atrasos": false },
+      "esperado": { "normMin": 10080, "dsrMin": 1680, "ferMin": 504, "valorNormal": 1935.36, "dsrValor": 322.56, "ferValor": 96.77, "salario": 2354.69, "faltas": 0 }
+    },
+    {
+      "nome": "Horista com falta no mês vizinho, falta no meio do mês, hora extra e saída mais cedo",
+      "conta": "Faltou 28/12 (perde o repouso e o feriado de 01/01 da mesma semana) e 13/01 (perde o repouso da semana de 11 a 17/01). 19 dias trabalhados, um com 1h a menos: 9.516 min. Repouso: semanas de 04/01 (2.520 min), 18/01 (2.460) e 25/01 (2.520) / 6 = 1.250 min. Hora extra de 2h em 05/01: 12 x 1,5 x 2 = 36,00; reflexo de um sexto = 6,00. Horista não tem desconto de falta nem de atraso (a hora não trabalhada já não é paga).",
+      "hoje": "2027-02-10", "comp": "2027-01", "periodo": ["2026-12-01", "2027-02-05"],
+      "colab": { "id": "h2", "admissao": "2026-01-01", "remun": "hora", "valorHora": 12, "salario": 2520, "escalaId": "e42" },
+      "marcas": ["08:00", "12:00", "13:00", "17:24"],
+      "dias": { "2027-01-01": null, "2026-12-28": null, "2027-01-13": null, "2027-01-05": ["08:00", "12:00", "13:00", "19:24"], "2027-01-20": ["08:00", "12:00", "13:00", "16:24"] },
+      "opcoes": { "he": "folha", "faltas": true, "atrasos": true },
+      "esperado": { "normMin": 9516, "dsrMin": 1250, "ferMin": 0, "feriadosPerdidos": 1, "semanasSemRepouso": 1, "he50": 36, "dsr": 6, "faltas": 0, "dsrFalta": 0, "atraso": 0, "salario": 2153.2, "bruto": 2195.2 }
+    },
+    {
+      "nome": "Horista que trabalhou no feriado: recebe o feriado e as horas em dobro",
+      "conta": "Trabalhou 8h24 em 01/01: extra de 100% = 12 x 2 x 8,4 = 201,60, e o feriado continua pago pela jornada do dia (8h24 = 100,80), como manda a Súmula 146 do TST. Reflexo da extra: 201,60 / 6 = 33,60.",
+      "hoje": "2027-02-10", "comp": "2027-01", "periodo": ["2026-12-28", "2027-02-05"],
+      "colab": { "id": "h3", "admissao": "2026-01-01", "remun": "hora", "valorHora": 12, "salario": 2520, "escalaId": "e42" },
+      "marcas": ["08:00", "12:00", "13:00", "17:24"], "dias": {},
+      "opcoes": { "he": "folha", "faltas": true, "atrasos": false },
+      "esperado": { "normMin": 10080, "dsrMin": 1680, "ferMin": 504, "ferValor": 100.8, "he100": 201.6, "dsr": 33.6 }
+    },
+    {
+      "nome": "Mensalista, janeiro/2027: reflexo da hora extra é um sexto",
+      "conta": "Salário 2.100, divisor 210. 2h extras em 11/01: 10 x 1,5 x 2 = 30,00; DSR = 30 / 6 = 5,00 (pela conta antiga daria 30 / 25 úteis x 6 repousos = 7,20). Falta em 19/01: 2.100 / 30 = 70,00 e o repouso da semana, 70,00.",
+      "hoje": "2027-02-10", "comp": "2027-01", "periodo": ["2026-12-01", "2027-02-05"],
+      "colab": { "id": "m1", "admissao": "2026-01-01", "salario": 2100, "escalaId": "e42" },
+      "marcas": ["08:00", "12:00", "13:00", "17:24"],
+      "dias": { "2027-01-01": null, "2027-01-19": null, "2027-01-11": ["08:00", "12:00", "13:00", "19:24"] },
+      "opcoes": { "he": "folha", "faltas": true, "atrasos": false },
+      "esperado": { "he50": 30, "dsr": 5, "faltas": 70, "dsrFalta": 70 }
+    },
+    {
+      "nome": "Mensalista, dezembro/2026: dias antes de 16/12 na conta antiga, depois um sexto",
+      "conta": "Extra de 1h36 em 10/12 = 24,00, pela conta antiga: 24 / 13 úteis x 2 repousos (01 a 15/12) = 3,69. Extra de 2h em 17/12 = 30,00, um sexto = 5,00. DSR = 8,69.",
+      "hoje": "2027-02-10", "comp": "2026-12", "periodo": ["2026-12-01", "2026-12-31"],
+      "colab": { "id": "m2", "admissao": "2026-01-01", "salario": 2100, "escalaId": "e42" },
+      "marcas": ["08:00", "12:00", "13:00", "17:24"],
+      "dias": { "2026-12-25": null, "2026-12-10": ["08:00", "12:00", "13:00", "19:00"], "2026-12-17": ["08:00", "12:00", "13:00", "19:24"] },
+      "opcoes": { "he": "folha", "faltas": true, "atrasos": false },
+      "esperado": { "he50": 54, "dsr": 8.69 }
+    }
+  ]
+}

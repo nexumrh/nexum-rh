@@ -6,7 +6,7 @@
     "montar": "node ferramentas/montar.mjs src/rh index.html",
     "conferir": "node ferramentas/montar.mjs src/rh index.html --conferir",
     "dividir": "node ferramentas/dividir.mjs index.html src/rh",
-    "testar": "node testes/calculos/testar-calculos.mjs index.html"
+    "testar": "node testes/calculos/testar-calculos.mjs index.html && node testes/calculos/testar-horistas.mjs index.html"
   },
   "devDependencies": {
     "acorn": "^8.12.0",

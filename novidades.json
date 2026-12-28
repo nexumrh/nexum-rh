@@ -2,6 +2,26 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-horista-no-cadastro-e-horas",
+   "em": "2026-12-27T23:14:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Horista no cadastro e horas sem ponto",
+   "texto": "No cadastro do funcionário agora dá para escolher pagamento por hora e informar o valor da hora, com aviso se ficar abaixo do salário mínimo por hora. Na folha, quem ganha por hora tem o botão Lançar horas para empresas que não usam o ponto: o sistema calcula as horas normais, o repouso semanal de um sexto e os feriados. Os feriados do horista passaram a ser pagos pela jornada do dia."
+  },
+  {
+   "id": "auto-2026-12-27-portal-holerite-de-quem-ganha-por",
+   "em": "2026-12-27T23:14:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Holerite de quem ganha por hora mais claro",
+   "texto": "No holerite de quem ganha por hora aparecem separados as horas normais, o repouso semanal remunerado e os feriados, igual ao holerite do RH."
+  },
+  {
    "id": "auto-2026-12-27-rh-pagar-a-folha-por-pix",
    "em": "2026-12-27T23:11:00-03:00",
    "tag": "novidade",

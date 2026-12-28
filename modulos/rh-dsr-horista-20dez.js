@@ -25,6 +25,19 @@
     const e = escalaDoDia(c, d, cfg); if (!e || e.tipo === '12x36') return false;
     return !!(e.dias || [])[d.getDay()];
   };
+  // 28/12: jornada normal do dia pela escala (para o feriado do horista: Lei 605/1949, art. 7º, b, e arts. 8º e 9º)
+  const minTurnoEscala = (c, d, cfg) => {
+    const x = c.excecoes && c.excecoes[iso(d)]; if (x) return x.folga ? 0 : turnoMin(x);
+    const e = escalaDoDia(c, d, cfg); if (!e || e.tipo === '12x36') return 0;
+    const t = (e.dias || [])[d.getDay()]; return t ? turnoMin(t) : 0;
+  };
+  // falta sem motivo num dia (mesma regra do pontoDoMes): dia com turno, sem marcação e sem férias/atestado/licença
+  const faltou = (c, d, cfg, hj) => {
+    const s = iso(d); if (d >= hj || pd(c.admissao) > d || s < inicioControle()) return false;
+    const reg = regDia(c.id, s); if (reg && reg.marc && reg.marc.length) return false;
+    const p = turnoDia(c, d, cfg), f = emFolga(c, s);
+    return !!(p && (!f || f === TIPOS_OCORR.suspensao));
+  };
 
   // ---------- conta por dia, com a semana de segunda a domingo ----------
   function extra(a, comp, d) {
@@ -35,11 +48,13 @@
       const dia = new Date(t, s - 1, k), c = iso(dia), novo = c >= INI, p = turnoDia(a, dia, o), sem = segunda(dia);
       if (novo) r6.temNovo = true; else { r6.temVelho = true; if (dia.getDay() === 0 || feriado(c, o)) r6.repousosVelho++; else r6.uteisVelho++; }
       if (dia >= hj || pd(a.admissao) > dia || c < ini) continue;
+      // 28/12: feriado em dia de trabalho da escala é pago ao horista pela jornada normal do dia,
+      // trabalhado ou não (se trabalhar, as horas entram também como extra de 100%: Súmula 146 do TST)
+      if (!p && feriado(c, o, a) && trabalharia(a, dia, o)) { const fm = minTurnoEscala(a, dia, o); if (fm) hz.feriados.push({ sem, data: c, min: fm }); }
       const reg = regDia(a.id, c), u = reg ? reg.marc.slice().sort() : [];
       if (!u.length) {
         const f = emFolga(a, c);
         if (p && (!f || f === TIPOS_OCORR.suspensao)) { (novo ? fNovo : fVelho).add(novo ? sem : domingo(dia)); hz.faltas.add(sem); }
-        if (!p && feriado(c, o, a) && trabalharia(a, dia, o)) hz.feriados.push({ sem, data: c });
         continue;
       }
       if (u.length % 2) continue;
@@ -57,10 +72,14 @@
       d.semanasFalta = fVelho.size + fNovo.size - junta;
     }
     if (horista(a)) {
-      let dsrMin = 0;
+      // 28/12: a semana que começa ou termina no mês vizinho é uma só (art. 12, § 4º): falta nos dias do outro mês também tira o repouso
+      const pri = new Date(t, s - 1, 1), ult = new Date(t, s - 1, n);
+      for (let dd = pd(segunda(pri)); dd < pri; dd = addD(dd, 1)) if (faltou(a, dd, o, hj)) hz.faltas.add(segunda(dd));
+      for (let dd = addD(ult, 1); dd.getDay() !== 1; dd = addD(dd, 1)) if (faltou(a, dd, o, hj)) hz.faltas.add(segunda(dd));
+      let dsrMin = 0, ferMin = 0, ferPerd = 0;
       Object.entries(hz.semanas).forEach(([k, w]) => { if (!hz.faltas.has(k)) dsrMin += w.norm / 6; });
-      hz.feriados.forEach((f) => { if (!hz.faltas.has(f.sem)) dsrMin += ((hz.semanas[f.sem] || {}).norm || 0) / 6; });
-      d.hz = { normMin: Math.round(hz.normMin), dsrMin: Math.round(dsrMin), semanasSemRepouso: [...hz.faltas].filter((k) => hz.semanas[k]).length, feriados: hz.feriados.length };
+      hz.feriados.forEach((f) => { if (!hz.faltas.has(f.sem)) ferMin += f.min; else ferPerd++; });
+      d.hz = { normMin: Math.round(hz.normMin), dsrMin: Math.round(dsrMin), ferMin: Math.round(ferMin), semanasSemRepouso: [...hz.faltas].filter((k) => hz.semanas[k]).length, feriados: hz.feriados.length - ferPerd, feriadosPerdidos: ferPerd };
     }
     return d;
   }
@@ -91,7 +110,7 @@
         r.dsrRegra = x.temVelho ? 'mista' : 'sexto';
       } else if (hor) r.dsr = e.uteis ? r2(tot / e.uteis * e.repousos) : 0;
       if (hor && e.hz) {
-        r.horista = { vh, normMin: e.hz.normMin, valorNormal: r2(vh * e.hz.normMin / 60), dsrMin: e.hz.dsrMin, dsrValor: r2(vh * e.hz.dsrMin / 60), semanasSemRepouso: e.hz.semanasSemRepouso, feriados: e.hz.feriados };
+        r.horista = { vh, normMin: e.hz.normMin, valorNormal: r2(vh * e.hz.normMin / 60), dsrMin: e.hz.dsrMin, dsrValor: r2(vh * e.hz.dsrMin / 60), ferMin: e.hz.ferMin || 0, ferValor: r2(vh * (e.hz.ferMin || 0) / 60), semanasSemRepouso: e.hz.semanasSemRepouso, feriados: e.hz.feriados, feriadosPerdidos: e.hz.feriadosPerdidos || 0 };
       }
     } catch (err) { self.__eng && __eng(err); }
     return r;
@@ -100,14 +119,16 @@
   // ---------- folha e holerite do horista ----------
   function ajustarHoristas(f) {
     let n = 0;
-    (f.itens || []).forEach((i) => { const h = i.ponto && i.ponto.horista; if (h) { i.sal = r2(h.valorNormal + h.dsrValor); i.ponto.dsrH = h.dsrValor; n++; } });
+    (f.itens || []).forEach((i) => { const h = i.ponto && i.ponto.horista; if (h) { i.sal = r2(h.valorNormal + h.dsrValor + num(h.ferValor)); i.ponto.dsrH = h.dsrValor; i.ponto.ferH = num(h.ferValor); n++; } });
     if (n) save('folhas');
     return n;
   }
   if (typeof importarPonto === 'function') {
     const origIP = importarPonto;
     importarPonto = function (f, cb) {
-      const r = origIP.call(this, f, function () { try { const n = ajustarHoristas(f); if (n) toast(`Valores do ponto lançados. ${n} horista${n > 1 ? 's' : ''}: salário pelas horas trabalhadas e repouso pago à parte.`); } catch (e) { self.__eng && __eng(e); } return cb && cb.apply(this, arguments); });
+      // 28/12: horas lançadas à mão (rh-horista-28dez.js) não são apagadas por um ponto vazio
+      const manuais = {}; (f.itens || []).forEach((i) => { const h = i.ponto && i.ponto.horista; if (h && h.manual) manuais[i.colabId] = JSON.parse(JSON.stringify(i.ponto)); });
+      const r = origIP.call(this, f, function () { try { (f.itens || []).forEach((i) => { const h = i.ponto && i.ponto.horista, m = manuais[i.colabId]; if (m && (!h || !h.normMin)) i.ponto = { ...i.ponto, horista: m.horista, dsrH: m.dsrH, ferH: m.ferH }; }); const n = ajustarHoristas(f); if (n) toast(`Valores do ponto lançados. ${n} horista${n > 1 ? 's' : ''}: salário pelas horas trabalhadas e repouso pago à parte.`); } catch (e) { self.__eng && __eng(e); } return cb && cb.apply(this, arguments); });
       try {
         const hs = (f.itens || []).map((i) => colabById(i.colabId)).filter(horista);
         const box = document.getElementById('ip-p');
@@ -122,9 +143,15 @@
     const origLH = linhasHolerite;
     linhasHolerite = function (a) {
       const l = origLH.apply(this, arguments), p = (a && a.ponto) || {}, h = p.horista;
-      if (h && num(p.dsrH)) {
+      if (h && (num(p.dsrH) || num(p.ferH))) {
         const i = l.findIndex((x) => x[0] === '101');
-        if (i >= 0) { l[i] = ['101', 'Horas normais', hm(h.normMin).replace('h', ':'), r2(l[i][3] - num(p.dsrH)), 0]; l.splice(i + 1, 0, ['105', 'Repouso semanal remunerado (horista)', hm(h.dsrMin).replace('h', ':'), num(p.dsrH), 0]); }
+        if (i >= 0) {
+          const extra = [];
+          if (num(p.dsrH)) extra.push(['105', 'Repouso semanal remunerado (horista)', hm(h.dsrMin).replace('h', ':'), num(p.dsrH), 0]);
+          if (num(p.ferH)) extra.push(['106', 'Feriados remunerados (horista)', hm(h.ferMin || 0).replace('h', ':'), num(p.ferH), 0]);
+          l[i] = ['101', 'Horas normais', hm(h.normMin).replace('h', ':'), r2(l[i][3] - num(p.dsrH) - num(p.ferH)), 0];
+          l.splice(i + 1, 0, ...extra);
+        }
       }
       return l;
     };
