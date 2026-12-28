@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-ferias-no-automatico",
+   "em": "2026-12-27T23:10:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Férias no automático",
+   "texto": "O sistema avisa quando as férias de alguém estão perto de vencer, com a data limite para dar o aviso de 30 dias e para começar as férias sem pagar em dobro. O aviso aparece no Dashboard, no Painel do RH e no sino. Em Férias e no Planejamento de férias, o botão Calendário sugerido monta as datas de cada loja sem deixar a função vazia e sem passar do limite de pessoas de férias ao mesmo tempo. Programar abre o formulário já preenchido."
+  },
+  {
    "id": "auto-2026-12-27-recrutamento-mutirao-de-contratacao",
    "em": "2026-12-27T20:16:00-03:00",
    "tag": "novidade",
