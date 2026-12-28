@@ -12,6 +12,16 @@
    "texto": "Em Gestão > Relatórios, veja por vaga e no geral quantos dias levou da abertura até a contratação, em qual etapa as pessoas foram reprovadas ou desistiram e de onde veio quem foi contratado: Trabalhe conosco, indicação, mutirão, banco de talentos, vaga interna, cartaz na loja e anúncios. Clique numa vaga para ver só os números dela e exporte tudo em planilha."
   },
   {
+   "id": "auto-2026-12-28-recrutamento-retorno-gentil-para-quem-nao",
+   "em": "2026-12-28T10:09:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Retorno gentil para quem não passou",
+   "texto": "Na hora de reprovar, escolha um modelo de mensagem educada com um motivo geral e convide a pessoa para outras vagas abertas que combinem com ela. Os modelos e o envio automático quando a vaga fecha ficam em Gestão > Configurações > Mensagens padrão."
+  },
+  {
    "id": "auto-2026-12-27-rh-horista-no-cadastro-e-horas",
    "em": "2026-12-27T23:14:00-03:00",
    "tag": "novidade",
