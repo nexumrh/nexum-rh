@@ -3,7 +3,7 @@
  "itens": [
   {
    "id": "auto-2026-12-28-rh-lembrar-gerente-experiencia-28dez",
-   "em": "2026-12-28T10:08:00-03:00",
+   "em": "2026-12-28T10:12:00-03:00",
    "tag": "melhoria",
    "sistemas": [
     "rh"
@@ -13,13 +13,33 @@
   },
   {
    "id": "auto-2026-12-28-recrutamento-nota-experiencia-recrutamento-28dez",
-   "em": "2026-12-28T10:08:00-03:00",
+   "em": "2026-12-28T10:12:00-03:00",
    "tag": "novidade",
    "sistemas": [
     "recrutamento"
    ],
    "titulo": "Nota da experiência no Recrutamento",
    "texto": "Com o NEXUM RH conectado, a nota que o gerente dá aos 45 e 90 dias de experiência aparece na ficha do candidato aprovado. Quem não foi efetivado deixa de contar no Perfil de quem deu certo, e o Ranking da vaga mostra qual etapa da seleção mais acertou nas contratações. Vem só a nota, a recomendação e um resumo curto, sem o texto do avaliador."
+  },
+  {
+   "id": "auto-2026-12-28-recrutamento-indicadores-da-vaga",
+   "em": "2026-12-28T10:09:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Indicadores da vaga",
+   "texto": "Em Gestão > Relatórios, veja por vaga e no geral quantos dias levou da abertura até a contratação, em qual etapa as pessoas foram reprovadas ou desistiram e de onde veio quem foi contratado: Trabalhe conosco, indicação, mutirão, banco de talentos, vaga interna, cartaz na loja e anúncios. Clique numa vaga para ver só os números dela e exporte tudo em planilha."
+  },
+  {
+   "id": "auto-2026-12-28-recrutamento-retorno-gentil-para-quem-nao",
+   "em": "2026-12-28T10:09:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Retorno gentil para quem não passou",
+   "texto": "Na hora de reprovar, escolha um modelo de mensagem educada com um motivo geral e convide a pessoa para outras vagas abertas que combinem com ela. Os modelos e o envio automático quando a vaga fecha ficam em Gestão > Configurações > Mensagens padrão."
   },
   {
    "id": "auto-2026-12-27-rh-horista-no-cadastro-e-horas",
