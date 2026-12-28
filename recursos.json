@@ -1,6 +1,6 @@
 {
  "sobre": "Catálogo do liga e desliga de recursos (Painel do Dono > Aparelhos e recursos). Ponto, biometria, rosto, escala, banco de horas, suporte, segurança e bloqueio nunca entram aqui.",
- "atualizado": "2026-12-27",
+ "atualizado": "2026-12-28",
  "itens": [
   {
    "app": "rh",
@@ -351,6 +351,13 @@
    "nome": "Políticas da empresa",
    "grupo": "Telas",
    "texto": "Tela com as regras internas em vigor e o aceite de cada uma."
+  },
+  {
+   "app": "rh",
+   "arquivo": "rh-inss-2027-aviso-28dez",
+   "nome": "Aviso das faixas do INSS de 2027",
+   "grupo": "Módulos",
+   "texto": "Avisa Admin e RH que, até sair a portaria do INSS de 2027, só a primeira faixa está atualizada. Desligado, o aviso some e o cálculo não muda."
   }
  ]
 }
