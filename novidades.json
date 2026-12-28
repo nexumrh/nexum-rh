@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-27-rh-pagar-a-folha-por-pix",
+   "em": "2026-12-27T23:11:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Pagar a folha por PIX de uma vez",
+   "texto": "Em Folha > Pagar por PIX, ou na etapa de pagar do Fechamento do mês, aparece a lista de todos os funcionários com o líquido do holerite e a chave PIX do cadastro. Tire quem não vai pagar agora, baixe a planilha para o pagamento em lote do seu banco, copie a lista ou imprima, ou pague um a um com o Pix copia e cola ou o QR Code. O sistema avisa quem está sem chave ou com a chave errada. Depois de pagar no banco, marque como pagos e o funcionário recebe o aviso no portal."
+  },
+  {
    "id": "auto-2026-12-27-rh-ferias-no-automatico",
    "em": "2026-12-27T23:10:00-03:00",
    "tag": "novidade",
