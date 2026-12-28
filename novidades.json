@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-28-recrutamento-simulacao-de-venda-pelo-chat",
+   "em": "2026-12-28T10:16:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Simulação de venda pelo chat",
+   "texto": "O candidato atende pelo chat um cliente difícil que quer comprar um celular, e a OLY faz o papel do cliente. No fim, a OLY dá a nota do atendimento com um resumo para você ler antes da entrevista. Crie em Questionários > Simulação de vendas com a OLY e, na vaga, escolha enviar sozinha a quem passar na triagem."
+  },
+  {
    "id": "auto-2026-12-28-rh-lembrar-gerente-experiencia-28dez",
    "em": "2026-12-28T10:12:00-03:00",
    "tag": "melhoria",
