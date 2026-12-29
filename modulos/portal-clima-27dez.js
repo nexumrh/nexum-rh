@@ -65,7 +65,7 @@
         <button type="button" class="btn" id="cl27-env" disabled>Enviar resposta</button>
       </div></section>`;
   }
-  const htmlObrigado = () => `<section class="panel cl27" id="cl27"><div class="cl27-ok">${IC_OK}<div><b>Obrigado! Sua resposta de ${nomeMes(mesBR())} foi enviada sem o seu nome.</b><div class="hint">A próxima pesquisa abre em ${prox(mesBR())}.</div></div></div></section>`;
+  const htmlObrigado = () => `<section class="panel cl27" id="cl27"><div class="cl27-ok">${IC_OK}<div><b>Obrigado! Sua resposta foi enviada anônima.</b><div class="hint">A próxima pesquisa abre em ${prox(mesBR())}.</div></div></div></section>`;
 
   function ligar(sec, aoEnviar) {
     let nota = null;
@@ -84,7 +84,7 @@
         await enviar(nota, texto);
         try { localStorage.setItem(chave(), 'sim'); } catch (e) { }
         est = { mes: mesBR(), v: 'votou', p: null };
-        toast('Obrigado! Resposta enviada sem o seu nome.');
+        toast('Obrigado! Sua resposta foi enviada anônima.');
         aoEnviar();
       } catch (e) {
         env.disabled = !1; env.textContent = 'Enviar resposta';

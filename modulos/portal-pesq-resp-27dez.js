@@ -44,7 +44,7 @@
           b.update(FB.col('pesq').doc(id), { responderam: firebase.firestore.FieldValue.arrayUnion(me()) });
           await Promise.race([b.commit(), new Promise((_, r) => setTimeout(() => r(new Error('tempo')), 20000))]);
           try { const it = (FB.cache.pesq || []).find(x => x.id === id); if (it) it.responderam = [...(it.responderam || []).filter(x => x !== me()), me()]; } catch (e) { }
-          toast('Obrigado! Respostas enviadas sem o seu nome.');
+          toast('Obrigado! Sua resposta foi enviada anônima.');
           vPesq(v);
           try { badges(); } catch (e) { }
         } catch (e) {
