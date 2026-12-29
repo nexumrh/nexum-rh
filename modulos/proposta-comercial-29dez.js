@@ -124,6 +124,7 @@
     '.pc29-btn:hover{background:#174FCB}.pc29-btn:disabled{opacity:.65;cursor:default}.pc29-btn.s{background:#fff;color:#0B1E4A;border:1.5px solid #D5DCEA;box-shadow:none}.pc29-btn.s:hover{background:#F5F7FB}',
     '.pc29-btn.wa{background:#128C4A;box-shadow:none}.pc29-btn.wa:hover{background:#0F7A40}',
     '.pc29-nota{font-size:12.5px;color:#64708A;margin:0}',
+    '.pc29-cf{border:1.5px solid #1F5FE8;background:#F5F8FF;border-radius:14px;padding:14px 16px;display:grid;gap:8px;font-size:14.5px;color:#2C3854}.pc29-cf>b{display:flex;align-items:center;gap:8px;color:#0B1E4A}.pc29-cf>b svg{color:#1F5FE8}.pc29-cf div b{color:#0B1E4A}.pc29-cf .pc29-btn{justify-self:start;min-height:40px;padding:8px 14px;font-size:14px}',
     '.pc29-acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0 4px}',
     '.pc29-rod{max-width:880px;margin:0 auto;padding:6px 18px 34px;color:#64708A;font-size:12.5px;text-align:center}',
     '.pc29-rod .l{display:inline-flex;align-items:center;gap:10px;background:#0B1E4A;border-radius:10px;padding:7px 12px;margin-bottom:10px}.pc29-rod .l img{height:20px;display:block}',
@@ -182,27 +183,37 @@
       if (nome.length < 5 || nome.indexOf(' ') < 0) { er.textContent = 'Digite o seu nome completo.'; document.getElementById(id + '-n').focus(); return; }
       if (!cpfOk(c.value)) { er.textContent = 'CPF inválido. Confira os números.'; c.focus(); return; }
       if (!document.getElementById(id + '-a').checked) { er.textContent = 'Marque a caixa de que leu e concorda.'; return; }
+      /* confirmação: mostra o resumo e só envia no segundo toque */
+      var cf = document.getElementById(id + '-cf');
+      if (enviar.resumo && (!cf || cf.hidden)) {
+        if (!cf) { cf = document.createElement('div'); cf.id = id + '-cf'; cf.className = 'pc29-cf'; b.parentNode.parentNode.insertBefore(cf, b.parentNode); }
+        cf.hidden = false; cf.innerHTML = '<b>' + S(I.info, 18) + 'Confira antes de confirmar</b><div>' + enviar.resumo(nome) + '</div><button type="button" class="pc29-btn s" id="' + id + '-vt">Voltar e corrigir</button>';
+        document.getElementById(id + '-vt').onclick = function () { cf.hidden = true; b.lastChild.textContent = btn; };
+        b.lastChild.textContent = 'Confirmar o aceite'; cf.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+      }
       b.disabled = true; b.lastChild.textContent = 'Enviando…';
       fetch(SRV + '/api/proposta/assinar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tok, nome: nome, cpf: c.value.replace(/\D/g, ''), cargo: document.getElementById(id + '-g').value.trim(), aceite: true }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || j.erro || 'Não foi possível enviar agora. Tente de novo em instantes.'); return j; }); })
         .then(function (j) { enviar.ok(j, nome); })
-        .catch(function (x) { b.disabled = false; b.lastChild.textContent = btn; enviar.erro(x, er, nome); });
+        .catch(function (x) { b.disabled = false; b.lastChild.textContent = btn; if (cf) cf.hidden = true; enviar.erro(x, er, nome); });
     };
   }
 
   /* ---------- proposta pronta do Painel do Dono (tipo 'nova') ---------- */
   function mostrarNova(p) {
     var venceu = venceuEm(p), pl = PLANOS[p.plano] || null, itens = Array.isArray(p.itens) ? p.itens : [], cada = Array.isArray(p.cada) ? p.cada : [], aceita = p.aceita && p.aceita.em;
-    var meses = +p.meses || cada.length || 1, fiel = !!p.fidelidade, cheio = +p.mensalCheio || 0, mensal = +p.mensal || 0;
+    var meses = +p.meses || cada.length || 1, fiel = !!p.fidelidade, cheio = +p.mensalCheio || 0, mensal = +p.mensal || 0, oferta = p.origem === 'oferta';
+    var TXT_OK = oferta ? 'Nada foi cobrado agora. A equipe NEXUM confirma a mudança do plano e te avisa. O valor novo vem na próxima fatura do NEXUM PAY.' : 'Nada foi cobrado. A NEXUM vai te mandar o contrato e o link de pagamento pelo WhatsApp ou pelo e-mail.';
     var h = '';
-    if (aceita) h += '<section class="pc29-card">' + feitoHtml('Proposta aceita' + (p.aceita.nome ? ' por ' + esc(p.aceita.nome) : ''), (dtHora(p.aceita.em) ? 'Em ' + esc(dtHora(p.aceita.em)) + '. ' : '') + 'Nada foi cobrado. A NEXUM vai te mandar o contrato e o link de pagamento pelo WhatsApp ou pelo e-mail.') + '</section>';
+    if (aceita) h += '<section class="pc29-card">' + feitoHtml('Proposta aceita' + (p.aceita.nome ? ' por ' + esc(p.aceita.nome) : ''), (dtHora(p.aceita.em) ? 'Em ' + esc(dtHora(p.aceita.em)) + '. ' : '') + TXT_OK) + '</section>';
     else if (venceu) h += '<div class="pc29-aviso">' + S(I.av, 20) + '<div>Esta proposta valia até ' + esc(dt(p.validade)) + '. Os valores podem ter mudado: peça uma atualização para quem te enviou.</div></div>';
     /* resumo: valor, plano (com o limite), equipe hoje e validade */
     var limite = pl ? (pl[2] ? 'até ' + pl[2] + ' funcionários' : pl[1]) : '';
     var k = '<div class="pc29-kpis">' +
       '<div class="pc29-kpi v"><small>Mensalidade</small><b>' + brl(mensal) + ' <em>por mês</em></b><span>' + (fiel && cheio > mensal ? '<s>' + brl(cheio) + '</s> no plano mensal' : (p.descMeses && p.mensalDepois && p.mensalDepois !== mensal ? 'depois ' + brl(p.mensalDepois) + ' por mês' : 'pagamento pelo NEXUM PAY')) + '</span></div>' +
       '<div class="pc29-kpi"><small>Plano</small><b>' + esc(pl ? pl[0] : (p.plano || '-')) + '</b><span>' + esc(limite) + '</span></div>' +
-      '<div class="pc29-kpi"><small>Sua equipe</small><b>' + (p.funcionarios ? esc(p.funcionarios) + ' funcionário' + (+p.funcionarios === 1 ? '' : 's') : 'A informar') + '</b><span>' + (pl && pl[2] && p.funcionarios ? 'cabem mais ' + Math.max(0, pl[2] - p.funcionarios) + ' no plano' : 'informado na proposta') + '</span></div>' +
+      (oferta && p.planoAtual ? '<div class="pc29-kpi"><small>Plano hoje</small><b>' + esc((PLANOS[p.planoAtual] || [p.planoAtual])[0]) + '</b><span>' + (p.mensalAtual ? brl(p.mensalAtual) + ' por mês' : '') + '</span></div>' :
+      '<div class="pc29-kpi"><small>Sua equipe</small><b>' + (p.funcionarios ? esc(p.funcionarios) + ' funcionário' + (+p.funcionarios === 1 ? '' : 's') : 'A informar') + '</b><span>' + (pl && pl[2] && p.funcionarios ? 'cabem mais ' + Math.max(0, pl[2] - p.funcionarios) + ' no plano' : 'informado na proposta') + '</span></div>') +
       '<div class="pc29-kpi"><small>Contratação</small><b>' + (fiel ? 'Plano Fidelidade' : 'Mensal') + '</b><span>' + (fiel ? esc(p.fielMeses || 12) + ' meses' : 'sem prazo mínimo') + (p.validade && !aceita ? ' · válida até ' + esc(dt(p.validade)) : '') + '</span></div></div>';
     if (+p.economia > 0) k += '<div class="pc29-eco">' + S(I.moeda, 18) + '<span>Com esta proposta, a sua empresa economiza <b>' + brl(p.economia) + '</b> em ' + esc(meses) + ' meses.</span></div>';
     h += '<section class="pc29-card">' + k + '</section>';
@@ -213,13 +224,14 @@
     corpo += '<div class="pc29-tot"><div><span>Mensalidade</span><b>' + brl(mensal) + '</b></div>' + (p.desconto > 0 ? '<div><span>Desconto</span><b>' + pct(p.desconto) + (p.descMeses ? ' nos ' + (p.descMeses === 1 ? 'primeiro mês' : p.descMeses + ' primeiros meses') : '') + '</b></div>' : '') + (p.descMeses && p.mensalDepois && p.mensalDepois !== mensal ? '<div><span>Depois</span><b>' + brl(p.mensalDepois) + ' por mês</b></div>' : '') + (p.unicos ? '<div><span>Extras no primeiro mês</span><b>' + brl(p.unicos) + '</b></div>' : '') + '<div class="g"><span>Total em ' + esc(meses) + (meses === 1 ? ' mês' : ' meses') + '</span><b>' + brl(p.total) + '</b></div></div>';
     h += card('lista', 'O que está incluído', corpo);
     if (cada.length) h += card('cal', 'Valor de cada mês', '<details class="pc29-mes"' + (cada.length <= 12 ? ' open' : '') + '><summary>' + (p.inicio ? 'A partir de ' + esc(mesBR(String(p.inicio).slice(0, 7)) || dt(p.inicio)) : 'Mês a mês') + '<span class="a">Ver os meses</span><span class="f">Esconder</span></summary><table class="pc29-tb"><thead><tr><th>Mês</th><th>Mensalidade</th><th>Total do mês</th></tr></thead><tbody>' + cada.map(function (c) { return '<tr><td>' + esc(mesBR(c.m)) + '</td><td>' + brl(c.v) + (c.x ? '<small>+ ' + brl(c.x) + ' de extras</small>' : '') + '</td><td><b>' + brl(c.t) + '</b></td></tr>'; }).join('') + '</tbody></table></details>');
-    h += card('selo', 'Condições', cond(['Pagamento pelo NEXUM PAY, por PIX, boleto ou cartão.', fiel ? 'No Plano Fidelidade de ' + esc(p.fielMeses || 12) + ' meses, sair antes do fim do prazo gera multa igual às mensalidades que faltam, como no contrato do Plano Fidelidade.' : 'Contratação mensal, nas condições do contrato de uso do NEXUM RH.', pl && pl[2] ? 'O plano ' + esc(pl[0]) + ' comporta ' + esc(limite) + '. Se a equipe passar desse número, o NEXUM RH oferece a mudança de plano.' : '', 'Aceitar esta proposta não gera cobrança. Depois do aceite, a NEXUM manda o contrato e o link de pagamento.', 'Valem o contrato de uso, os termos de uso e a política de privacidade do NEXUM RH (rh.nexumdp.com.br).'].filter(Boolean)));
+    h += card('selo', 'Condições', cond(['Pagamento pelo NEXUM PAY, por PIX, boleto ou cartão.', fiel ? 'No Plano Fidelidade de ' + esc(p.fielMeses || 12) + ' meses, sair antes do fim do prazo gera multa igual às mensalidades que faltam, como no contrato do Plano Fidelidade.' : 'Contratação mensal, nas condições do contrato de uso do NEXUM RH.', pl && pl[2] ? 'O plano ' + esc(pl[0]) + ' comporta ' + esc(limite) + '. Se a equipe passar desse número, o NEXUM RH oferece a mudança de plano.' : '', oferta ? 'Aceitar não gera cobrança agora. Depois do aceite, a equipe NEXUM confirma a mudança do plano e o NEXUM PAY cobra o valor novo a partir da próxima fatura em aberto.' : 'Aceitar esta proposta não gera cobrança. Depois do aceite, a NEXUM manda o contrato e o link de pagamento.', oferta ? 'Os dados, funcionários, pontos e documentos da empresa continuam como estão: nada é apagado.' : '', 'Valem o contrato de uso, os termos de uso e a política de privacidade do NEXUM RH (rh.nexumdp.com.br).'].filter(Boolean)));
     if (p.obs) h += card('info', 'Observações', '<div class="pc29-obs">' + esc(p.obs) + '</div>');
     if (!aceita && !venceu) h += formHtml('pc29-nv', 'Aceitar a proposta', 'Li e aceito esta proposta e tenho poderes para representar a empresa. Sei que o aceite não gera cobrança.', 'Aceitar a proposta', 'Ao aceitar, guardamos o seu nome, o CPF, a data, a hora, o endereço de internet (IP) e o aparelho, como prova do aceite (LGPD, art. 7º, V).');
     h += acoes(p);
     pintar(p, h);
     ligarForm('pc29-nv', 'Aceitar a proposta', {
-      ok: function (j, nome) { var c = document.getElementById('pc29-nv-card'); c.classList.remove('pc29-nao-imp'); c.innerHTML = feitoHtml('Proposta aceita' + (j.ja ? '' : ' por ' + esc(nome)), (dtHora(j.aceitaEm) ? 'Em ' + esc(dtHora(j.aceitaEm)) + '. ' : '') + 'Nada foi cobrado. A NEXUM vai te mandar o contrato e o link de pagamento pelo WhatsApp ou pelo e-mail.'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+      resumo: function (nome) { return esc(nome) + ', você vai aceitar, em nome de ' + esc(p.empresa || 'sua empresa') + ', o plano <b>' + esc(pl ? pl[0] : p.plano) + '</b> por <b>' + brl(mensal) + ' por mês</b>' + (oferta ? '. A equipe NEXUM confirma a mudança e o valor novo vem na próxima fatura.' : '. Nada é cobrado agora.'); },
+      ok: function (j, nome) { var c = document.getElementById('pc29-nv-card'); c.classList.remove('pc29-nao-imp'); c.innerHTML = feitoHtml('Proposta aceita' + (j.ja ? '' : ' por ' + esc(nome)), (dtHora(j.aceitaEm) ? 'Em ' + esc(dtHora(j.aceitaEm)) + '. ' : '') + TXT_OK); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
       erro: function (x, er, nome) { var m = x && x.message || String(x);
         if (/não é de mudança de plano|Rota não encontrada/i.test(m)) { er.innerHTML = 'O aceite por esta página ainda não está liberado. Toque no botão abaixo para avisar a NEXUM pelo WhatsApp que você aceita.<br><a class="pc29-btn wa" style="margin-top:10px" href="' + esc(waLink('Olá! Sou ' + nome + (p.empresa ? ', da ' + p.empresa : '') + '. Li e aceito a proposta ' + (p.numero || '') + ' da NEXUM. Endereço: ' + location.href)) + '" target="_blank" rel="noopener">' + S(I.wa, 18) + 'Avisar a NEXUM pelo WhatsApp</a>'; return; }
         er.textContent = x && x.name === 'TypeError' ? 'Sem conexão com a internet. Confira e tente de novo.' : m; }
@@ -241,6 +253,7 @@
     h += acoes(p);
     pintar(p, h);
     ligarForm('pc29-md', 'Assinar e mudar o plano', {
+      resumo: function (nome) { return esc(nome) + ', você vai mudar o plano de ' + esc(p.empresa || 'sua empresa') + ' para o <b>' + esc(novo) + '</b> por <b>' + brl(fiel || p.mensal) + ' por mês</b>, a partir da próxima fatura.'; },
       ok: function (j, nome) { var c = document.getElementById('pc29-md-card'); c.classList.remove('pc29-nao-imp'); c.innerHTML = feito(j.ja ? '' : nome, j.assinadaEm, j.plano || p.plano); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
       erro: function (x, er) { var m = x && x.message || String(x); er.textContent = x && x.name === 'TypeError' ? 'Sem conexão com a internet. Confira e tente de novo.' : /Rota não encontrada/.test(m) ? 'A assinatura por aqui ainda não está liberada. Responda a mensagem de quem te enviou o link que a NEXUM faz a mudança para você.' : m; }
     });
@@ -258,15 +271,23 @@
     h += card('lista', 'O que está incluído', '<table class="pc29-tb"><thead><tr><th>Item</th></tr></thead><tbody>' + itens.map(function (x) { return '<tr><td><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></td></tr>'; }).join('') + '</tbody></table><div class="pc29-tot"><div><span>Por mês</span><b>' + brl(p.mensal) + '</b></div>' + (desc > 0 ? '<div><span>Desconto</span><b>' + pct(desc) + '</b></div>' : '') + (meses > 1 || desc > 0 ? '<div class="g"><span>Total' + (meses > 1 ? ' em ' + meses + ' meses' : '') + '</span><b>' + brl(p.total) + '</b></div>' : '') + '</div>');
     if (p.obs) h += card('info', 'Observações', '<div class="pc29-obs">' + esc(p.obs) + '</div>');
     if (!venceu && !desc && !soRs && pl) h += '<section class="pc29-card pc29-nao-imp" style="text-align:center"><a class="pc29-btn" href="' + SITE_VENDAS + '?comprar=' + encodeURIComponent(p.plano) + (p.rs ? '&rs=1' : '') + (meses === 12 ? '&meses=12' : '') + '">' + S(I.carrinho, 18) + 'Contratar pelo site</a><p class="pc29-nota" style="margin-top:10px">Ou responda a mensagem de quem te enviou a proposta para tirar dúvidas.</p></section>';
-    else h += '<p class="pc29-nota pc29-nao-imp" style="text-align:center;margin:0 0 12px">Para contratar' + (desc > 0 ? ' com o desconto desta proposta' : '') + ', responda a mensagem de quem te enviou a proposta.</p>';
+    else if (!venceu) h += formHtml('pc29-sp', 'Aceitar a proposta', 'Li e aceito esta proposta e tenho poderes para representar a empresa.', 'Aceitar a proposta', 'Ao aceitar, guardamos o seu nome, o CPF, a data e a hora como prova do aceite (LGPD, art. 7º, V). A NEXUM confirma com você antes de mudar qualquer coisa.');
     h += acoes(p);
     pintar(p, h);
+    ligarForm('pc29-sp', 'Aceitar a proposta', {
+      resumo: function (nome) { return esc(nome) + ', você vai aceitar, em nome de ' + esc(p.empresa || 'sua empresa') + ', ' + (pl ? 'o plano <b>' + esc(pl[0]) + '</b>' : 'esta proposta') + ' por <b>' + brl(p.mensal) + ' por mês</b>.'; },
+      ok: function (j, nome) { var c = document.getElementById('pc29-sp-card'); c.classList.remove('pc29-nao-imp'); c.innerHTML = feitoHtml('Proposta aceita' + (j.ja ? '' : ' por ' + esc(nome)), 'A equipe NEXUM confirma com você e faz a mudança.'); },
+      erro: function (x, er, nome) { var m = x && x.message || String(x);
+        if (/não é de mudança de plano|Rota não encontrada/i.test(m)) { er.innerHTML = 'Esta proposta é de antes do aceite pelo link. Toque no botão abaixo para avisar a NEXUM pelo WhatsApp que você aceita.<br><a class="pc29-btn wa" style="margin-top:10px" href="' + esc(waLink('Olá! Sou ' + nome + (p.empresa ? ', da ' + p.empresa : '') + '. Li e aceito a proposta ' + (p.numero || '') + ' da NEXUM. Endereço: ' + location.href)) + '" target="_blank" rel="noopener">' + S(I.wa, 18) + 'Avisar a NEXUM pelo WhatsApp</a>'; return; }
+        er.textContent = x && x.name === 'TypeError' ? 'Sem conexão com a internet. Confira e tente de novo.' : m; }
+    });
   }
 
   function pintar(p, corpo) {
     document.title = (p.tipo === 'mudanca' ? 'Mudança de plano' : 'Proposta') + ' NEXUM RH' + (p.numero ? ' · ' + p.numero : '');
     root.innerHTML = topo(p) + '<main class="pc29-main">' + corpo + '</main>' + rodape();
     var b = document.getElementById('pc29-pdf'); if (b) b.onclick = function () { print(); };
+    if (/aceitar/.test(location.hash) || Q.get('aceitar')) setTimeout(function () { var f = document.querySelector('.pc29-f'); if (f) { f.closest('.pc29-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); var n = f.querySelector('input[type=text]'); if (n) try { n.focus({ preventScroll: true }); } catch (e) { } } }, 350);
   }
   function mostrar(p) { if (p.tipo === 'mudanca') return mostrarMudanca(p); if (p.tipo === 'nova') return mostrarNova(p); return mostrarSimples(p); }
 
