@@ -113,11 +113,13 @@ canvas{width:100%;height:160px;border:1.5px dashed #9AA8C7;border-radius:12px;to
   };
 })();
 </script>
+<script src="modulos/proposta-comercial-29dez.js?v=20261229a"></script>
 
 <div class="top"><div class="in"><img src="email-logo.png" alt="NEXUM"><small>Proposta comercial</small><h1 id="t">Proposta de plano</h1><p id="st">Abrindo a sua proposta.</p></div></div>
 <div class="wrap"><div class="card" id="c-doc"><div class="nxe-car" role="status" aria-live="polite"><div class="nxe-spin" aria-hidden="true"></div><span>Carregando a proposta da sua empresa…</span><div class="nxe-sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div><div id="c-ass"></div></div>
 <script>
 (function () {
+  if (window.__propCom29) return; /* link ?t= do CRM: modulos/proposta-comercial-29dez.js */
   var API = 'AIzaSyDdcLJdO2qnmiGsR1EsKFu-uJfs4FRNvA4', FS = 'https://firestore.googleapis.com/v1/projects/nexum-30044/databases/(default)/documents/';
   /* o código da proposta vem em ?p=; também aceita ?t=, ?tok=, ?id=, #p=, o código colado depois de um ? ou & a mais, e,
      se o link chegou sem código, a última proposta que o NEXUM RH desta empresa mostrou neste aparelho */
