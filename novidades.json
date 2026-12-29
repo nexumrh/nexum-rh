@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-29-rh-ideias-e-melhorias-em-tres",
+   "em": "2026-12-29T10:08:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Ideias e melhorias em três etapas",
+   "texto": "Em Configurações > Sugestões e melhorias, cada ideia agora fica em uma de três etapas: Votação, Em desenvolvimento e Concluído. Quem votou recebe um aviso quando a ideia entra em desenvolvimento e quando é concluída."
+  },
+  {
    "id": "auto-2026-12-28-recrutamento-simulacao-de-venda-pelo-chat",
    "em": "2026-12-28T10:16:00-03:00",
    "tag": "novidade",
