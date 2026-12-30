@@ -42,6 +42,7 @@ button,input{font:inherit;color:inherit}
 .nx-dsc{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer}.nx-dsc-h{font-size:22vw;font-weight:800;color:#3d4a6b;letter-spacing:2px}.nx-dsc-t{color:#56617f;font-size:15px}
 .nx-recs{width:100%;max-width:520px;display:flex;flex-direction:column;gap:6px}.nx-recs p{margin:0;display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(127,176,255,.35);border-radius:12px;background:rgba(127,176,255,.08);font-size:14.5px;text-align:left}.nx-recs svg{flex:none;margin-top:2px;color:#7FB0FF}
 .nx-recado{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:rgba(127,176,255,.12);color:#cfe0ff;font-size:14.5px;text-align:left}
+.nx-alj{background:rgba(255,209,102,.14);color:#ffe3a3}
 .nx-busca{margin:8px 0 4px}.nx-pessoas{max-height:46vh;overflow:auto}
 .nx-niver{margin:0 0 6px;color:#ffd166;font-weight:700;font-size:18px}
 .nx-link{background:none;border:0;padding:0;color:#7FB0FF;text-decoration:underline;font:inherit;cursor:pointer}
@@ -787,6 +788,23 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     return concluir({ fechar() { } }, c, ev, '');
   }
 
+  // [30/12] avisos da jornada no comprovante (CLT): intervalo de menos de 1 hora e menos de 11 horas entre jornadas. Só avisa; o RH confere.
+  async function alertasJornada(c, r) {
+    const out = [], m = (r.marc || []).slice().sort(), i = m.indexOf(r.h);
+    if (i === 2 && m[1]) { const d = minutos(m[2]) - minutos(m[1]); if (d > 0 && d < 60) out.push(`Seu intervalo foi de ${d} minutos. O intervalo mínimo costuma ser de 1 hora; o RH vai conferir.`); }
+    if (i === 0 && !DEMO && A.fs) {
+      try {
+        const ontem = diaIso(new Date(agora().getTime() - 864e5));
+        const q = await comPrazo(A.fs.collection('tenants').doc(A.tid).collection('ponto').where('colabId', '==', c.id).where('data', '==', ontem).limit(3).get(), 4000);
+        const ms = []; q.docs.forEach((d) => ((d.data() || {}).marc || []).forEach((x) => x && ms.push(x))); ms.sort();
+        if (ms.length && ms.length % 2 === 0) {
+          const ult = ms[ms.length - 1], desc = (1440 - minutos(ult)) + minutos(r.h);
+          if (desc < 660) out.push(`Você descansou ${Math.floor(desc / 60)}h${String(desc % 60).padStart(2, '0')} desde a saída de ontem às ${ult}. O descanso mínimo entre jornadas é de 11 horas; o RH vai conferir.`);
+        }
+      } catch (e) { /* sem internet ou sem resposta: segue sem o aviso */ }
+    }
+    return out;
+  }
   // [30/12] batida em dobro: a mesma pessoa de novo em menos de 5 minutos precisa confirmar
   function perguntarDobro(nome, h) {
     return new Promise((res) => {
@@ -829,7 +847,8 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     lista.unshift({ nome: c.nome.split(' ').slice(0, 2).join(' '), rot, h: r.h, dia: r.dia });
     gravar(CH.recentes, lista.slice(0, 20));
     vibrar(true);
-    await recibo(c, r, rot, ev, foto);
+    const alertas = await alertasJornada(c, r);
+    await recibo(c, r, rot, ev, foto, alertas);
     const hh = +r.h.slice(0, 2), mm = +r.h.slice(3);
     falar(`${hh < 12 ? 'Bom dia' : hh < 18 ? 'Boa tarde' : 'Boa noite'}, ${primeiro(c.nome)}. ${rot} às ${hh} ${hh === 1 ? 'hora' : 'horas'}${mm ? ' e ' + mm : ''}.`);
     avisarPortal(c, r, rot, ev.loja);
@@ -887,7 +906,8 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     return `<p class="nx-fila" role="status">${ico('alerta', 18)} ${f.length === 1 ? '1 batida guardada' : f.length + ' batidas guardadas'} sem internet: ${semInternet() ? 'vão sozinhas quando a conexão voltar' : 'enviando agora'}.</p>`;
   }
 
-  async function recibo(c, r, rot, ev, foto) {
+  async function recibo(c, r, rot, ev, foto, alertas) {
+    alertas = alertas || [];
     let aut = '';
     try { aut = (await sha(`${A.tid}|${c.cpf || ''}|${r.dia}T${r.h}`)).slice(0, 32).toUpperCase().match(/.{4}/g).join('-'); } catch (e) { /* sem código */ }
     const emp = (A.cfg.empresa || {}).nome || (A.tenant && A.tenant.nome) || '';
@@ -895,10 +915,10 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     const d = document.createElement('div'); d.className = 'nx-ov nx-recibo'; d.setAttribute('role', 'status');
     d.innerHTML = `<div class="nx-card ok"><div class="nx-ic ok">${ico('ok', 30)}</div>${foto ? `<img class="nx-foto" src="${foto}" alt="">` : ''}${(() => { const n = String(c.nascimento || c.nasc || ''), md = c.niver || (n.length >= 10 ? n.slice(5, 10) : ''); return md && md === r.dia.slice(5, 10) ? `<p class="nx-niver">Feliz aniversário, ${esc(primeiro(c.nome))}!</p>` : ''; })()}<h1>${esc(c.nome)}</h1><div class="nx-rh">${esc(r.h)}</div><div class="nx-rt">${esc(rot)} · ${da}/${mo}/${y}</div>
 <dl><div><dt>Empresa</dt><dd>${esc(emp)}</dd></div><div><dt>Local</dt><dd>${esc(ev.loja || '')}</dd></div><div><dt>Forma</dt><dd>${ev.metodo === 'rosto' ? 'Reconhecimento facial' : ev.metodo === 'emergencia' ? 'Código de emergência' : ev.cracha === 'impresso' ? 'Crachá' : 'Carteirinha digital'}</dd></div><div><dt>Autenticação</dt><dd class="nx-mono">${esc(aut)}</dd></div></dl>
-${recadosPessoa(c.id).map((t) => `<p class="nx-recado">${ico('recado', 16)} ${esc(t)}</p>`).join('')}<p class="nx-hint">O comprovante fica no Portal do Colaborador (Ponto).</p></div>`;
+${alertas.map((t) => `<p class="nx-recado nx-alj">${ico('alerta', 16)} ${esc(t)}</p>`).join('')}${recadosPessoa(c.id).map((t) => `<p class="nx-recado">${ico('recado', 16)} ${esc(t)}</p>`).join('')}<p class="nx-hint">O comprovante fica no Portal do Colaborador (Ponto).</p></div>`;
     document.body.appendChild(d);
     d.onclick = () => d.remove();
-    setTimeout(() => d.remove(), recadosPessoa(c.id).length ? 10000 : 6500);
+    setTimeout(() => d.remove(), recadosPessoa(c.id).length || alertas.length ? 10000 : 6500);
     telaInicio();
   }
   async function avisarPortal(c, r, rot, loja) {
@@ -952,14 +972,14 @@ ${recadosPessoa(c.id).map((t) => `<p class="nx-recado">${ico('recado', 16)} ${es
           const s = await tx.get(ref);
           if (!s.exists) {
             tx.set(ref, Object.assign(enc({ id: ref.id, colabId, data: dia, marc: [h], ev: { [h]: ev } }), { ultimaSrv: firebase.firestore.FieldValue.serverTimestamp() }));
-            return { h, pos: 0 };
+            return { h, pos: 0, marc: [h] };
           }
           const d = dec(s.data()), marc = (d.marc || []).filter(Boolean);
           if (marc.some((m) => Math.abs(minutos(m) - minutos(h)) < 2)) return { repetido: true, h };
           marc.push(h); marc.sort();
           const evs = Object.assign({}, d.ev || {}); evs[h] = ev;
           tx.update(ref, { marc, ev: encVal(evs), ultimaSrv: firebase.firestore.FieldValue.serverTimestamp() });
-          return { h, pos: marc.indexOf(h) };
+          return { h, pos: marc.indexOf(h), marc };
         });
       },
       falha: (item) => col('bioFalhas').doc(item.id).set(enc(item)),

@@ -5,7 +5,7 @@
    módulos que elas usam, para o RH, o Portal e o app de ponto abrirem sem conexão. Os dados do Firebase nunca passam
    por aqui: quem guarda os dados no aparelho é o próprio Firebase (cache do Firestore).
    Reconhecimento facial (jsdelivr): baixa uma vez e guarda. */
-const VERSAO = 'nexum-v16';
+const VERSAO = 'nexum-v17';
 const LIBS = 'nexum-v10-libs'; /* nome fixo: o reconhecimento facial e o Firebase baixados continuam guardados quando a versão muda */
 const FB_LOCAL = ['./vendor/firebase/10.12.2/firebase-app-compat.js', './vendor/firebase/10.12.2/firebase-auth-compat.js', './vendor/firebase/10.12.2/firebase-firestore-compat.js'];
 const PAGINAS = ['./index.html', './nexum_portal.html', './ponto.html'];

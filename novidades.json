@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-30-rh-comprovante-do-celular-de-ponto",
+   "em": "2026-12-30T02:27:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Comprovante do celular de ponto avisa intervalo e descanso curtos",
+   "texto": "Quando a pessoa volta do intervalo com menos de 1 hora, ou entra com menos de 11 horas de descanso desde a saída do dia anterior, o comprovante no celular da loja avisa na hora. O ponto é registrado normalmente e o RH confere."
+  },
+  {
    "id": "auto-2026-12-30-rh-aparelhos-do-celular-de-ponto",
    "em": "2026-12-30T02:21:00-03:00",
    "tag": "novidade",
