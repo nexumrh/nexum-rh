@@ -146,7 +146,7 @@ ${q ? `<div style="width:170px;flex:none;text-align:center"><div style="border:1
   }
 
   /* ---------- tela principal: um modal só, com abas (30/12, pedido da Wevellen: "modal dentro do RH") ---------- */
-  const ABAS = [['lojas', 'Lojas e acesso'], ['aparelhos', 'Aparelhos'], ['regras', 'Regras e senha'], ['recados', 'Recados'], ['emerg', 'Código de emergência'], ['recusas', 'Recusas']];
+  const ABAS = [['lojas', 'Lojas e acesso'], ['aparelhos', 'Aparelhos'], ['regras', 'Regras e senha'], ['recados', 'Recados'], ['emerg', 'Código de emergência'], ['just', 'Justificativas'], ['recusas', 'Recusas']];
   function abasHtml(aba) {
     const vis = ehEditor() ? ABAS.filter((x) => x[0] !== 'recusas' || ehRH()) : ABAS.slice(0, 1);
     return vis.length > 1 ? `<div class="tabs" role="tablist" style="margin:-4px 0 14px;flex-wrap:wrap">${vis.map(([k, t]) => `<button type="button" role="tab" data-cp-aba="${k}" aria-selected="${k === aba}" class="${k === aba ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
@@ -162,6 +162,7 @@ ${q ? `<div style="width:170px;flex:none;text-align:center"><div style="border:1
     if (aba === 'recados' || aba === 'emerg') return pontoExtras(aba);
     if (aba === 'aparelhos') return abaAparelhos();
     if (aba === 'recusas') return abaRecusas();
+    if (aba === 'just') return abaJust();
     const c = cfg(), tem = !!c.totemPin, regras = c.ponto || {}, h = regras.horario || {};
     const lojas = lojasCfg(), acessos = c.acessosLoja || {};
     const semMapa = lojas.filter((l) => !(+l.lat && +l.lng)).map((l) => l.nome);
@@ -184,6 +185,7 @@ ${semMapa.length ? `<p class="hint" style="margin-top:8px"><b>Sem localização 
 ${editor && aba === 'regras' ? `<section><h3 style="margin:0 0 6px">Regras do ponto</h3>
 <label class="check-row"><input type="checkbox" id="rp-portal" ${regras.portal === false ? '' : 'checked'}> <span><b>Permitir bater o ponto pelo Portal do Colaborador</b><br><span class="hint">Desmarcado, o ponto só é batido no celular da loja. O Portal continua mostrando o espelho e os comprovantes.</span></span></label>
 <label class="check-row"><input type="checkbox" id="rp-h" ${h.ativo ? 'checked' : ''}> <span><b>Limitar o horário para bater o ponto</b><br><span class="hint">Vale para o Portal e para o celular da loja. Pode passar da meia-noite (ex.: das 22:00 às 06:00).</span></span></label>
+<label class="check-row"><input type="checkbox" id="rp-x" ${regras.extraPin === true ? 'checked' : ''}> <span><b>Hora extra no celular da loja precisa da senha do gerente</b><br><span class="hint">Quando alguém sai mais de 10 minutos depois do horário da escala, o app pede a senha de saída (a senha do gerente). Sem a senha, o ponto é registrado do mesmo jeito e vai para Justificativas.</span></span></label>
 <div class="row" style="gap:8px;align-items:center"><label class="hint" for="rp-i">Das</label><input class="inp" type="time" id="rp-i" value="${escH(h.ini || '06:00')}" style="width:auto"><label class="hint" for="rp-f">às</label><input class="inp" type="time" id="rp-f" value="${escH(h.fim || '23:00')}" style="width:auto"><button class="btn sm" id="rp-ok">Salvar regras</button></div></section>
 <hr style="border:0;border-top:1px solid var(--line,#E2E1EC);margin:16px 0">
 <label class="hint" for="tb-pin">${tem ? 'Trocar a senha de saída do app' : 'Senha de saída do app (4 a 8 números)'}</label>
@@ -212,7 +214,7 @@ ${editor && aba === 'regras' ? `<section><h3 style="margin:0 0 6px">Regras do po
           if (ativo && (!ini || !fim || ini === fim)) return toast('Informe o horário de início e de fim, diferentes.', true);
           rp.disabled = true;
           try {
-            const r = await salvarNx({ ponto: Object.assign({}, cfg().ponto || {}, { portal: m.querySelector('#rp-portal').checked, horario: { ativo, ini: ini || '06:00', fim: fim || '23:00' } }) });
+            const r = await salvarNx({ ponto: Object.assign({}, cfg().ponto || {}, { portal: m.querySelector('#rp-portal').checked, extraPin: !!(m.querySelector('#rp-x') && m.querySelector('#rp-x').checked), horario: { ativo, ini: ini || '06:00', fim: fim || '23:00' } }) });
             if (typeof audit === 'function') audit('Alterou as regras do ponto (Portal e celular da loja)');
             toast(msgSalvo(r, 'Regras do ponto salvas.'));
           } catch (e) { toast(msgErro(e), true); }
@@ -383,6 +385,42 @@ ${lista.length ? lista.map(linha).join('') : '<p class="hint">Nenhum aparelho ai
 ${lista.length ? `<div class="tbl-wrap"><table><thead><tr><th>Loja</th><th style="text-align:right">7 dias</th><th style="text-align:right">30 dias</th></tr></thead><tbody>${resumo}</tbody></table></div><h3 style="margin:14px 0 4px">Últimas recusas</h3>${itens}` : '<p class="hint">Nenhuma recusa nos últimos 30 dias.</p>'}
 <p class="hint" style="margin-top:8px">Só o administrador e o RH veem esta aba. A foto vai só nas 3 primeiras recusas a cada 10 minutos, e as recusas são apagadas sozinhas depois de 30 dias (LGPD).</p>`, { size: 'lg', foot: '<button class="btn sec" data-close>Fechar</button>', onMount: (m) => ligarAbas(m) });
   }
+  /* ---------- [30/12] justificativas: atraso com motivo e hora extra vindos do celular da loja ----------
+     O app anota em ponto.ev[hora].atraso {min, motivo} e ponto.ev[hora].extra {min, autorizada}. Aqui o RH aceita ou não;
+     a decisão fica em ev[hora].just {status, por, em}. O ponto em si nunca muda. */
+  function itensJust() {
+    const desde = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), out = [];
+    ((S.data && S.data.ponto) || []).forEach((p) => {
+      if (!p || String(p.data || '') < desde) return;
+      Object.keys(p.ev || {}).forEach((h) => { const e = p.ev[h] || {}; if (e.atraso || e.extra) out.push({ p, h, e }); });
+    });
+    return out.sort((a, b) => (a.e.just ? 1 : 0) - (b.e.just ? 1 : 0) || String(b.p.data + b.h).localeCompare(String(a.p.data + a.h)));
+  }
+  function abaJust() {
+    const lista = itensJust().slice(0, 60), nome = (id) => { const c = ((S.data && S.data.colab) || []).find((x) => String(x.id) === String(id)); return c ? c.nome : 'Funcionário'; };
+    const linha = (x, i) => {
+      const e = x.e, txt = e.atraso ? `Atraso de ${e.atraso.min} min${e.atraso.motivo ? `: ${escH(e.atraso.motivo)}` : ' (sem motivo)'}` : `Hora extra de ${e.extra.min} min${e.extra.autorizada === true ? ', autorizada com a senha do gerente' : e.extra.autorizada === false ? ', sem a senha do gerente' : ''}`;
+      const st = e.just ? `<span class="pill ${e.just.status === 'aceita' ? 'ok' : 'bad'}">${e.just.status === 'aceita' ? 'Aceita' : 'Não aceita'}</span>` : '<span class="pill warn">Para conferir</span>';
+      return `<div class="row" style="justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,#E2E1EC);align-items:center;flex-wrap:wrap"><div style="min-width:200px"><b>${escH(nome(x.p.colabId))}</b> ${st}<div class="hint" style="font-size:12.5px">${escH(String(x.p.data).split('-').reverse().join('/'))} às ${escH(x.h)}${e.loja ? ' · ' + escH(e.loja) : ''} · ${txt}</div></div>
+<div style="display:flex;gap:6px">${e.just ? '' : `<button class="btn sm" data-js-ok="${i}">Aceitar</button><button class="btn ghost sm" data-js-no="${i}">Não aceitar</button>`}</div></div>`;
+    };
+    modal('Celular de ponto', `${abasHtml('just')}<p style="margin-top:0">Atrasos com o motivo que a pessoa escolheu no celular da loja e horas extras dos últimos 30 dias. Aceitar ou não aceitar fica anotado; o ponto em si não muda.</p>
+${lista.length ? lista.map(linha).join('') : '<p class="hint">Nada para conferir. O celular da loja pergunta o motivo quando a pessoa entra mais de 10 minutos depois do horário da escala.</p>'}
+<p class="hint" style="margin-top:8px">O celular da loja só sabe a escala se o RH abrir o sistema pelo menos uma vez a cada 14 dias (a escala vai junto com a ficha de ponto).</p>`, {
+      size: 'lg', foot: '<button class="btn sec" data-close>Fechar</button>',
+      onMount: (m) => {
+        ligarAbas(m);
+        const decidir = async (i, status) => {
+          const x = lista[i]; if (!x) return;
+          x.p.ev = Object.assign({}, x.p.ev); x.p.ev[x.h] = Object.assign({}, x.p.ev[x.h], { just: { status, por: (S.user && S.user.nome) || '', em: new Date().toISOString() } });
+          try { save('ponto'); if (typeof audit === 'function') audit(`${status === 'aceita' ? 'Aceitou' : 'Não aceitou'} justificativa do celular de ponto (${nome(x.p.colabId)}, ${x.p.data} ${x.h})`); closeModal(); appPonto('just'); } catch (e) { toast(msgErro(e), true); }
+        };
+        m.querySelectorAll('[data-js-ok]').forEach((b) => { b.onclick = () => decidir(+b.dataset.jsOk, 'aceita'); });
+        m.querySelectorAll('[data-js-no]').forEach((b) => { b.onclick = () => decidir(+b.dataset.jsNo, 'recusada'); });
+      },
+    });
+  }
+
   /* recusas e falhas de biometria com mais de 30 dias saem do banco (uma vez por sessão, só quem edita) */
   let limpouFalhas = false;
   function limparFalhasVelhas() {

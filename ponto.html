@@ -516,10 +516,21 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
     if (!(await pedirSenha())) return;
     const d = document.createElement('div'); d.className = 'nx-ov';
     d.innerHTML = `<div class="nx-card"><h1>Ajustes do aparelho</h1><p class="nx-hint">${A.lojaFixa ? `Acesso da loja ${esc((lojaAtual() || {}).nome || '')}` : `Login: ${esc((A.perfil && A.perfil.email) || '')}`}</p>
-${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<button class="nx-btn sec" id="nx-a2">Atualizar os rostos e funcionários</button><button class="nx-btn sec" id="nx-a3">Sair deste aparelho</button><button class="nx-btn sec" id="nx-a4">Fechar</button></div>`;
+${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<button class="nx-btn sec" id="nx-a5">Travar o celular só neste app</button><button class="nx-btn sec" id="nx-a2">Atualizar os rostos e funcionários</button><button class="nx-btn sec" id="nx-a3">Sair deste aparelho</button><button class="nx-btn sec" id="nx-a4">Fechar</button></div>`;
     document.body.appendChild(d);
     if ($('#nx-a1', d)) $('#nx-a1', d).onclick = () => { d.remove(); telaLoja(); };
     $('#nx-a2', d).onclick = () => { d.remove(); location.reload(); };
+    // [30/12] o navegador não consegue travar o celular sozinho; o próprio sistema do aparelho trava num app só
+    $('#nx-a5', d).onclick = () => {
+      d.remove();
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent || '');
+      const passos = ios
+        ? ['Abra Ajustes > Acessibilidade > Acesso Guiado e ligue.', 'Toque em Ajustes de Senha e crie uma senha só do gerente.', 'Volte para o app de ponto e aperte 3 vezes o botão lateral (ou o botão de início).', 'Toque em Iniciar. Para sair, aperte 3 vezes de novo e digite a senha.']
+        : ['Abra Configurações > Segurança (ou Biometria e segurança) > Outras configurações > Fixar app e ligue, com "Pedir PIN para desafixar".', 'Volte para o app de ponto e abra a lista de apps recentes.', 'Toque no ícone do app de ponto e em Fixar.', 'Para sair, segure Voltar e Visão geral juntos e digite o PIN do celular.'];
+      const o = document.createElement('div'); o.className = 'nx-ov'; o.setAttribute('role', 'dialog');
+      o.innerHTML = `<div class="nx-card"><div class="nx-ic warn">${ico('celular', 30)}</div><h1>Travar o celular só no app de ponto</h1><p class="nx-hint">Quem trava é o próprio ${ios ? 'iPhone' : 'Android'}, não o app. Assim ninguém sai do ponto sem a senha do gerente.</p><ol class="nx-passos">${passos.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><button class="nx-btn" type="button">Entendi</button></div>`;
+      document.body.appendChild(o); $('button', o).onclick = () => o.remove();
+    };
     $('#nx-a3', d).onclick = async () => { d.remove(); localStorage.removeItem(CH.loja); if (DEMO) return location.reload(); await A.auth.signOut(); };
     $('#nx-a4', d).onclick = () => d.remove();
   }
@@ -790,6 +801,66 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     return concluir({ fechar() { } }, c, ev, '');
   }
 
+  // [30/12] escala no celular da loja (pontoCad.esc, que o RH mantém para 14 dias): atraso com motivo, hora extra com a senha do gerente
+  // e o próximo horário no comprovante. Nada disso impede o registro do ponto (Portaria 671): só pergunta e anota para o RH conferir.
+  const TOL = 10;
+  const turnoDe = (c, dia) => { const t = c && c.esc ? c.esc[dia] : undefined; return t === undefined ? undefined : (t && t[0] ? { ent: t[0], sai: t[1], int: +t[2] || 0 } : null); };
+  async function marcasHoje(c, dia) {
+    if (DEMO || !A.fs || semInternet()) return null;
+    try { const q = await comPrazo(A.fs.collection('tenants').doc(A.tid).collection('ponto').where('colabId', '==', c.id).where('data', '==', dia).limit(3).get(), 3000); const m = []; q.docs.forEach((d) => ((d.data() || {}).marc || []).forEach((x) => x && m.push(x))); return m.sort(); } catch (e) { return null; }
+  }
+  function escolher(titulo, texto, opcoes, ms) {
+    return new Promise((res) => {
+      const d = document.createElement('div'); d.className = 'nx-ov'; d.setAttribute('role', 'dialog');
+      d.innerHTML = `<div class="nx-card warn"><div class="nx-ic warn">${ico('relogio', 30)}</div><h1>${esc(titulo)}</h1><p>${esc(texto)}</p><div class="nx-lista">${opcoes.map((o, i) => `<button class="nx-opcao" type="button" data-o="${i}"><b>${esc(o)}</b></button>`).join('')}</div><button class="nx-btn sec" type="button" id="nx-op">Pular</button></div>`;
+      document.body.appendChild(d);
+      const fim = (v) => { clearTimeout(t); d.remove(); res(v); };
+      const t = setTimeout(() => fim(''), ms || 20000);
+      d.querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => fim(opcoes[+b.dataset.o]); });
+      $('#nx-op', d).onclick = () => fim('');
+    });
+  }
+  async function perguntasDaBatida(cam, c, hs, ev) {
+    const dia = diaIso(hs.data), t = turnoDe(c, dia);
+    if (!t) return;
+    const m = await marcasHoje(c, dia); if (!m) return;
+    const agoraMin = minutos(hhmm(hs.data)), n = m.length;
+    if (n === 0) {
+      const atraso = agoraMin - minutos(t.ent);
+      if (atraso > TOL && atraso < 360) {
+        cam.fechar();
+        const motivo = await escolher(`${primeiro(c.nome)}, você está ${atraso} minutos atrasado(a)`, `Seu horário de entrada hoje é ${t.ent}. Quer dizer o motivo? O RH vê na caixa de justificativas.`, ['Trânsito', 'Transporte público', 'Saúde', 'Problema pessoal', 'Combinei com o gerente', 'Outro motivo']);
+        ev.atraso = { min: atraso, motivo: motivo || '' };
+      }
+    } else if (n % 2 === 1) {
+      const extra = agoraMin - minutos(t.sai);
+      if (extra > TOL && extra < 600 && n >= 1) {
+        const regra = (((A.cfg.nx || {}).ponto) || {}).extraPin === true && (A.cfg.nx || {}).totemPin;
+        ev.extra = { min: extra, autorizada: null };
+        if (regra) {
+          cam.fechar();
+          const ok = await escolher(`Hora extra de ${extra} minutos`, `A saída de ${primeiro(c.nome)} hoje era às ${t.sai}. O gerente autoriza a hora extra com a senha?`, ['Gerente autoriza com a senha']);
+          if (ok && (await pedirSenha())) ev.extra = { min: extra, autorizada: true };
+          else { ev.extra = { min: extra, autorizada: false }; ev.revisao = [ev.revisao, `Hora extra de ${extra} min sem a senha do gerente`].filter(Boolean).join('; '); }
+        }
+      }
+    }
+  }
+  function proximoHorario(c, r) {
+    const t = turnoDe(c, r.dia); if (t === undefined) return '';
+    const m = (r.marc || []).slice().sort(), i = m.indexOf(r.h);
+    if (!t) return 'Hoje é dia de folga na sua escala; o RH vai conferir esta batida.';
+    if (i === 0) return `Seu horário hoje: ${t.ent} às ${t.sai}${t.int ? `, com ${t.int >= 60 ? Math.floor(t.int / 60) + 'h' + (t.int % 60 ? String(t.int % 60).padStart(2, '0') : '') : t.int + ' min'} de intervalo` : ''}.`;
+    if (i === 1 && t.int) { const v = minutos(r.h) + t.int; return `Bom intervalo. Volte até ${String(Math.floor(v / 60) % 24).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}.`; }
+    if (i === 2) return `Sua saída hoje é às ${t.sai}.`;
+    if (i >= 1 && i % 2 === 1) {
+      const d = new Date(r.dia + 'T12:00:00'); d.setDate(d.getDate() + 1);
+      const am = turnoDe(c, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+      return am === undefined ? '' : am ? `Amanhã sua entrada é às ${am.ent}.` : 'Amanhã é sua folga.';
+    }
+    return '';
+  }
+
   // [30/12] avisos da jornada no comprovante (CLT): intervalo de menos de 1 hora e menos de 11 horas entre jornadas. Só avisa; o RH confere.
   async function alertasJornada(c, r) {
     const out = [], m = (r.marc || []).slice().sort(), i = m.indexOf(r.h);
@@ -855,6 +926,7 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
       hs = await horaOficial();
       Object.assign(ev, { em: hs.data.toISOString(), emAparelho: hs.aparelho.toISOString(), difSeg: hs.dif, horaFonte: hs.fonte, srv: DEMO ? null : '__SRV__' });
       if (hs.fonte !== 'servidor') ev.revisao = [ev.revisao, 'Hora do aparelho (o servidor não respondeu)'].filter(Boolean).join('; ');
+      await perguntasDaBatida(cam, c, hs, ev);
       if (semInternet()) throw Object.assign(new Error('sem internet'), { code: 'unavailable' });
       r = await comPrazo(A.db.ponto(c.id, diaIso(hs.data), hhmm(hs.data), ev), 15000);
       r.dia = diaIso(hs.data);
@@ -942,7 +1014,7 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     const d = document.createElement('div'); d.className = 'nx-ov nx-recibo'; d.setAttribute('role', 'status');
     d.innerHTML = `<div class="nx-card ok"><div class="nx-ic ok">${ico('ok', 30)}</div>${foto ? `<img class="nx-foto" src="${foto}" alt="">` : ''}${(() => { const n = String(c.nascimento || c.nasc || ''), md = c.niver || (n.length >= 10 ? n.slice(5, 10) : ''); return md && md === r.dia.slice(5, 10) ? `<p class="nx-niver">Feliz aniversário, ${esc(primeiro(c.nome))}!</p>` : ''; })()}<h1>${esc(c.nome)}</h1><div class="nx-rh">${esc(r.h)}</div><div class="nx-rt">${esc(rot)} · ${da}/${mo}/${y}</div>
 <dl><div><dt>Empresa</dt><dd>${esc(emp)}</dd></div><div><dt>Local</dt><dd>${esc(ev.loja || '')}</dd></div><div><dt>Forma</dt><dd>${ev.metodo === 'rosto' ? 'Reconhecimento facial' : ev.metodo === 'emergencia' ? 'Código de emergência' : ev.cracha === 'impresso' ? 'Crachá' : 'Carteirinha digital'}</dd></div><div><dt>Autenticação</dt><dd class="nx-mono">${esc(aut)}</dd></div></dl>
-${alertas.map((t) => `<p class="nx-recado nx-alj">${ico('alerta', 16)} ${esc(t)}</p>`).join('')}${recadosPessoa(c.id).map((t) => `<p class="nx-recado">${ico('recado', 16)} ${esc(t)}</p>`).join('')}<p class="nx-hint">O comprovante fica no Portal do Colaborador (Ponto).</p></div>`;
+${(() => { const px = proximoHorario(c, r); return px ? `<p class="nx-recado">${ico('relogio', 16)} ${esc(px)}</p>` : ''; })()}${alertas.map((t) => `<p class="nx-recado nx-alj">${ico('alerta', 16)} ${esc(t)}</p>`).join('')}${recadosPessoa(c.id).map((t) => `<p class="nx-recado">${ico('recado', 16)} ${esc(t)}</p>`).join('')}<p class="nx-hint">O comprovante fica no Portal do Colaborador (Ponto).</p></div>`;
     document.body.appendChild(d);
     d.onclick = () => d.remove();
     setTimeout(() => d.remove(), recadosPessoa(c.id).length || alertas.length ? 10000 : 6500);

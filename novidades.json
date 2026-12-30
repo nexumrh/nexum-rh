@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-30-rh-celular-de-ponto-com-a",
+   "em": "2026-12-30T02:45:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Celular de ponto com a escala: atraso, hora extra e próximo horário",
+   "texto": "O celular da loja agora conhece a escala de cada pessoa. Quem chega mais de 10 minutos atrasado escolhe o motivo na hora; a hora extra pode pedir a senha do gerente (Regras e senha); e o comprovante mostra o próximo horário. Tudo cai na nova aba Justificativas do Celular de ponto, onde o RH aceita ou não. O ponto é sempre registrado. Nos Ajustes do app há o passo a passo para travar o celular só no app de ponto."
+  },
+  {
    "id": "auto-2026-12-30-rh-quem-esta-na-loja-agora",
    "em": "2026-12-30T02:35:00-03:00",
    "tag": "novidade",

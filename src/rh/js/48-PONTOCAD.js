@@ -18,6 +18,17 @@ function pc70Ficha(a) {
     a.loja && (e.loja = String(a.loja)); // [30/12] loja: o código de emergência lista primeiro quem é da loja
     const n = String(a.nascimento || "");
     /^\d{4}-\d{2}-\d{2}/.test(n) ? e.niver = n.slice(5, 10) : /^\d{2}\/\d{2}\/\d{4}/.test(n) && (e.niver = n.slice(3, 5) + "-" + n.slice(0, 2)); // [30/12] só dia e mês, para o parabéns no comprovante
+    if ("function" == typeof turnoDia && "function" == typeof addD && "function" == typeof hoje && "function" == typeof iso) {
+        // [30/12] escala dos próximos 14 dias ([entrada, saída, intervalo] ou 0 = folga): o celular de ponto usa para o atraso, a hora extra e o próximo horário
+        const t = {};
+        for (let o = 0; o < 14; o++) {
+            const d = addD(hoje(), o);
+            let r = null;
+            try { r = turnoDia(a, d, S.data.config); } catch (x) { r = null; }
+            t[iso(d)] = r && r.ent && r.sai ? [ r.ent, r.sai, +r.int || 0 ] : 0;
+        }
+        e.esc = t;
+    }
     return a.cracha && a.cracha.cod && (e.cracha = a.cracha), e;
 }
 
