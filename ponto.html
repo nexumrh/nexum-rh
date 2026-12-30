@@ -39,6 +39,8 @@ button,input{font:inherit;color:inherit}
 .nx-hint{font-size:13px;color:var(--mu)}
 .nx-acoes.nx-off .nx-grande{opacity:.35;filter:grayscale(1)}
 .nx-fora{margin:10px 0 4px;padding:12px 14px;border:1px solid rgba(255,138,138,.35);border-radius:14px;color:#ffc9c9;text-align:center;font-size:14.5px}.nx-fora p{margin:0 0 10px}
+.nx-dsc{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer}.nx-dsc-h{font-size:22vw;font-weight:800;color:#3d4a6b;letter-spacing:2px}.nx-dsc-t{color:#56617f;font-size:15px}
+.nx-niver{margin:0 0 6px;color:#ffd166;font-weight:700;font-size:18px}
 .nx-link{background:none;border:0;padding:0;color:#7FB0FF;text-decoration:underline;font:inherit;cursor:pointer}
 .nx-passos{margin:8px 0 12px;padding-left:20px;line-height:1.55;text-align:left;font-size:14.5px}
 .nx-err{color:#ff8a8a;font-size:14px;min-height:1em}
@@ -457,8 +459,23 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
     $('#nx-qr').onclick = () => bater('qr');
     $('#nx-aj').onclick = ajustes;
     $('#nx-local').onclick = () => permitirLocal();
-    pintarLocal(); vigiarGeo(); avisos(); setTimeout(enviarFila, 1500);
+    pintarLocal(); vigiarGeo(); avisos(); setTimeout(enviarFila, 1500); descanso();
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { /* sem wake lock */ }
+  }
+  // [30/12] descanso de tela: parado 2 minutos, escurece e mostra só o relógio; um toque volta
+  let descansoT = null;
+  function descanso() {
+    const arma = () => { clearTimeout(descansoT); descansoT = setTimeout(() => {
+      if (!$('#nx-h') || $('.nx-ov') || $('.nx-cam') || $('#nx-dsc')) return arma();
+      const d = document.createElement('div'); d.id = 'nx-dsc'; d.className = 'nx-dsc'; d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Toque para voltar');
+      d.innerHTML = '<div class="nx-dsc-h"></div><div class="nx-dsc-t">Toque na tela para bater o ponto</div>';
+      document.body.appendChild(d);
+      const tic = () => { const h = $('.nx-dsc-h', d); if (!h) return clearInterval(it); const o = partes(agora()); h.textContent = o ? `${o.hour}:${o.minute}` : ''; };
+      const it = setInterval(tic, 1000); tic();
+      d.onclick = () => { clearInterval(it); d.remove(); arma(); };
+    }, 120000); };
+    if (!descanso.ok) { descanso.ok = true; ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, () => { if (!$('#nx-dsc')) arma(); }, { passive: true })); }
+    arma();
   }
   function avisos() {
     const el = $('#nx-aviso'); if (!el) return;
@@ -646,7 +663,23 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     if (!cam.fechado) { cam.fechar(); aviso('bad', 'Nenhum código lido', 'Aproxime a carteirinha da câmera, com o brilho da tela do celular no máximo, e tente de novo.'); }
   }
 
+  // [30/12] batida em dobro: a mesma pessoa de novo em menos de 5 minutos precisa confirmar
+  function perguntarDobro(nome, h) {
+    return new Promise((res) => {
+      const d = document.createElement('div'); d.className = 'nx-ov'; d.setAttribute('role', 'dialog');
+      d.innerHTML = `<div class="nx-card warn"><div class="nx-ic warn">${ico('alerta', 30)}</div><h1>${esc(primeiro(nome))}, você já bateu às ${esc(h)}</h1><p>Registrar outra marcação agora?</p><div class="nx-linha"><button class="nx-btn sec" type="button" id="nx-dn">Não</button><button class="nx-btn" type="button" id="nx-ds">Registrar outra</button></div></div>`;
+      document.body.appendChild(d);
+      const fim = (v) => { clearTimeout(t); d.remove(); res(v); };
+      const t = setTimeout(() => fim(false), 20000);
+      $('#nx-dn', d).onclick = () => fim(false); $('#nx-ds', d).onclick = () => fim(true);
+    });
+  }
   async function concluir(cam, c, ev, foto) {
+    const ult = ler('nxp:ult', {})[c.id];
+    if (ult && Date.now() - ult.ts < 3e5 && Date.now() - ult.ts >= 12e4) {
+      cam.fechar();
+      if (!(await perguntarDobro(c.nome, ult.h))) { aviso('ok', 'Marcação não registrada', 'Tudo certo: a batida anterior continua valendo.'); return; }
+    }
     if (recentes[c.id] && Date.now() - recentes[c.id] < 12e4) { cam.fechar(); vibrar(true); aviso('ok', `${primeiro(c.nome)}, já registramos`, 'A batida de agora há pouco já está no ponto.'); falar(`${primeiro(c.nome)}, seu ponto já foi registrado.`); return; }
     let r, hs;
     try {
@@ -665,6 +698,7 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     }
     cam.fechar();
     recentes[c.id] = Date.now();
+    if (!r.repetido) { const u = ler('nxp:ult', {}); u[c.id] = { ts: Date.now(), h: r.h }; Object.keys(u).forEach((k) => { if (Date.now() - u[k].ts > 36e5) delete u[k]; }); gravar('nxp:ult', u); }
     if (r.repetido) { vibrar(true); aviso('ok', `${primeiro(c.nome)}, já registramos`, 'A batida de agora há pouco já está no ponto.'); falar(`${primeiro(c.nome)}, seu ponto já foi registrado.`); return; }
     const rot = ROT[r.pos] || 'Marcação';
     const lista = ler(CH.recentes, []).filter((x) => x.dia === r.dia);
@@ -735,7 +769,7 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     const emp = (A.cfg.empresa || {}).nome || (A.tenant && A.tenant.nome) || '';
     const [y, mo, da] = r.dia.split('-');
     const d = document.createElement('div'); d.className = 'nx-ov nx-recibo'; d.setAttribute('role', 'status');
-    d.innerHTML = `<div class="nx-card ok"><div class="nx-ic ok">${ico('ok', 30)}</div>${foto ? `<img class="nx-foto" src="${foto}" alt="">` : ''}<h1>${esc(c.nome)}</h1><div class="nx-rh">${esc(r.h)}</div><div class="nx-rt">${esc(rot)} · ${da}/${mo}/${y}</div>
+    d.innerHTML = `<div class="nx-card ok"><div class="nx-ic ok">${ico('ok', 30)}</div>${foto ? `<img class="nx-foto" src="${foto}" alt="">` : ''}${(() => { const n = String(c.nascimento || c.nasc || ''); return n.length >= 10 && n.slice(5, 10) === r.dia.slice(5, 10) ? `<p class="nx-niver">Feliz aniversário, ${esc(primeiro(c.nome))}!</p>` : ''; })()}<h1>${esc(c.nome)}</h1><div class="nx-rh">${esc(r.h)}</div><div class="nx-rt">${esc(rot)} · ${da}/${mo}/${y}</div>
 <dl><div><dt>Empresa</dt><dd>${esc(emp)}</dd></div><div><dt>Local</dt><dd>${esc(ev.loja || '')}</dd></div><div><dt>Forma</dt><dd>${ev.metodo === 'rosto' ? 'Reconhecimento facial' : ev.cracha === 'impresso' ? 'Crachá' : 'Carteirinha digital'}</dd></div><div><dt>Autenticação</dt><dd class="nx-mono">${esc(aut)}</dd></div></dl>
 <p class="nx-hint">O comprovante fica no Portal do Colaborador (Ponto).</p></div>`;
     document.body.appendChild(d);

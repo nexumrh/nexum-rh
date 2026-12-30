@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-30-rh-app-de-ponto-batida-em",
+   "em": "2026-12-30T02:00:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "App de ponto: batida em dobro e descanso de tela",
+   "texto": "No app NEXUM Ponto da loja, quem bate de novo em menos de 5 minutos vê a pergunta se quer registrar outra marcação, o que evita batidas repetidas para o RH anular. Parado por 2 minutos, o app escurece e mostra só o relógio; um toque volta. No dia do aniversário, o comprovante deseja feliz aniversário quando o cadastro tem a data."
+  },
+  {
    "id": "auto-2026-12-30-rh-celular-de-ponto-login-pelo",
    "em": "2026-12-30T01:57:00-03:00",
    "tag": "novidade",
