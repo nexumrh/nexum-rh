@@ -15,6 +15,9 @@ function pc70Ficha(a) {
         tipo: a.tipo || "",
         cpf: a.cpf || ""
     };
+    a.loja && (e.loja = String(a.loja)); // [30/12] loja: o código de emergência lista primeiro quem é da loja
+    const n = String(a.nascimento || "");
+    /^\d{4}-\d{2}-\d{2}/.test(n) ? e.niver = n.slice(5, 10) : /^\d{2}\/\d{2}\/\d{4}/.test(n) && (e.niver = n.slice(3, 5) + "-" + n.slice(0, 2)); // [30/12] só dia e mês, para o parabéns no comprovante
     return a.cracha && a.cracha.cod && (e.cracha = a.cracha), e;
 }
 

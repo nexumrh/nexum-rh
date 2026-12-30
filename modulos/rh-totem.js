@@ -144,9 +144,19 @@ ${q ? `<div style="width:170px;flex:none;text-align:center"><div style="border:1
     });
   }
 
-  /* ---------- tela principal ---------- */
-  function appPonto() {
+  /* ---------- tela principal: um modal só, com abas (30/12, pedido da Wevellen: "modal dentro do RH") ---------- */
+  const ABAS = [['lojas', 'Lojas e acesso'], ['regras', 'Regras e senha'], ['recados', 'Recados'], ['emerg', 'Código de emergência']];
+  function abasHtml(aba) {
+    const vis = ehEditor() ? ABAS : ABAS.slice(0, 1);
+    return vis.length > 1 ? `<div class="tabs" role="tablist" style="margin:-4px 0 14px;flex-wrap:wrap">${vis.map(([k, t]) => `<button type="button" role="tab" data-cp-aba="${k}" aria-selected="${k === aba}" class="${k === aba ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
+  }
+  function ligarAbas(m) { m.querySelectorAll('[data-cp-aba]').forEach((b) => { b.onclick = () => { closeModal(); appPonto(b.dataset.cpAba); }; }); }
+  function appPonto(aba) {
     if (typeof modal !== 'function') { window.open(APP, '_blank', 'noopener'); return; }
+    aba = ABAS.some((x) => x[0] === aba) ? aba : (window.__nxCpAba || 'lojas');
+    if (aba !== 'lojas' && !ehEditor()) aba = 'lojas';
+    window.__nxCpAba = aba;
+    if (aba === 'recados' || aba === 'emerg') return pontoExtras(aba);
     const c = cfg(), tem = !!c.totemPin, regras = c.ponto || {}, h = regras.horario || {};
     const lojas = lojasCfg(), acessos = c.acessosLoja || {};
     const semMapa = lojas.filter((l) => !(+l.lat && +l.lng)).map((l) => l.nome);
@@ -157,14 +167,13 @@ ${q ? `<div style="width:170px;flex:none;text-align:center"><div style="border:1
 <div style="min-width:160px"><b>${escH(l.nome)}</b><div class="hint" style="font-size:12.5px">${a ? 'Acesso criado: login pelo nome da loja' : 'Sem acesso criado'}${+l.lat && +l.lng ? '' : ' · sem localização marcada'}</div></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap">${a ? `<button class="btn sm" data-al-ver="${escH(l.id)}">Link da loja</button>${admin ? `<button class="btn sec sm" data-al-troca="${escH(l.id)}">Trocar a senha</button><button class="btn ghost sm" data-al-des="${escH(l.id)}">Desligar</button>` : ''}` : (admin ? `<button class="btn sm" data-al-novo="${escH(l.id)}">Criar acesso</button>` : '')}</div></div>`;
     }).join('');
-    modal('Celular de ponto', `<p style="margin-top:0">O ponto da loja é batido no app <b>NEXUM Ponto</b>, separado do RH. Cada loja tem o seu link e a sua senha, sem e-mail: o gerente abre o link da loja no celular da loja, instala o app e entra só com a senha.</p>
+    modal('Celular de ponto', `${abasHtml(aba)}${aba === 'lojas' ? `<p style="margin-top:0">O ponto da loja é batido no app <b>NEXUM Ponto</b>, separado do RH. Cada loja tem o seu link e a sua senha, sem e-mail: o gerente abre o link da loja no celular da loja, instala o app e entra só com a senha.</p>
 <section><h3 style="margin:6px 0">Acesso de cada loja</h3>
 ${lojas.length ? linhas : '<p class="hint">Nenhuma loja cadastrada. Cadastre em Configurações &gt; Lojas.</p>'}
 ${admin ? '' : '<p class="hint" style="margin-top:8px">Só o administrador cria e troca o acesso das lojas.</p>'}
 ${semMapa.length ? `<p class="hint" style="margin-top:8px"><b>Sem localização marcada:</b> ${semMapa.map(escH).join(', ')}. Marque em Configurações &gt; Lojas: sem ela o app não aceita o ponto.</p>` : ''}
-<p class="hint" style="margin-top:8px">O funcionário bate pelo rosto ou mostrando a carteirinha digital do Portal. Fora do raio da loja, o ponto não é aceito. Depois de bater, o comprovante aparece na tela e fica no Portal do Colaborador dele.</p></section>
-${editor ? `<hr style="border:0;border-top:1px solid var(--line,#E2E1EC);margin:16px 0">
-<section><h3 style="margin:0 0 6px">Regras do ponto</h3>
+<p class="hint" style="margin-top:8px">O funcionário bate pelo rosto ou mostrando a carteirinha digital do Portal. Fora do raio da loja, o ponto não é aceito. Depois de bater, o comprovante aparece na tela e fica no Portal do Colaborador dele.</p></section>` : ''}
+${editor && aba === 'regras' ? `<section><h3 style="margin:0 0 6px">Regras do ponto</h3>
 <label class="check-row"><input type="checkbox" id="rp-portal" ${regras.portal === false ? '' : 'checked'}> <span><b>Permitir bater o ponto pelo Portal do Colaborador</b><br><span class="hint">Desmarcado, o ponto só é batido no celular da loja. O Portal continua mostrando o espelho e os comprovantes.</span></span></label>
 <label class="check-row"><input type="checkbox" id="rp-h" ${h.ativo ? 'checked' : ''}> <span><b>Limitar o horário para bater o ponto</b><br><span class="hint">Vale para o Portal e para o celular da loja. Pode passar da meia-noite (ex.: das 22:00 às 06:00).</span></span></label>
 <div class="row" style="gap:8px;align-items:center"><label class="hint" for="rp-i">Das</label><input class="inp" type="time" id="rp-i" value="${escH(h.ini || '06:00')}" style="width:auto"><label class="hint" for="rp-f">às</label><input class="inp" type="time" id="rp-f" value="${escH(h.fim || '23:00')}" style="width:auto"><button class="btn sm" id="rp-ok">Salvar regras</button></div></section>
@@ -175,6 +184,7 @@ ${editor ? `<hr style="border:0;border-top:1px solid var(--line,#E2E1EC);margin:
       size: 'lg',
       foot: `${typeof abrirLeitor66 === 'function' ? '<button class="btn ghost" id="ap-bip">Leitor USB de bipagem</button>' : ''}${typeof imprimirCrachas66 === 'function' && typeof can === 'function' && can('admin', 'rh') ? '<button class="btn ghost" id="ap-cr">Imprimir crachás</button>' : ''}<button class="btn sec" data-close>Fechar</button>`,
       onMount: (m) => {
+        ligarAbas(m);
         const bip = m.querySelector('#ap-bip'); if (bip) bip.onclick = () => { closeModal(); abrirLeitor66('rh'); };
         const cr = m.querySelector('#ap-cr'); if (cr) cr.onclick = () => { closeModal(); imprimirCrachas66(); };
         const achar = (id) => lojas.find((l) => String(l.id) === String(id));
@@ -220,6 +230,100 @@ ${editor ? `<hr style="border:0;border-top:1px solid var(--line,#E2E1EC);margin:
     });
   }
 
+  /* ---------- [30/12] recados para o app e código de emergência ----------
+     Recados (config.nx.recados): da loja aparecem na tela inicial do celular de ponto; de uma pessoa aparecem só no
+     comprovante dela, depois que ela bate. Código de emergência (config.nx.emergencia[loja]): 6 números que o RH gera
+     quando a câmera falha; no app, o gerente digita o código e escolhe a pessoa; a batida vai sem foto e marcada para
+     conferência. O código fica guardado só como hash e vence sozinho; 5 erros no app pedem 2 minutos de espera. */
+  const hojeIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const maisDias = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const brData = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
+  const colabsAtivos = () => ((S.data && S.data.colab) || []).filter((c) => c && c.id && c.status !== 'desligado').sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+  const recadosVivos = () => (cfg().recados || []).filter((r) => r && r.texto && (!r.ate || r.ate >= hojeIso()));
+  const emergVivo = (lojaId) => { const e = (cfg().emergencia || {})[lojaId]; return e && e.ate && new Date(e.ate).getTime() > Date.now() ? e : null; };
+  function paraDe(r) {
+    if (r.colabId) { const c = ((S.data && S.data.colab) || []).find((x) => String(x.id) === String(r.colabId)); return c ? c.nome : 'Pessoa desligada'; }
+    if (r.loja) { const l = lojasCfg().find((x) => String(x.id) === String(r.loja)); return l ? `Loja ${l.nome}` : 'Loja removida'; }
+    return 'Todas as lojas';
+  }
+  async function gerarEmergencia(loja, horas) {
+    const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000, cod = String(n).padStart(6, '0');
+    const h = await sha(`nx-emerg:${String(S.tenant.id).toLowerCase()}:${loja.id}:${cod}`);
+    const ate = new Date(); if (horas === 'dia') ate.setHours(23, 59, 0, 0); else ate.setTime(Date.now() + (+horas) * 36e5);
+    const em = Object.assign({}, cfg().emergencia || {});
+    em[loja.id] = { h, ate: ate.toISOString(), por: (S.user && S.user.nome) || '', em: new Date().toISOString() };
+    const r = await salvarNx({ emergencia: em });
+    if (typeof audit === 'function') audit(`Gerou código de emergência do ponto para a loja ${loja.nome}, válido até ${ate.toLocaleString('pt-BR')}`);
+    return { cod, ate, r };
+  }
+  function pontoExtras(aba) {
+    aba = aba === 'emerg' ? 'emerg' : 'recados';
+    const lojas = lojasCfg(), rec = recadosVivos(), colabs = colabsAtivos();
+    const linhasRec = rec.length ? rec.map((r) => `<div class="row" style="justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,#E2E1EC);align-items:flex-start"><div style="min-width:0"><div style="white-space:pre-wrap">${escH(r.texto)}</div><div class="hint" style="font-size:12.5px">${escH(paraDe(r))}${r.ate ? ` · até ${escH(brData(r.ate))}` : ''}${r.por ? ` · por ${escH(r.por)}` : ''}</div></div><button class="btn ghost sm" data-rc-del="${escH(r.id)}">Tirar</button></div>`).join('') : '<p class="hint">Nenhum recado no ar.</p>';
+    const linhasEm = lojas.map((l) => { const e = emergVivo(l.id); return `<div class="row" style="justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,#E2E1EC);align-items:center;flex-wrap:wrap"><div><b>${escH(l.nome)}</b><div class="hint" style="font-size:12.5px">${e ? `Código ativo até ${escH(new Date(e.ate).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}${e.por ? ` · gerado por ${escH(e.por)}` : ''}` : 'Sem código ativo'}</div></div><div style="display:flex;gap:6px">${e ? `<button class="btn ghost sm" data-em-del="${escH(l.id)}">Cancelar o código</button>` : `<button class="btn sm" data-em-novo="${escH(l.id)}">Gerar código</button>`}</div></div>`; }).join('');
+    modal('Celular de ponto', `${abasHtml(aba)}${aba === 'recados' ? `<section><h3 style="margin:0 0 6px">Recados no celular de ponto</h3>
+<p class="hint" style="margin-top:0">Recado para a loja aparece na tela do app. Recado para uma pessoa aparece só no comprovante dela, logo depois que ela bate. A tela da loja é vista por todos: não escreva assunto pessoal ou de saúde.</p>
+${linhasRec}
+<div class="fld" style="margin-top:10px"><label for="rc-t">Novo recado (até 200 letras)</label><textarea class="inp" id="rc-t" maxlength="200" rows="2"></textarea></div>
+<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end"><div class="fld" style="flex:1;min-width:180px"><label for="rc-p">Para</label><select class="inp" id="rc-p"><option value="">Todas as lojas</option>${lojas.map((l) => `<option value="l:${escH(l.id)}">Loja ${escH(l.nome)}</option>`).join('')}<optgroup label="Uma pessoa">${colabs.map((c) => `<option value="c:${escH(c.id)}">${escH(c.nome)}</option>`).join('')}</optgroup></select></div>
+<div class="fld"><label for="rc-a">Até</label><input class="inp" id="rc-a" type="date" value="${maisDias(7)}" min="${hojeIso()}"></div><button class="btn" id="rc-ok">Pôr no ar</button></div></section>` : `<section><h3 style="margin:0 0 6px">Código de emergência</h3>
+<p class="hint" style="margin-top:0">Para quando a câmera do celular da loja não funcionar. O gerente toca em "Câmera com problema?", digita o código e escolhe a pessoa. A batida fica sem foto e marcada para conferência do RH. O código vence sozinho.</p>
+<div class="row" style="gap:8px;align-items:center;margin-bottom:6px"><label class="hint" for="em-v">Validade do código</label><select class="inp" id="em-v" style="width:auto"><option value="4">4 horas</option><option value="dia" selected>Até o fim do dia</option><option value="12">12 horas</option></select></div>
+${lojas.length ? linhasEm : '<p class="hint">Nenhuma loja cadastrada.</p>'}</section>`}`, {
+      size: 'lg', foot: '<button class="btn sec" data-close>Fechar</button>',
+      onMount: (m) => {
+        ligarAbas(m);
+        const ok = m.querySelector('#rc-ok');
+        if (ok) ok.onclick = async () => {
+          const texto = m.querySelector('#rc-t').value.trim().replace(/\s+\n/g, '\n').slice(0, 200), para = m.querySelector('#rc-p').value, ate = m.querySelector('#rc-a').value;
+          if (!texto) return toast('Escreva o recado.', true);
+          if (!ate || ate < hojeIso()) return toast('Escolha até quando o recado fica no ar.', true);
+          const r = { id: novoCodigo().toLowerCase(), texto, ate, ini: hojeIso(), em: new Date().toISOString(), por: (S.user && S.user.nome) || '' };
+          if (para.startsWith('l:')) r.loja = para.slice(2); else if (para.startsWith('c:')) r.colabId = para.slice(2);
+          ok.disabled = true;
+          try {
+            const res = await salvarNx({ recados: recadosVivos().concat(r).slice(-40) });
+            if (typeof audit === 'function') audit(`Pôs recado no celular de ponto (${paraDe(r)})`);
+            toast(msgSalvo(res, 'Recado no ar.')); closeModal(); appPonto(aba);
+          } catch (e) { ok.disabled = false; toast(msgErro(e), true); }
+        };
+        m.querySelectorAll('[data-rc-del]').forEach((b) => { b.onclick = async () => {
+          try { const res = await salvarNx({ recados: recadosVivos().filter((r) => r.id !== b.dataset.rcDel) }); if (typeof audit === 'function') audit('Tirou recado do celular de ponto'); toast(msgSalvo(res, 'Recado retirado.')); closeModal(); appPonto(aba); }
+          catch (e) { toast(msgErro(e), true); }
+        }; });
+        m.querySelectorAll('[data-em-novo]').forEach((b) => { b.onclick = async () => {
+          const l = lojas.find((x) => String(x.id) === b.dataset.emNovo); if (!l) return;
+          b.disabled = true;
+          try {
+            const g = await gerarEmergencia(l, m.querySelector('#em-v').value);
+            closeModal();
+            modal(`Código de emergência · ${escH(l.nome)}`, `<p style="margin-top:0">Passe este código ao gerente da loja:</p><div style="font-family:monospace;font-size:34px;letter-spacing:8px;font-weight:700;text-align:center;margin:10px 0">${escH(g.cod)}</div><p class="hint">Vale até ${escH(g.ate.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}. Depois de fechar, o código não aparece mais aqui. ${g.r === 'fila' ? 'Sem internet agora: o código passa a valer quando a conexão voltar.' : ''}</p>`, { size: 'sm', foot: '<button class="btn" id="em-f">Fechar</button>', onMount: (mm) => { mm.querySelector('#em-f').onclick = () => { closeModal(); appPonto(aba); }; } });
+          } catch (e) { b.disabled = false; toast(msgErro(e), true); }
+        }; });
+        m.querySelectorAll('[data-em-del]').forEach((b) => { b.onclick = async () => {
+          const l = lojas.find((x) => String(x.id) === b.dataset.emDel); if (!l) return;
+          try { const em = Object.assign({}, cfg().emergencia || {}); delete em[l.id]; const res = await salvarNx({ emergencia: em }); if (typeof audit === 'function') audit(`Cancelou o código de emergência do ponto da loja ${l.nome}`); toast(msgSalvo(res, 'Código cancelado.')); closeModal(); appPonto(aba); }
+          catch (e) { toast(msgErro(e), true); }
+        }; });
+      },
+    });
+  }
+
+  /* item próprio no menu (EQUIPE, depois do Ponto Biométrico): abre o modal sem trocar de tela */
+  try {
+    if (typeof NAV !== 'undefined' && Array.isArray(NAV) && !NAV.some((x) => x[0] === 'celponto')) {
+      const i = NAV.findIndex((x) => x[0] === 'bio');
+      NAV.splice(i >= 0 ? i + 1 : NAV.length, 0, ['celponto', 'Celular de ponto', typeof R_EQ !== 'undefined' ? R_EQ : ['admin', 'rh', 'gestor'], 'EQUIPE']);
+      if (typeof ICO !== 'undefined' && !ICO.celponto) ICO.celponto = '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/><circle cx="12" cy="10" r="3"/><path d="M9.5 14.5c.7-.6 1.5-.9 2.5-.9s1.8.3 2.5.9"/>';
+    }
+    if (typeof go === 'function' && !go.__celponto) {
+      const ir = go;
+      go = function (v) { if (v === 'celponto') { setTimeout(() => appPonto(), 0); return; } return ir.apply(this, arguments); };
+      go.__celponto = true;
+    }
+  } catch (x) { /* sem menu: o botão Celular de ponto do Cartão Ponto continua abrindo */ }
+
   window.nxAppPonto = appPonto;
+  window.nxPontoExtras = pontoExtras;
   window.nxTotemTablet = { ligado: () => false, ligar: () => {}, hash };
 })();

@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-30-rh-recados-e-codigo-de-emergencia",
+   "em": "2026-12-30T02:08:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Celular de ponto com menu próprio, recados e código de emergência",
+   "texto": "O Celular de ponto agora tem item próprio no menu (Equipe) e abre um modal com abas: Lojas e acesso, Regras e senha, Recados e Código de emergência. Em Recados, o RH põe recados que aparecem na tela do app da loja ou só no comprovante de uma pessoa. Se a câmera do celular da loja falhar, o RH gera um código de 6 números com validade; o gerente digita o código, escolhe a pessoa e a batida fica marcada para conferência."
+  },
+  {
    "id": "auto-2026-12-30-rh-app-de-ponto-batida-em",
    "em": "2026-12-30T02:00:00-03:00",
    "tag": "novidade",

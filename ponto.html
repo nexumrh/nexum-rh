@@ -40,6 +40,9 @@ button,input{font:inherit;color:inherit}
 .nx-acoes.nx-off .nx-grande{opacity:.35;filter:grayscale(1)}
 .nx-fora{margin:10px 0 4px;padding:12px 14px;border:1px solid rgba(255,138,138,.35);border-radius:14px;color:#ffc9c9;text-align:center;font-size:14.5px}.nx-fora p{margin:0 0 10px}
 .nx-dsc{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer}.nx-dsc-h{font-size:22vw;font-weight:800;color:#3d4a6b;letter-spacing:2px}.nx-dsc-t{color:#56617f;font-size:15px}
+.nx-recs{width:100%;max-width:520px;display:flex;flex-direction:column;gap:6px}.nx-recs p{margin:0;display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(127,176,255,.35);border-radius:12px;background:rgba(127,176,255,.08);font-size:14.5px;text-align:left}.nx-recs svg{flex:none;margin-top:2px;color:#7FB0FF}
+.nx-recado{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:rgba(127,176,255,.12);color:#cfe0ff;font-size:14.5px;text-align:left}
+.nx-busca{margin:8px 0 4px}.nx-pessoas{max-height:46vh;overflow:auto}
 .nx-niver{margin:0 0 6px;color:#ffd166;font-weight:700;font-size:18px}
 .nx-link{background:none;border:0;padding:0;color:#7FB0FF;text-decoration:underline;font:inherit;cursor:pointer}
 .nx-passos{margin:8px 0 12px;padding-left:20px;line-height:1.55;text-align:left;font-size:14.5px}
@@ -153,7 +156,7 @@ window.BIO=BIO;
     rosto: '<circle cx="12" cy="10" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/>',
     qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
     pino: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-    engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    recado: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', chave: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/>', engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     ok: '<path d="M5 12l4 4 10-10"/>',
     alerta: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/>',
     voltar: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
@@ -450,15 +453,16 @@ window.BIO=BIO;
 <button class="nx-chip warn" id="nx-local" type="button"></button>
 <div class="nx-acoes"><button class="nx-grande" id="nx-rosto">${ico('rosto', 40)}<b>Bater pelo rosto</b><span>Olhe para a câmera</span></button>
 <button class="nx-grande sec" id="nx-qr">${ico('qr', 40)}<b>Ler a carteirinha</b><span>QR do Portal ou crachá</span></button></div>
-<div id="nx-aviso"></div>${avisoFila()}
+<div id="nx-aviso"></div>${avisoFila()}${recadosLoja()}
 ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho</h2><ul>${recentes.map((r) => `<li><b>${esc(r.nome)}</b><span>${esc(r.rot)} · ${esc(r.h)}</span></li>`).join('')}</ul></section>` : ''}
-<p class="nx-rodape">Hora oficial do servidor NEXUM · ${fuso() === 'America/Sao_Paulo' ? 'horário de Brasília' : esc(fuso().split('/').pop().replace(/_/g, ' '))}</p></main>`;
+${emergenciaAtiva() ? '<button class="nx-link" id="nx-em" type="button">Câmera com problema? Usar o código de emergência</button>' : ''}<p class="nx-rodape">Hora oficial do servidor NEXUM · ${fuso() === 'America/Sao_Paulo' ? 'horário de Brasília' : esc(fuso().split('/').pop().replace(/_/g, ' '))}</p></main>`;
     const tic = () => { const d = agora(), o = partes(d); const h = $('#nx-h'); if (!h) return clearInterval(relogioT); h.textContent = o ? `${o.hour}:${o.minute}:${o.second}` : d.toLocaleTimeString('pt-BR'); const dt = d.toLocaleDateString('pt-BR', { timeZone: fuso(), weekday: 'long', day: 'numeric', month: 'long' }); $('#nx-d').textContent = dt.charAt(0).toUpperCase() + dt.slice(1); };
     clearInterval(relogioT); tic(); relogioT = setInterval(tic, 1000);
     $('#nx-rosto').onclick = () => bater('rosto');
     $('#nx-qr').onclick = () => bater('qr');
     $('#nx-aj').onclick = ajustes;
     $('#nx-local').onclick = () => permitirLocal();
+    if ($('#nx-em')) $('#nx-em').onclick = () => bater('emergencia');
     pintarLocal(); vigiarGeo(); avisos(); setTimeout(enviarFila, 1500); descanso();
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { /* sem wake lock */ }
   }
@@ -548,13 +552,13 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     try {
       const fh = foraDoHorario();
       if (fh) { aviso('bad', 'Fora do horário do ponto', fh); falar('Fora do horário do ponto.'); return; }
-      const btn = $(tipo === 'rosto' ? '#nx-rosto' : '#nx-qr'); if (btn) btn.classList.add('esp');
+      const btn = $(tipo === 'rosto' ? '#nx-rosto' : tipo === 'qr' ? '#nx-qr' : '#nx-em'); if (btn) btn.classList.add('esp');
       // 1) localização do aparelho, antes de tudo
       const loc = await conferirLocal();
       pintarLocal();
       if (btn) btn.classList.remove('esp');
       if (!loc.ok) { aviso('bad', 'Ponto não registrado', loc.msg); falar('Ponto não registrado. ' + (loc.estado === 'fora' ? 'Este aparelho está fora da loja.' : 'Confira a localização.')); return; }
-      if (tipo === 'rosto') await porRosto(loc); else await porQR(loc);
+      if (tipo === 'rosto') await porRosto(loc); else if (tipo === 'emergencia') await porEmergencia(loc); else await porQR(loc);
     } catch (e) { console.error(e); aviso('bad', 'Erro', (e && e.message) || String(e)); }
     finally { A.ocupado = false; }
   }
@@ -663,6 +667,67 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     if (!cam.fechado) { cam.fechar(); aviso('bad', 'Nenhum código lido', 'Aproxime a carteirinha da câmera, com o brilho da tela do celular no máximo, e tente de novo.'); }
   }
 
+  // [30/12] recados do RH (config.nx.recados): da loja na tela inicial; da pessoa no comprovante
+  function recadosAtivos() {
+    const hoje = diaIso(agora());
+    return ((A.cfg.nx || {}).recados || []).filter((r) => r && r.texto && (!r.ate || r.ate >= hoje) && (!r.ini || r.ini <= hoje));
+  }
+  function recadosLoja() {
+    const l = lojaAtual(); if (!l) return '';
+    const v = recadosAtivos().filter((r) => !r.colabId && (!r.loja || String(r.loja) === String(l.id))).slice(0, 3);
+    return v.length ? `<section class="nx-recs" aria-label="Recados do RH">${v.map((r) => `<p>${ico('recado', 16)}<span>${esc(r.texto)}</span></p>`).join('')}</section>` : '';
+  }
+  function recadosPessoa(id) { return recadosAtivos().filter((r) => r.colabId && String(r.colabId) === String(id)).slice(0, 2).map((r) => r.texto); }
+
+  // [30/12] código de emergência (config.nx.emergencia[loja]): o RH gera quando a câmera falha; a batida vai para revisão
+  function emergenciaAtiva() {
+    const l = lojaAtual(), e = l && ((A.cfg.nx || {}).emergencia || {})[l.id];
+    return e && e.h && e.ate && new Date(e.ate).getTime() > agora().getTime() ? e : null;
+  }
+  function pedirCodigoEmergencia(e, l) {
+    return new Promise((res) => {
+      const d = document.createElement('div'); d.className = 'nx-ov'; d.setAttribute('role', 'dialog');
+      d.innerHTML = `<form class="nx-card" id="nx-ef"><div class="nx-ic warn">${ico('chave', 30)}</div><h1>Código de emergência</h1><p class="nx-hint">Peça ao RH o código de 6 números. Use só quando o rosto e a carteirinha não funcionarem. A batida vai para a conferência do RH.</p><input id="nx-ec" inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="nx-pin" aria-label="Código de emergência"><p class="nx-err" id="nx-ee" role="alert"></p><div class="nx-linha"><button type="button" class="nx-btn sec" id="nx-ev">Voltar</button><button class="nx-btn" type="submit">Continuar</button></div></form>`;
+      document.body.appendChild(d); $('#nx-ec', d).focus();
+      $('#nx-ev', d).onclick = () => { d.remove(); res(false); };
+      $('#nx-ef', d).onsubmit = async (ev) => {
+        ev.preventDefault();
+        const t = ler('nxp:emt', { n: 0, ate: 0 });
+        if (t.ate && Date.now() < t.ate) { $('#nx-ee', d).textContent = `Muitas tentativas. Espere ${Math.ceil((t.ate - Date.now()) / 1000)} segundos.`; return; }
+        const v = $('#nx-ec', d).value.replace(/\D/g, '');
+        if ((await sha(`nx-emerg:${String(A.tid).toLowerCase()}:${l.id}:${v}`)) === e.h) { gravar('nxp:emt', { n: 0, ate: 0 }); d.remove(); return res(true); }
+        const n = (t.n || 0) + 1; gravar('nxp:emt', n >= 5 ? { n: 0, ate: Date.now() + 120000 } : { n, ate: 0 });
+        $('#nx-ec', d).value = ''; $('#nx-ee', d).textContent = n >= 5 ? 'Código errado. Espere 2 minutos e confira o código com o RH.' : 'Código errado ou vencido.';
+      };
+    });
+  }
+  function escolherPessoa(l) {
+    return new Promise((res) => {
+      const todos = A.colab.filter((c) => c && c.id && c.status !== 'desligado' && c.status !== 'admissao');
+      const daLoja = todos.filter((c) => c.loja && String(c.loja) === String(l.id));
+      const base = (daLoja.length ? daLoja : todos).slice().sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+      const d = document.createElement('div'); d.className = 'nx-ov'; d.setAttribute('role', 'dialog');
+      d.innerHTML = `<div class="nx-card"><h1>Quem vai bater o ponto?</h1><input class="nx-busca" id="nx-eb" placeholder="Digite o nome" autocomplete="off" aria-label="Buscar pelo nome"><div class="nx-lista nx-pessoas" id="nx-el"></div><button class="nx-btn sec" type="button" id="nx-ex">Cancelar</button></div>`;
+      document.body.appendChild(d);
+      const pintar = () => {
+        const q = $('#nx-eb', d).value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        const v = base.filter((c) => !q || String(c.nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(q)).slice(0, 40);
+        $('#nx-el', d).innerHTML = v.length ? v.map((c) => `<button class="nx-opcao" type="button" data-p="${esc(c.id)}"><b>${esc(c.nome)}</b></button>`).join('') : '<p class="nx-hint">Ninguém com esse nome.</p>';
+        d.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { d.remove(); res(base.find((c) => String(c.id) === b.dataset.p)); }; });
+      };
+      $('#nx-eb', d).oninput = pintar; pintar(); $('#nx-eb', d).focus();
+      $('#nx-ex', d).onclick = () => { d.remove(); res(null); };
+    });
+  }
+  async function porEmergencia(loc) {
+    const l = lojaAtual(), e = emergenciaAtiva();
+    if (!l || !e) return aviso('bad', 'Sem código de emergência', 'O RH não liberou um código de emergência para esta loja agora. Peça ao RH (menu Celular de ponto, aba Código de emergência).');
+    if (!(await pedirCodigoEmergencia(e, l))) return;
+    const c = await escolherPessoa(l); if (!c) return;
+    const ev = { origem: 'totem', via: 'loja', metodo: 'emergencia', aparelho: 'Celular de ponto · ' + loc.cerca.loja, loja: loc.cerca.loja, foto: '', semFoto: true, geo: loc.geo, cerca: loc.cerca, por: (A.perfil && A.perfil.nome) || '', emergencia: { codigoDe: e.por || '', ate: e.ate }, revisao: 'Batida com código de emergência (sem rosto e sem carteirinha)' };
+    return concluir({ fechar() { } }, c, ev, '');
+  }
+
   // [30/12] batida em dobro: a mesma pessoa de novo em menos de 5 minutos precisa confirmar
   function perguntarDobro(nome, h) {
     return new Promise((res) => {
@@ -769,12 +834,12 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     const emp = (A.cfg.empresa || {}).nome || (A.tenant && A.tenant.nome) || '';
     const [y, mo, da] = r.dia.split('-');
     const d = document.createElement('div'); d.className = 'nx-ov nx-recibo'; d.setAttribute('role', 'status');
-    d.innerHTML = `<div class="nx-card ok"><div class="nx-ic ok">${ico('ok', 30)}</div>${foto ? `<img class="nx-foto" src="${foto}" alt="">` : ''}${(() => { const n = String(c.nascimento || c.nasc || ''); return n.length >= 10 && n.slice(5, 10) === r.dia.slice(5, 10) ? `<p class="nx-niver">Feliz aniversário, ${esc(primeiro(c.nome))}!</p>` : ''; })()}<h1>${esc(c.nome)}</h1><div class="nx-rh">${esc(r.h)}</div><div class="nx-rt">${esc(rot)} · ${da}/${mo}/${y}</div>
-<dl><div><dt>Empresa</dt><dd>${esc(emp)}</dd></div><div><dt>Local</dt><dd>${esc(ev.loja || '')}</dd></div><div><dt>Forma</dt><dd>${ev.metodo === 'rosto' ? 'Reconhecimento facial' : ev.cracha === 'impresso' ? 'Crachá' : 'Carteirinha digital'}</dd></div><div><dt>Autenticação</dt><dd class="nx-mono">${esc(aut)}</dd></div></dl>
-<p class="nx-hint">O comprovante fica no Portal do Colaborador (Ponto).</p></div>`;
+    d.innerHTML = `<div class="nx-card ok"><div class="nx-ic ok">${ico('ok', 30)}</div>${foto ? `<img class="nx-foto" src="${foto}" alt="">` : ''}${(() => { const n = String(c.nascimento || c.nasc || ''), md = c.niver || (n.length >= 10 ? n.slice(5, 10) : ''); return md && md === r.dia.slice(5, 10) ? `<p class="nx-niver">Feliz aniversário, ${esc(primeiro(c.nome))}!</p>` : ''; })()}<h1>${esc(c.nome)}</h1><div class="nx-rh">${esc(r.h)}</div><div class="nx-rt">${esc(rot)} · ${da}/${mo}/${y}</div>
+<dl><div><dt>Empresa</dt><dd>${esc(emp)}</dd></div><div><dt>Local</dt><dd>${esc(ev.loja || '')}</dd></div><div><dt>Forma</dt><dd>${ev.metodo === 'rosto' ? 'Reconhecimento facial' : ev.metodo === 'emergencia' ? 'Código de emergência' : ev.cracha === 'impresso' ? 'Crachá' : 'Carteirinha digital'}</dd></div><div><dt>Autenticação</dt><dd class="nx-mono">${esc(aut)}</dd></div></dl>
+${recadosPessoa(c.id).map((t) => `<p class="nx-recado">${ico('recado', 16)} ${esc(t)}</p>`).join('')}<p class="nx-hint">O comprovante fica no Portal do Colaborador (Ponto).</p></div>`;
     document.body.appendChild(d);
     d.onclick = () => d.remove();
-    setTimeout(() => d.remove(), 6500);
+    setTimeout(() => d.remove(), recadosPessoa(c.id).length ? 10000 : 6500);
     telaInicio();
   }
   async function avisarPortal(c, r, rot, loja) {
