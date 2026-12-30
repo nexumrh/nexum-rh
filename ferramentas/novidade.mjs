@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const ARQ = join(dirname(fileURLToPath(import.meta.url)), '..', 'novidades.json');
-const SISTEMAS = ['rh', 'portal', 'recrutamento'], TAGS = ['novidade', 'melhoria', 'correcao'], PLANOS = ['essencial', 'profissional', 'empresa'];
+const SISTEMAS = ['rh', 'portal', 'recrutamento'], TAGS = ['novidade', 'melhoria', 'correcao'], PLANOS = ['essencial', 'profissional', 'empresa', 'pontolite', 'rhlite'];
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
 const INTERNO = /\b(commit|\.js\b|\.html\b|firestore|tenants\/|Painel do Dono|NEX dono|Equipe da NEXUM|Chat da equipe|Pedidos da equipe)/i;
 
