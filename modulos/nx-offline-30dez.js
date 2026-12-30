@@ -22,14 +22,15 @@
     return /client is offline|offline|network|failed to fetch|load failed|internet/i.test(m);
   };
 
-  /* Liga o cache do Firestore no aparelho. Precisa ser chamado logo depois de firestore(), antes de qualquer leitura. */
+  /* Liga o cache do Firestore no aparelho. Precisa ser chamado logo depois de firestore(), antes de qualquer leitura.
+     Uma aba só (synchronizeTabs: false): o modo de várias abas falha mais no iPhone. Uma segunda aba aberta funciona só com a memória. */
   N.ativarCache = function (db) {
     if (!db) return;
     N.db = db;
     try {
       if (typeof db.enablePersistence === 'function') {
-        N.persistencia = db.enablePersistence({ synchronizeTabs: true }).then(function () { return true; }).catch(function (e) {
-          /* failed-precondition: já ligado em outra parte; unimplemented: navegador sem suporte (ex.: aba anônima) */
+        N.persistencia = db.enablePersistence({ synchronizeTabs: false }).then(function () { return true; }).catch(function (e) {
+          /* failed-precondition: o sistema já está aberto em outra aba (esta usa só a memória); unimplemented: navegador sem suporte */
           console.warn('[NEXUM] cache sem internet:', e && e.code);
           return false;
         });
@@ -53,20 +54,30 @@
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PFX + (p || '')) === 0) localStorage.removeItem(k); }); } catch (e) { /* segue */ }
   };
 
-  /* Ao sair: apaga os dados guardados no aparelho (LGPD), mas só se não houver nada esperando para subir.
-     Sem internet ou com gravação pendente, mantém o cache para não perder nada (ex.: um ponto batido sem internet).
-     podeLimpar(): confere na hora se ninguém entrou de novo nesse meio tempo. reabrir(): cria o banco de novo depois. */
-  N.limparAoSair = function (podeLimpar, reabrir) {
-    var db = N.db;
-    if (!db || N.offline() || typeof db.clearPersistence !== 'function') return Promise.resolve(false);
-    var espera = typeof db.waitForPendingWrites === 'function' ? db.waitForPendingWrites() : Promise.resolve();
-    return Promise.race([espera.then(function () { return true; }), new Promise(function (r) { setTimeout(function () { r(false); }, 6000); })])
-      .then(function (ok) {
-        if (!ok || N.db !== db || (podeLimpar && !podeLimpar())) return false;
-        return db.terminate().then(function () { return db.clearPersistence().catch(function () { /* outra aba aberta: o cache fica */ }); })
-          .then(function () { if (reabrir) reabrir(); return true; });
-      }).catch(function (e) { console.warn('[NEXUM] limpar cache ao sair:', e); return false; });
+  /* O banco do aparelho quebrou? Acontece no iPhone quando o sistema fecha o armazenamento do navegador com a página
+     em segundo plano: o Firebase passa a responder "client has already been terminated" em toda leitura e gravação.
+     Nesse caso recarrega a página uma vez (no máximo a cada 30 s), que reabre o banco; nada guardado se perde. */
+  N.quebrado = function (e) {
+    var m = String((e && (e.message || e.reason)) || e || '');
+    return /client has already been terminated|Indexed ?Database server lost|IndexedDB.*(closed|failed)|INTERNAL ASSERTION FAILED/i.test(m);
   };
+  N.recuperar = function () {
+    try {
+      var k = 'nexum:off:recarregou', t = Number(sessionStorage.getItem(k)) || 0;
+      if (Date.now() - t < 30000) return false;
+      sessionStorage.setItem(k, String(Date.now()));
+    } catch (e) { /* segue */ }
+    setTimeout(function () { location.reload(); }, 1500);
+    return true;
+  };
+  window.addEventListener('unhandledrejection', function (ev) { if (N.quebrado(ev && ev.reason)) N.recuperar(); });
+  window.addEventListener('error', function (ev) { if (N.quebrado(ev && (ev.error || ev.message))) N.recuperar(); });
+  /* Confere de tempos em tempos e ao voltar para a tela se o banco foi encerrado (o Firebase encerra sozinho, por
+     exemplo, quando o armazenamento do aparelho é apagado ou trocado por outra aba). Se foi, recarrega. */
+  function conferir() { try { var d = N.db && N.db._delegate; if (d && d._terminated === true) N.recuperar(); } catch (e) { /* segue */ } }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) conferir(); });
+  setInterval(conferir, 30000);
+  N.MSG_QUEBRADO = 'O sistema perdeu a ligação com o banco deste aparelho e vai recarregar sozinho. Depois é só tentar de novo.';
 
   /* Mensagem para quem tenta entrar pela primeira vez sem internet. */
   N.MSG_PRIMEIRA = 'Sem internet. Para entrar pela primeira vez neste aparelho é preciso estar conectado. Depois disso, quem já entrou continua com acesso sem internet.';
