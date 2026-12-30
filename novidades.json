@@ -2,6 +2,36 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-30-portal-chat-da-olivia-mais-limpo",
+   "em": "2026-12-30T01:41:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Chat da OLIVIA mais limpo",
+   "texto": "Depois de cada resposta da OLIVIA aparece só a pergunta Essa resposta ajudou?. O menu de assuntos aparece se você tocar em Não ajudou, e a conversa para no começo da resposta para ficar fácil de ler."
+  },
+  {
+   "id": "auto-2026-12-30-rh-suporte-com-a-olivia-mais",
+   "em": "2026-12-30T01:41:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Suporte com a OLIVIA mais limpo",
+   "texto": "Depois de cada resposta da OLIVIA aparece só a pergunta Essa resposta ajudou?. As outras formas de ajuda aparecem se você tocar em Não ajudou, e a conversa para no começo da resposta."
+  },
+  {
+   "id": "auto-2026-12-30-recrutamento-chat-da-oly-mais-limpo",
+   "em": "2026-12-30T01:41:00-03:00",
+   "tag": "melhoria",
+   "sistemas": [
+    "recrutamento"
+   ],
+   "titulo": "Chat da OLY mais limpo",
+   "texto": "Depois de cada resposta da OLY aparece só a pergunta Essa resposta ajudou?. O menu de assuntos aparece se você tocar em Não ajudou, e a conversa para no começo da resposta."
+  },
+  {
    "id": "auto-2026-12-30-rh-rh-e-portal-funcionam-sem",
    "em": "2026-12-30T01:29:00-03:00",
    "tag": "novidade",
