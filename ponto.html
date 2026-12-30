@@ -37,6 +37,10 @@ button,input{font:inherit;color:inherit}
 .nx-card input{background:#0b1a3c;border:1px solid var(--ln);border-radius:10px;padding:12px;font-size:16px;width:100%}
 .nx-card input:focus{outline:2px solid var(--ac);outline-offset:1px}
 .nx-hint{font-size:13px;color:var(--mu)}
+.nx-acoes.nx-off .nx-grande{opacity:.35;filter:grayscale(1)}
+.nx-fora{margin:10px 0 4px;padding:12px 14px;border:1px solid rgba(255,138,138,.35);border-radius:14px;color:#ffc9c9;text-align:center;font-size:14.5px}.nx-fora p{margin:0 0 10px}
+.nx-link{background:none;border:0;padding:0;color:#7FB0FF;text-decoration:underline;font:inherit;cursor:pointer}
+.nx-passos{margin:8px 0 12px;padding-left:20px;line-height:1.55;text-align:left;font-size:14.5px}
 .nx-err{color:#ff8a8a;font-size:14px;min-height:1em}
 .nx-btn{background:var(--ac);border:0;border-radius:12px;padding:13px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;width:100%}
 .nx-btn.sec{background:transparent;border:1px solid var(--ln)}
@@ -49,6 +53,7 @@ button,input{font:inherit;color:inherit}
 @keyframes gira{to{transform:rotate(360deg)}}
 .nx-ic{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 4px}
 .nx-ic.ok{background:rgba(24,160,88,.18);color:#4ee08f}.nx-ic.bad{background:rgba(214,69,69,.18);color:#ff8a8a}
+.nx-ic.warn{background:rgba(255,209,102,.16);color:#ffd166}.nx-card.warn{border-color:rgba(255,209,102,.4)}
 .nx-txt{max-width:420px}
 .nx-inicio{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px 16px 12px;gap:12px}
 .nx-hora{font-size:clamp(52px,17vw,88px);font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1}
@@ -119,7 +124,7 @@ window.BIO=BIO;
   const FIREBASE_CONFIG = { apiKey: 'AIzaSyDdcLJdO2qnmiGsR1EsKFu-uJfs4FRNvA4', authDomain: 'nexum-30044.firebaseapp.com', projectId: 'nexum-30044', storageBucket: 'nexum-30044.firebasestorage.app', messagingSenderId: '988792881104', appId: '1:988792881104:web:c0517c2b62b6e9f14603d5' };
   const SERVIDOR = 'https://nexumrh.wevellenerrera21.workers.dev';
   const DEMO = location.hash === '#demo';
-  const CH = { loja: 'nxp:loja', recentes: 'nxp:recentes', camera: 'nxp:camera', fila: 'nxp:fila' };
+  const CH = { loja: 'nxp:loja', recentes: 'nxp:recentes', camera: 'nxp:camera', fila: 'nxp:fila', acesso: 'nxp:acesso', tent: 'nxp:tent' };
   const ROT = ['Entrada', 'Saída para o intervalo', 'Volta do intervalo', 'Saída'];
   const A = { tid: null, perfil: null, tenant: null, cfg: {}, colab: [], faces: [], unsubs: [], geo: null, geoErr: '', geoWatch: null, ocupado: false, dif: null, difEm: 0, cracha: false, backend: '' };
   window.__NXP = A; // usado pelos testes
@@ -226,14 +231,70 @@ window.BIO=BIO;
     const raio = Math.max(30, +lj.raio || 150), d = distM(g, { lat: +lj.lat, lng: +lj.lng }), acc = Math.round(g.acc || 0);
     const cerca = { loja: lj.nome, dist: Math.round(d), dentro: false, raio };
     if (acc > 400) return { ok: false, estado: 'impreciso', msg: `A localização está imprecisa agora (margem de ${fmtDist(acc)}). Ligue o GPS no modo de alta precisão e o Wi-Fi, e tente de novo.`, cerca, d, acc };
-    if (d > raio + Math.min(acc, 100)) return { ok: false, estado: 'fora', msg: `Este aparelho está a ${fmtDist(d)} da ${lj.nome}. O ponto só pode ser batido dentro da loja.`, cerca, d, acc };
+    if (d > raio + Math.min(acc, 100)) {
+      // [30/12] leitura imprecisa que ainda pode estar dentro da loja: não acusa "fora", pede para tentar de novo
+      if (d - acc <= raio) return { ok: false, estado: 'impreciso', msg: `A localização ainda não está precisa (margem de ${fmtDist(acc)}), por isso não deu para confirmar que o aparelho está na ${lj.nome}. Espere alguns segundos perto da porta ou de uma janela e tente de novo.`, cerca, d, acc };
+      return { ok: false, estado: 'fora', msg: `Este aparelho está a ${fmtDist(d)} da ${lj.nome} (margem do GPS de ${fmtDist(acc)}). O ponto só pode ser batido dentro da loja. Se o aparelho está na loja, peça ao RH para conferir o local marcado da loja em Configurações > Lojas.`, cerca, d, acc };
+    }
     cerca.dentro = true;
     return { ok: true, estado: 'ok', geo: { lat: +g.lat.toFixed(6), lng: +g.lng.toFixed(6), acc }, cerca, d, acc };
   }
+  // [30/12] junta leituras por alguns segundos e fica com a mais precisa (o GPS melhora nos primeiros segundos)
+  function melhorGeo(ms) {
+    return new Promise((res) => {
+      if (!navigator.geolocation) { A.geoErr = 'sem'; return res(null); }
+      let melhor = null, id = null, acabou = false;
+      const fim = () => { if (acabou) return; acabou = true; clearTimeout(t); try { if (id != null) navigator.geolocation.clearWatch(id); } catch (e) { /* segue */ } res(melhor); };
+      const t = setTimeout(fim, ms);
+      try {
+        id = navigator.geolocation.watchPosition((p) => {
+          const g = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0), ts: Date.now() };
+          A.geoErr = ''; if (!melhor || g.acc < melhor.acc) melhor = g; A.geo = melhor;
+          if (g.acc <= 25) fim();
+        }, (e) => { A.geoErr = e && e.code === 1 ? 'negado' : 'falhou'; if (e && e.code === 1) fim(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: ms });
+      } catch (e) { A.geoErr = 'falhou'; fim(); }
+    });
+  }
   async function conferirLocal() {
     let g = A.geo;
-    if (!g || Date.now() - g.ts > 60000 || g.acc > 100) g = (await pegarGeo(12000)) || (g && Date.now() - g.ts < 180000 ? g : null);
-    return avaliarLocal(g);
+    if (!g || Date.now() - g.ts > 60000 || g.acc > 50) g = (await melhorGeo(8000)) || (g && Date.now() - g.ts < 180000 ? g : null);
+    let r = avaliarLocal(g);
+    if (!r.ok && g && g.acc > 25 && (r.estado === 'fora' || r.estado === 'impreciso')) {
+      const g2 = await melhorGeo(6000); // segunda tentativa antes de recusar
+      if (g2 && g2.acc < g.acc) r = avaliarLocal(g2);
+    }
+    return r;
+  }
+  // [30/12] "toque para permitir": pede a localização de novo e, se o aparelho continuar bloqueando, mostra como liberar
+  async function permitirLocal() {
+    try { if (A.geoWatch != null) navigator.geolocation.clearWatch(A.geoWatch); } catch (e) { /* segue */ }
+    A.geoWatch = null; A.geoErr = ''; pintarLocal();
+    const g = await melhorGeo(12000);
+    vigiarGeo(); pintarLocal();
+    if (!g && A.geoErr === 'negado') ajudaLocal();
+    else if (!g) aviso('bad', 'Localização não encontrada', 'Confira se a localização do celular está ligada e tente de novo perto da porta ou de uma janela.');
+  }
+  function ajudaLocal() {
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const passos = ios
+      ? ['Abra os <b>Ajustes</b> do iPhone > <b>Privacidade e Segurança</b> > <b>Serviços de Localização</b> e deixe ligado.', 'Na mesma tela, toque em <b>Sites do Safari</b> e escolha <b>Ao Usar o App</b>.', 'Ainda nos Ajustes, abra <b>Apps</b> > <b>Safari</b> > <b>Localização</b> e escolha <b>Perguntar</b> ou <b>Permitir</b>.', 'Volte aqui e toque em <b>Tentar de novo</b>. Quando o aparelho perguntar, toque em <b>Permitir</b>.']
+      : ['Toque nos três pontinhos ou no cadeado ao lado do endereço e abra <b>Permissões</b> (ou <b>Configurações do site</b>).', 'Em <b>Localização</b>, escolha <b>Permitir</b>.', 'Confira se a <b>localização do celular</b> está ligada (puxe a barra de cima da tela).', 'Volte aqui e toque em <b>Tentar de novo</b>.'];
+    const d = document.createElement('div'); d.className = 'nx-ov'; d.setAttribute('role', 'dialog');
+    d.innerHTML = `<div class="nx-card warn"><div class="nx-ic warn">${ico('pino', 30)}</div><h1>Libere a localização</h1><p>Este aparelho está bloqueando a localização para o app de ponto. Para liberar:</p><ol class="nx-passos">${passos.map((p) => `<li>${p}</li>`).join('')}</ol>${ios ? '<p class="nx-hint">Se o app foi instalado na tela de início e mesmo assim não pedir, apague o ícone, abra o link da loja no Safari, toque em Permitir quando pedir a localização e instale de novo.</p>' : ''}<div class="nx-linha"><button class="nx-btn sec" type="button" id="nx-lf">Fechar</button><button class="nx-btn" type="button" id="nx-lt">Tentar de novo</button></div></div>`;
+    document.body.appendChild(d);
+    $('#nx-lf', d).onclick = () => d.remove();
+    $('#nx-lt', d).onclick = () => { d.remove(); permitirLocal(); };
+  }
+  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then((p) => { p.onchange = () => { if (p.state === 'granted') { A.geoErr = ''; try { if (A.geoWatch != null) navigator.geolocation.clearWatch(A.geoWatch); } catch (e) { /* segue */ } A.geoWatch = null; vigiarGeo(); pintarLocal(); } }; }).catch(() => { }); } catch (e) { /* sem a API de permissões */ }
+  // [30/12] horário para bater o ponto, definido pelo RH (vale também para o Portal); aceita horário que passa da meia-noite
+  function foraDoHorario() {
+    const h = (((A.cfg.nx || {}).ponto) || {}).horario || {};
+    if (!h.ativo) return '';
+    const m = (x) => { const r = /^(\d{1,2}):(\d{2})/.exec(String(x || '')); return r ? (+r[1]) * 60 + (+r[2]) : null; };
+    const i = m(h.ini), f = m(h.fim), a = m(hhmm(agora()));
+    if (i == null || f == null || a == null || i === f) return '';
+    const dentro = i < f ? (a >= i && a <= f) : (a >= i || a <= f);
+    return dentro ? '' : `O ponto só pode ser batido das ${h.ini} às ${h.fim}. Se precisar registrar fora desse horário, fale com o RH.`;
   }
   function pintarLocal() {
     const el = $('#nx-local'); if (!el) return;
@@ -247,6 +308,18 @@ window.BIO=BIO;
     else { txt = A.geoErr === 'negado' ? 'Localização bloqueada: toque para permitir' : 'Procurando a localização…'; cls = 'warn'; }
     el.className = 'nx-chip ' + cls;
     el.innerHTML = `${ico('pino', 16)}<span>${esc(txt)}</span>`;
+    // [30/12] fora da loja (leitura precisa): os botões ficam apagados, com o motivo e "Conferir de novo"
+    const ac = $('.nx-acoes'), fora = r.estado === 'fora';
+    if (ac) {
+      ac.classList.toggle('nx-off', fora);
+      ac.querySelectorAll('.nx-grande').forEach((b) => { b.disabled = fora; });
+      let f = $('#nx-fora');
+      if (fora) {
+        if (!f) { f = document.createElement('div'); f.id = 'nx-fora'; f.className = 'nx-fora'; f.setAttribute('role', 'status'); ac.before(f); }
+        f.innerHTML = `<p>${esc(r.msg)}</p><button class="nx-btn sec" type="button" id="nx-cf2">Conferir de novo</button>`;
+        $('#nx-cf2').onclick = () => permitirLocal();
+      } else if (f) f.remove();
+    }
   }
 
   // ---------- telas ----------
@@ -261,17 +334,66 @@ window.BIO=BIO;
     if (botao) $('#nx-e').onclick = acao;
   }
 
+  // ---------- entrada da loja (30/12): empresa + nome da loja + senha criada pelo RH, sem e-mail ----------
+  // O link da loja (ponto.html?e=empresa&loja=Nome) já traz a empresa e a loja: o gerente só digita a senha.
+  const slugLoja = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  (function lerLink() {
+    try {
+      const q = new URLSearchParams(location.search), e = (q.get('e') || '').trim().toLowerCase(), l = (q.get('loja') || '').trim();
+      if (e && l) gravar(CH.acesso, { e, loja: l });
+    } catch (x) { /* segue */ }
+  })();
+  function esperaTentativas() { const t = ler(CH.tent, { n: 0, ate: 0 }); return t.ate && Date.now() < t.ate ? Math.ceil((t.ate - Date.now()) / 1000) : 0; }
+  function errouSenha() { const t = ler(CH.tent, { n: 0, ate: 0 }), n = (t.n || 0) + 1; gravar(CH.tent, n >= 5 ? { n: 0, ate: Date.now() + 60000 } : { n, ate: 0 }); }
   function telaLogin(msg) {
+    const ac = ler(CH.acesso, null);
     raiz().innerHTML = `${topo()}<main class="nx-centro"><form class="nx-card" id="nx-f" autocomplete="on">
-<h1>Celular de ponto</h1><p class="nx-hint">Entre uma vez com um login do RH da empresa. Depois, este aparelho fica só com o ponto.</p>
+<h1>Celular de ponto</h1>${ac ? `<p class="nx-hint">Loja <b>${esc(ac.loja)}</b> · empresa ${esc(ac.e)} · <button type="button" class="nx-link" id="nx-tr">trocar</button></p>` : '<p class="nx-hint">Entre com a loja e a senha que o RH criou. O link da loja enviado pelo RH já preenche a empresa e a loja.</p>'}
+<div id="nx-cl" ${ac ? 'hidden' : ''}><label for="nx-emp">Código da empresa</label><input id="nx-emp" autocomplete="organization" autocapitalize="none" value="${esc(ac ? ac.e : '')}">
+<label for="nx-lj">Nome da loja</label><input id="nx-lj" autocomplete="off" value="${esc(ac ? ac.loja : '')}"></div>
+<input type="text" autocomplete="username" value="${esc(ac ? ac.e + ' · ' + ac.loja : '')}" hidden aria-hidden="true">
+<label for="nx-se">Senha</label><input id="nx-se" type="password" autocomplete="current-password" required>
+<p class="nx-err" id="nx-er" role="alert">${esc(msg || '')}</p>
+<button class="nx-btn" type="submit">Entrar</button>
+<p class="nx-hint" style="margin-top:14px"><button type="button" class="nx-link" id="nx-rh">Entrar com e-mail e senha do RH</button></p></form></main>`;
+    const tr = $('#nx-tr'); if (tr) tr.onclick = () => { $('#nx-cl').hidden = false; tr.parentNode.textContent = 'Confira a empresa e a loja.'; };
+    $('#nx-rh').onclick = () => telaLoginEmail();
+    $('#nx-f').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const er = $('#nx-er'), b = $('#nx-f button[type=submit]'); er.textContent = '';
+      const w = esperaTentativas(); if (w) { er.textContent = `Muitas senhas erradas. Espere ${w} segundos e tente de novo.`; return; }
+      const e = $('#nx-emp').value.trim().toLowerCase(), l = $('#nx-lj').value.trim(), senha = $('#nx-se').value;
+      if (!e || !l || !senha) { er.textContent = 'Preencha a empresa, a loja e a senha.'; return; }
+      if (semInternet()) { er.textContent = 'Sem internet. Para entrar pela primeira vez neste aparelho é preciso estar conectado.'; return; }
+      b.disabled = true;
+      try {
+        const d = await A.fs.doc(`logins/${await sha(`ponto:${e}:${slugLoja(l)}`)}`).get();
+        const x = d.exists ? d.data() : null;
+        if (!x || x.tipo !== 'ponto') { er.textContent = 'Não encontramos esta loja nesta empresa. Confira o nome da loja e o código da empresa, ou abra o link enviado pelo RH.'; b.disabled = false; return; }
+        if (x.ativo === false || !x.email) { er.textContent = 'O acesso desta loja foi desligado pelo RH. Peça um acesso novo ao RH.'; b.disabled = false; return; }
+        gravar(CH.acesso, { e, loja: x.nome || l });
+        await A.auth.signInWithEmailAndPassword(x.email, senha);
+        gravar(CH.tent, { n: 0, ate: 0 });
+      } catch (x) {
+        const c = (x && x.code) || '';
+        if (/invalid-credential|invalid-login-credentials|wrong-password|user-not-found/.test(c)) { errouSenha(); er.textContent = 'Senha incorreta.'; }
+        else er.textContent = erroFB(x);
+        b.disabled = false;
+      }
+    };
+  }
+  function telaLoginEmail(msg) {
+    raiz().innerHTML = `${topo()}<main class="nx-centro"><form class="nx-card" id="nx-f" autocomplete="on">
+<h1>Celular de ponto</h1><p class="nx-hint">Entre com um login do RH da empresa. Depois, este aparelho fica só com o ponto.</p>
 <label for="nx-em">E-mail do RH</label><input id="nx-em" type="email" autocomplete="username" required>
 <label for="nx-se">Senha</label><input id="nx-se" type="password" autocomplete="current-password" required>
 <p class="nx-err" id="nx-er" role="alert">${esc(msg || '')}</p>
 <button class="nx-btn" type="submit">Entrar</button>
-<p class="nx-hint" style="margin-top:14px">Dica: crie no RH um usuário só para o celular da loja (perfil Gestor), assim a senha do administrador não fica no aparelho.</p></form></main>`;
+<p class="nx-hint" style="margin-top:14px"><button type="button" class="nx-link" id="nx-vl">Entrar com a loja e a senha</button></p></form></main>`;
+    $('#nx-vl').onclick = () => telaLogin();
     $('#nx-f').onsubmit = async (ev) => {
       ev.preventDefault();
-      const b = $('#nx-f button'); b.disabled = true; $('#nx-er').textContent = '';
+      const b = $('#nx-f button[type=submit]'); b.disabled = true; $('#nx-er').textContent = '';
       try { await A.auth.signInWithEmailAndPassword($('#nx-em').value.trim(), $('#nx-se').value); }
       catch (e) { $('#nx-er').textContent = erroFB(e); b.disabled = false; }
     };
@@ -308,6 +430,7 @@ window.BIO=BIO;
   }
 
   function telaLoja() {
+    if (A.lojaFixa) { const lj = lojaAtual(); return telaErro(lj ? `A ${lj.nome} não tem localização cadastrada. No RH: Configurações > Lojas > Editar > "Estou na loja agora".` : 'A loja deste acesso não existe mais no RH. Peça ao RH um acesso novo.', 'Tentar de novo', () => location.reload()); }
     const ls = lojas();
     if (!ls.length) return telaErro('Nenhuma loja cadastrada. No RH, cadastre a loja com a localização no mapa (Configurações > Lojas) e abra este app de novo.', 'Tentar de novo', () => location.reload());
     const atual = ler(CH.loja, '');
@@ -333,7 +456,7 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
     $('#nx-rosto').onclick = () => bater('rosto');
     $('#nx-qr').onclick = () => bater('qr');
     $('#nx-aj').onclick = ajustes;
-    $('#nx-local').onclick = async () => { await pegarGeo(12000); pintarLocal(); };
+    $('#nx-local').onclick = () => permitirLocal();
     pintarLocal(); vigiarGeo(); avisos(); setTimeout(enviarFila, 1500);
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { /* sem wake lock */ }
   }
@@ -342,7 +465,6 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
     const m = [];
     if (A.instalar) m.push(`<button class="nx-btn sec" id="nx-inst">${ico('baixar', 18)} Instalar o app neste aparelho</button>`);
     if (A.backend === 'cpu') m.push('<p class="nx-hint">Este aparelho está sem aceleração de vídeo, então o rosto pode demorar. A carteirinha continua rápida.</p>');
-    if (!((A.cfg.nx || {}).totemPin)) m.push('<p class="nx-hint">Sem senha de saída: qualquer pessoa pode trocar a loja ou sair. Crie a senha no RH em Ponto > Tablet só de ponto.</p>');
     el.innerHTML = m.join('');
     const bi = $('#nx-inst'); if (bi) bi.onclick = async () => { try { A.instalar.prompt(); await A.instalar.userChoice; } catch (e) { /* segue */ } A.instalar = null; avisos(); };
   }
@@ -367,10 +489,10 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
   async function ajustes() {
     if (!(await pedirSenha())) return;
     const d = document.createElement('div'); d.className = 'nx-ov';
-    d.innerHTML = `<div class="nx-card"><h1>Ajustes do aparelho</h1><p class="nx-hint">Login: ${esc((A.perfil && A.perfil.email) || '')}</p>
-<button class="nx-btn" id="nx-a1">Trocar a loja</button><button class="nx-btn sec" id="nx-a2">Atualizar os rostos e funcionários</button><button class="nx-btn sec" id="nx-a3">Sair deste aparelho</button><button class="nx-btn sec" id="nx-a4">Fechar</button></div>`;
+    d.innerHTML = `<div class="nx-card"><h1>Ajustes do aparelho</h1><p class="nx-hint">${A.lojaFixa ? `Acesso da loja ${esc((lojaAtual() || {}).nome || '')}` : `Login: ${esc((A.perfil && A.perfil.email) || '')}`}</p>
+${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<button class="nx-btn sec" id="nx-a2">Atualizar os rostos e funcionários</button><button class="nx-btn sec" id="nx-a3">Sair deste aparelho</button><button class="nx-btn sec" id="nx-a4">Fechar</button></div>`;
     document.body.appendChild(d);
-    $('#nx-a1', d).onclick = () => { d.remove(); telaLoja(); };
+    if ($('#nx-a1', d)) $('#nx-a1', d).onclick = () => { d.remove(); telaLoja(); };
     $('#nx-a2', d).onclick = () => { d.remove(); location.reload(); };
     $('#nx-a3', d).onclick = async () => { d.remove(); localStorage.removeItem(CH.loja); if (DEMO) return location.reload(); await A.auth.signOut(); };
     $('#nx-a4', d).onclick = () => d.remove();
@@ -407,6 +529,8 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
     if (A.ocupado) return;
     A.ocupado = true;
     try {
+      const fh = foraDoHorario();
+      if (fh) { aviso('bad', 'Fora do horário do ponto', fh); falar('Fora do horário do ponto.'); return; }
       const btn = $(tipo === 'rosto' ? '#nx-rosto' : '#nx-qr'); if (btn) btn.classList.add('esp');
       // 1) localização do aparelho, antes de tudo
       const loc = await conferirLocal();
@@ -715,6 +839,8 @@ ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho<
       }
       if (perfil.tipo !== 'ponto' && !['admin', 'rh', 'gestor'].includes(perfil.role)) { await A.auth.signOut(); return telaLogin('Este login é "somente leitura" e não pode registrar ponto. Use um login com perfil Gestor, RH ou Administrador.'); }
       A.perfil = Object.assign({ email: u.email }, perfil); A.tid = perfil.tenantId;
+      A.lojaFixa = perfil.tipo === 'ponto' && perfil.loja ? String(perfil.loja) : ''; // [30/12] login da loja: a loja vem do RH e não se troca no aparelho
+      if (A.lojaFixa) gravar(CH.loja, A.lojaFixa);
       const t = await A.fs.doc(`tenants/${A.tid}`).get();
       A.tenant = Object.assign({ id: t.id }, t.data() || {});
       if (A.tenant.bloqueado || A.tenant.suspenso) return telaErro('O acesso desta empresa ao NEXUM está bloqueado. Fale com o administrador da empresa.', 'Tentar de novo', () => location.reload());
