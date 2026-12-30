@@ -166,10 +166,13 @@ ${q ? `<div style="width:170px;flex:none;text-align:center"><div style="border:1
     const lojas = lojasCfg(), acessos = c.acessosLoja || {};
     const semMapa = lojas.filter((l) => !(+l.lat && +l.lng)).map((l) => l.nome);
     const admin = ehAdmin() && fbOn(), editor = ehEditor();
+    const hojeD = typeof iso === 'function' && typeof hoje === 'function' ? iso(hoje()) : new Date().toISOString().slice(0, 10);
+    const batidasHoje = (nome) => ((S.data && S.data.ponto) || []).filter((p) => p && p.data === hojeD).reduce((n, p) => n + Object.keys(p.ev || {}).filter((h) => ((p.ev || {})[h] || {}).loja === nome).length, 0);
+    const tarde = new Date().getHours() >= 11;
     const linhas = lojas.map((l) => {
-      const a = acessos[l.id];
+      const a = acessos[l.id], nb = a ? batidasHoje(l.nome) : 0;
       return `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,#E2E1EC);flex-wrap:wrap">
-<div style="min-width:160px"><b>${escH(l.nome)}</b><div class="hint" style="font-size:12.5px">${a ? 'Acesso criado: login pelo nome da loja' : 'Sem acesso criado'}${+l.lat && +l.lng ? '' : ' · sem localização marcada'}</div></div>
+<div style="min-width:160px"><b>${escH(l.nome)}</b><div class="hint" style="font-size:12.5px">${a ? 'Acesso criado: login pelo nome da loja' : 'Sem acesso criado'}${+l.lat && +l.lng ? '' : ' · sem localização marcada'}</div>${a ? `<div class="hint" style="font-size:12.5px${!nb && tarde ? ';color:#B4232A;font-weight:600' : ''}">${nb ? `Hoje: ${nb} batida${nb > 1 ? 's' : ''} no celular da loja` : tarde ? 'Nenhuma batida no celular da loja hoje' : 'Ainda sem batidas hoje'}</div>` : ''}</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap">${a ? `<button class="btn sm" data-al-ver="${escH(l.id)}">Link da loja</button>${admin ? `<button class="btn sec sm" data-al-troca="${escH(l.id)}">Trocar a senha</button><button class="btn ghost sm" data-al-des="${escH(l.id)}">Desligar</button>` : ''}` : (admin ? `<button class="btn sm" data-al-novo="${escH(l.id)}">Criar acesso</button>` : '')}</div></div>`;
     }).join('');
     modal('Celular de ponto', `${abasHtml(aba)}${aba === 'lojas' ? `<p style="margin-top:0">O ponto da loja é batido no app <b>NEXUM Ponto</b>, separado do RH. Cada loja tem o seu link e a sua senha, sem e-mail: o gerente abre o link da loja no celular da loja, instala o app e entra só com a senha.</p>

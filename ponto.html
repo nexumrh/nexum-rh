@@ -43,6 +43,7 @@ button,input{font:inherit;color:inherit}
 .nx-recs{width:100%;max-width:520px;display:flex;flex-direction:column;gap:6px}.nx-recs p{margin:0;display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(127,176,255,.35);border-radius:12px;background:rgba(127,176,255,.08);font-size:14.5px;text-align:left}.nx-recs svg{flex:none;margin-top:2px;color:#7FB0FF}
 .nx-recado{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:rgba(127,176,255,.12);color:#cfe0ff;font-size:14.5px;text-align:left}
 .nx-alj{background:rgba(255,209,102,.14);color:#ffe3a3}
+.nx-links{display:flex;flex-direction:column;align-items:center;gap:8px}
 .nx-busca{margin:8px 0 4px}.nx-pessoas{max-height:46vh;overflow:auto}
 .nx-niver{margin:0 0 6px;color:#ffd166;font-weight:700;font-size:18px}
 .nx-link{background:none;border:0;padding:0;color:#7FB0FF;text-decoration:underline;font:inherit;cursor:pointer}
@@ -457,7 +458,7 @@ window.BIO=BIO;
 <button class="nx-grande sec" id="nx-qr">${ico('qr', 40)}<b>Ler a carteirinha</b><span>QR do Portal ou crachá</span></button></div>
 <div id="nx-aviso"></div>${avisoFila()}<div id="nx-recs-w" style="width:100%;display:flex;justify-content:center">${recadosLoja()}</div>
 ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho</h2><ul>${recentes.map((r) => `<li><b>${esc(r.nome)}</b><span>${esc(r.rot)} · ${esc(r.h)}</span></li>`).join('')}</ul></section>` : ''}
-${emergenciaAtiva() ? '<button class="nx-link" id="nx-em" type="button">Câmera com problema? Usar o código de emergência</button>' : ''}<p class="nx-rodape">${A.aparelho && A.aparelho.nome ? `Aparelho ${esc(A.aparelho.nome)} · ` : ''}Hora oficial do servidor NEXUM · ${fuso() === 'America/Sao_Paulo' ? 'horário de Brasília' : esc(fuso().split('/').pop().replace(/_/g, ' '))}</p></main>`;
+<div class="nx-links">${DEMO ? '' : '<button class="nx-link" id="nx-quem" type="button">Quem está na loja agora</button>'}${emergenciaAtiva() ? '<button class="nx-link" id="nx-em" type="button">Câmera com problema? Usar o código de emergência</button>' : ''}</div><p class="nx-rodape">${A.aparelho && A.aparelho.nome ? `Aparelho ${esc(A.aparelho.nome)} · ` : ''}Hora oficial do servidor NEXUM · ${fuso() === 'America/Sao_Paulo' ? 'horário de Brasília' : esc(fuso().split('/').pop().replace(/_/g, ' '))}</p></main>`;
     const tic = () => { const d = agora(), o = partes(d); const h = $('#nx-h'); if (!h) return clearInterval(relogioT); h.textContent = o ? `${o.hour}:${o.minute}:${o.second}` : d.toLocaleTimeString('pt-BR'); const dt = d.toLocaleDateString('pt-BR', { timeZone: fuso(), weekday: 'long', day: 'numeric', month: 'long' }); $('#nx-d').textContent = dt.charAt(0).toUpperCase() + dt.slice(1); };
     clearInterval(relogioT); tic(); relogioT = setInterval(tic, 1000);
     $('#nx-rosto').onclick = () => bater('rosto');
@@ -465,6 +466,7 @@ ${emergenciaAtiva() ? '<button class="nx-link" id="nx-em" type="button">Câmera 
     $('#nx-aj').onclick = ajustes;
     $('#nx-local').onclick = () => permitirLocal();
     if ($('#nx-em')) $('#nx-em').onclick = () => bater('emergencia');
+    if ($('#nx-quem')) $('#nx-quem').onclick = quemEsta;
     pintarLocal(); vigiarGeo(); avisos(); setTimeout(enviarFila, 1500); descanso();
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { /* sem wake lock */ }
   }
@@ -805,6 +807,26 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     }
     return out;
   }
+  // [30/12] quem está na loja agora: quem bateu a entrada nesta loja hoje e ainda não bateu a saída (protegido pela senha de saída)
+  async function quemEsta() {
+    if (!(await pedirSenha())) return;
+    const l = lojaAtual(), dia = diaIso(agora());
+    let docs = [];
+    try { const q = await comPrazo(A.fs.collection('tenants').doc(A.tid).collection('ponto').where('data', '==', dia).get(), 8000); docs = q.docs.map((d) => dec(d.data())); }
+    catch (e) { return aviso('bad', 'Não consegui ver agora', 'Confira a internet e tente de novo.'); }
+    const aqui = [];
+    docs.forEach((p) => {
+      const m = (p.marc || []).filter(Boolean).sort(); if (m.length % 2 !== 1) return;
+      const ev = (p.ev || {})[m[m.length - 1]] || {}; if (!l || ev.loja !== l.nome) return;
+      const c = colabById(p.colabId); if (!c) return;
+      aqui.push({ nome: c.nome, ult: m[m.length - 1], volta: m.length > 1 });
+    });
+    aqui.sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+    const d = document.createElement('div'); d.className = 'nx-ov'; d.setAttribute('role', 'dialog');
+    d.innerHTML = `<div class="nx-card"><h1>Na loja agora: ${aqui.length}</h1><p class="nx-hint">Quem bateu a entrada ${l ? 'na ' + esc(l.nome) : 'nesta loja'} hoje e ainda não bateu a saída.</p><div class="nx-lista nx-pessoas">${aqui.length ? aqui.map((x) => `<div class="nx-opcao"><b>${esc(x.nome)}</b><span>${x.volta ? 'Voltou' : 'Entrou'} às ${esc(x.ult)}</span></div>`).join('') : '<p class="nx-hint">Ninguém com entrada aberta nesta loja agora.</p>'}</div><button class="nx-btn sec" type="button">Fechar</button></div>`;
+    document.body.appendChild(d); $('button', d).onclick = () => d.remove();
+  }
+
   // [30/12] batida em dobro: a mesma pessoa de novo em menos de 5 minutos precisa confirmar
   function perguntarDobro(nome, h) {
     return new Promise((res) => {
