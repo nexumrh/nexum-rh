@@ -805,6 +805,11 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
         }
       } catch (e) { /* sem internet ou sem resposta: segue sem o aviso */ }
     }
+    // [30/12] dias 1 a 5: na primeira batida do dia, lembra o espelho do mês anterior no Portal
+    if (i === 0 && +String(r.dia || '').slice(8, 10) <= 5) {
+      const [y, mo] = String(r.dia).split('-').map(Number), ant = new Date(y, mo - 2, 1);
+      out.push(`O espelho de ponto de ${ant.toLocaleDateString('pt-BR', { month: 'long' })} está no Portal do Colaborador para conferir e assinar.`);
+    }
     return out;
   }
   // [30/12] quem está na loja agora: quem bateu a entrada nesta loja hoje e ainda não bateu a saída (protegido pela senha de saída)
