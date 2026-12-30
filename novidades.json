@@ -2,6 +2,27 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-30-rh-rh-e-portal-funcionam-sem",
+   "em": "2026-12-30T01:29:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh",
+    "portal"
+   ],
+   "titulo": "RH e Portal funcionam sem internet",
+   "texto": "O NEXUM RH, o Portal do Colaborador e o app de ponto da loja agora abrem sem internet para quem já entrou no aparelho, com os dados guardados da última vez. O ponto batido sem internet fica guardado no celular, com a hora e a marca de registro sem internet, e é enviado sozinho quando a conexão volta, sem duplicar. Para entrar pela primeira vez num aparelho ainda é preciso internet."
+  },
+  {
+   "id": "auto-2026-12-30-portal-portal-mais-rapido",
+   "em": "2026-12-30T01:29:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "portal"
+   ],
+   "titulo": "Portal mais rápido",
+   "texto": "O Portal do Colaborador abre mais rápido: com internet lenta ele mostra na hora a última versão guardada no celular e atualiza por trás, e os dados aparecem logo, sem esperar baixar tudo de novo."
+  },
+  {
    "id": "auto-2026-12-29-rh-trct-no-modelo-oficial",
    "em": "2026-12-29T10:09:00-03:00",
    "tag": "melhoria",
