@@ -42,6 +42,7 @@
   const fbOn = () => typeof FB_ON !== 'undefined' && FB_ON && typeof FB !== 'undefined' && FB.db;
   const ehAdmin = () => typeof can === 'function' && can('admin') && typeof podeEditar === 'function' && podeEditar();
   const ehEditor = () => typeof can === 'function' && can('admin', 'rh', 'gestor') && typeof podeEditar === 'function' && podeEditar();
+  const ehRH = () => typeof can === 'function' && can('admin', 'rh');
 
   /* grava config.nx e espera o banco: true = gravado; 'fila' = sem internet, sobe quando voltar; lança erro se recusado */
   async function salvarNx(parcial) {
@@ -145,9 +146,9 @@ ${q ? `<div style="width:170px;flex:none;text-align:center"><div style="border:1
   }
 
   /* ---------- tela principal: um modal só, com abas (30/12, pedido da Wevellen: "modal dentro do RH") ---------- */
-  const ABAS = [['lojas', 'Lojas e acesso'], ['regras', 'Regras e senha'], ['recados', 'Recados'], ['emerg', 'Código de emergência']];
+  const ABAS = [['lojas', 'Lojas e acesso'], ['aparelhos', 'Aparelhos'], ['regras', 'Regras e senha'], ['recados', 'Recados'], ['emerg', 'Código de emergência'], ['recusas', 'Recusas']];
   function abasHtml(aba) {
-    const vis = ehEditor() ? ABAS : ABAS.slice(0, 1);
+    const vis = ehEditor() ? ABAS.filter((x) => x[0] !== 'recusas' || ehRH()) : ABAS.slice(0, 1);
     return vis.length > 1 ? `<div class="tabs" role="tablist" style="margin:-4px 0 14px;flex-wrap:wrap">${vis.map(([k, t]) => `<button type="button" role="tab" data-cp-aba="${k}" aria-selected="${k === aba}" class="${k === aba ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
   }
   function ligarAbas(m) { m.querySelectorAll('[data-cp-aba]').forEach((b) => { b.onclick = () => { closeModal(); appPonto(b.dataset.cpAba); }; }); }
@@ -156,7 +157,11 @@ ${q ? `<div style="width:170px;flex:none;text-align:center"><div style="border:1
     aba = ABAS.some((x) => x[0] === aba) ? aba : (window.__nxCpAba || 'lojas');
     if (aba !== 'lojas' && !ehEditor()) aba = 'lojas';
     window.__nxCpAba = aba;
+    if (aba === 'recusas' && !ehRH()) aba = 'lojas';
+    window.__nxCpAba = aba;
     if (aba === 'recados' || aba === 'emerg') return pontoExtras(aba);
+    if (aba === 'aparelhos') return abaAparelhos();
+    if (aba === 'recusas') return abaRecusas();
     const c = cfg(), tem = !!c.totemPin, regras = c.ponto || {}, h = regras.horario || {};
     const lojas = lojasCfg(), acessos = c.acessosLoja || {};
     const semMapa = lojas.filter((l) => !(+l.lat && +l.lng)).map((l) => l.nome);
@@ -204,7 +209,7 @@ ${editor && aba === 'regras' ? `<section><h3 style="margin:0 0 6px">Regras do po
           if (ativo && (!ini || !fim || ini === fim)) return toast('Informe o horário de início e de fim, diferentes.', true);
           rp.disabled = true;
           try {
-            const r = await salvarNx({ ponto: { portal: m.querySelector('#rp-portal').checked, horario: { ativo, ini: ini || '06:00', fim: fim || '23:00' } } });
+            const r = await salvarNx({ ponto: Object.assign({}, cfg().ponto || {}, { portal: m.querySelector('#rp-portal').checked, horario: { ativo, ini: ini || '06:00', fim: fim || '23:00' } }) });
             if (typeof audit === 'function') audit('Alterou as regras do ponto (Portal e celular da loja)');
             toast(msgSalvo(r, 'Regras do ponto salvas.'));
           } catch (e) { toast(msgErro(e), true); }
@@ -309,8 +314,86 @@ ${lojas.length ? linhasEm : '<p class="hint">Nenhuma loja cadastrada.</p>'}</sec
     });
   }
 
+  /* ---------- [30/12] aparelhos da loja e recusas ----------
+     Cada celular que abre o app NEXUM Ponto se registra em pontoAparelhos (pendente). Aqui o RH dá nome, aprova ou bloqueia,
+     e vê quando cada um foi visto pela última vez, a bateria e as batidas guardadas sem internet. Com "Só aceitar aparelhos
+     aprovados" ligado, o celular novo espera a aprovação. Precisa das regras novas do Firebase (bloco de 30/12). */
+  const aparelhos = () => ((S.data && S.data.pontoAparelhos) || []).filter((a) => a && a.id);
+  const lojaNome = (id) => { const l = lojasCfg().find((x) => String(x.id) === String(id)); return l ? l.nome : 'Sem loja'; };
+  function haQuanto(iso) {
+    if (!iso) return 'nunca';
+    const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (m < 2) return 'agora'; if (m < 60) return `há ${m} min`; const h = Math.round(m / 60); if (h < 48) return `há ${h} h`; return `há ${Math.round(h / 24)} dias`;
+  }
+  async function mudarAparelho(id, campos) {
+    const a = aparelhos().find((x) => x.id === id); if (!a) return;
+    const novo = Object.assign({}, campos, { porRh: (S.user && S.user.nome) || '', mudouEm: new Date().toISOString() });
+    if (fbOn()) await FB.db.doc(`tenants/${S.tenant.id}/pontoAparelhos/${id}`).update(novo);
+    Object.assign(a, novo); if (!fbOn()) save('pontoAparelhos');
+  }
+  function abaAparelhos() {
+    const regras = cfg().ponto || {}, lista = aparelhos().slice().sort((a, b) => (a.status === 'pendente' ? 0 : 1) - (b.status === 'pendente' ? 0 : 1) || String(b.visto || '').localeCompare(String(a.visto || '')));
+    const linha = (a) => {
+      const st = a.status === 'aprovado' ? '<span class="pill ok">Aprovado</span>' : a.status === 'bloqueado' ? '<span class="pill bad">Bloqueado</span>' : '<span class="pill warn">Esperando aprovação</span>';
+      const bat = a.bateria != null ? ` · bateria ${a.bateria}%${a.carregando ? ' carregando' : ''}` : '';
+      const parado = a.visto && Date.now() - new Date(a.visto).getTime() > 36e5 * 3;
+      return `<div class="row" style="justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line,#E2E1EC);align-items:center;flex-wrap:wrap">
+<div style="min-width:200px"><b>${escH(a.nome || 'Sem nome')}</b> ${st}<div class="hint" style="font-size:12.5px">${escH(lojaNome(a.loja))} · ${escH(a.so || '')} · código ${escH(String(a.id).slice(0, 6).toUpperCase())}</div>
+<div class="hint" style="font-size:12.5px${parado ? ';color:#B4232A' : ''}">Visto ${escH(haQuanto(a.visto))}${bat}${a.fila ? ` · ${a.fila} batida(s) esperando internet` : ''}</div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sec sm" data-ap-nome="${escH(a.id)}">Dar nome</button>${a.status !== 'aprovado' ? `<button class="btn sm" data-ap-ok="${escH(a.id)}">Aprovar</button>` : ''}${a.status !== 'bloqueado' ? `<button class="btn ghost sm" data-ap-bl="${escH(a.id)}">Bloquear</button>` : ''}</div></div>`;
+    };
+    modal('Celular de ponto', `${abasHtml('aparelhos')}<p style="margin-top:0">Cada celular que abre o app de ponto aparece aqui. Dê um nome para saber qual é qual, aprove os da empresa e bloqueie o que não deve bater ponto.</p>
+<label class="check-row"><input type="checkbox" id="ap-exige" ${regras.aprovarAparelho === true ? 'checked' : ''}> <span><b>Só aceitar o ponto em aparelhos aprovados pelo RH</b><br><span class="hint">Celular novo fica esperando a aprovação. Ligue depois de aprovar os aparelhos que já estão nas lojas. Aparelho bloqueado nunca bate o ponto, com esta opção ligada ou não.</span></span></label>
+${lista.length ? lista.map(linha).join('') : '<p class="hint">Nenhum aparelho ainda. Os aparelhos aparecem aqui depois que as regras novas do Firebase estiverem coladas e o celular da loja abrir o app.</p>'}
+<p class="hint" style="margin-top:8px">Visto em vermelho: o celular não dá sinal há mais de 3 horas (pode estar desligado, sem bateria ou sem internet).</p>`, {
+      size: 'lg', foot: '<button class="btn sec" data-close>Fechar</button>',
+      onMount: (m) => {
+        ligarAbas(m);
+        const ex = m.querySelector('#ap-exige');
+        ex.onchange = async () => {
+          const liga = ex.checked;
+          if (liga && !aparelhos().some((a) => a.status === 'aprovado')) { ex.checked = false; return toast('Aprove pelo menos um aparelho antes de ligar, senão nenhuma loja consegue bater o ponto.', true); }
+          try { const r = await salvarNx({ ponto: Object.assign({}, cfg().ponto || {}, { aprovarAparelho: liga }) }); if (typeof audit === 'function') audit(`${liga ? 'Ligou' : 'Desligou'} "só aparelhos aprovados" no celular de ponto`); toast(msgSalvo(r, liga ? 'Agora só aparelhos aprovados batem o ponto.' : 'Qualquer aparelho da loja volta a bater o ponto.')); }
+          catch (e) { ex.checked = !liga; toast(msgErro(e), true); }
+        };
+        const acao = async (id, campos, txt) => { try { await mudarAparelho(id, campos); if (typeof audit === 'function') audit(txt); closeModal(); appPonto('aparelhos'); } catch (e) { toast(msgErro(e), true); } };
+        m.querySelectorAll('[data-ap-ok]').forEach((b) => { b.onclick = () => { const a = aparelhos().find((x) => x.id === b.dataset.apOk); acao(b.dataset.apOk, { status: 'aprovado' }, `Aprovou o aparelho de ponto ${(a && a.nome) || b.dataset.apOk.slice(0, 6).toUpperCase()}`); }; });
+        m.querySelectorAll('[data-ap-bl]').forEach((b) => { b.onclick = () => { const a = aparelhos().find((x) => x.id === b.dataset.apBl); const go = () => acao(b.dataset.apBl, { status: 'bloqueado' }, `Bloqueou o aparelho de ponto ${(a && a.nome) || b.dataset.apBl.slice(0, 6).toUpperCase()}`); if (typeof confirmar === 'function') confirmar('Bloquear este aparelho? Ele para de bater o ponto na hora.', go); else go(); }; });
+        m.querySelectorAll('[data-ap-nome]').forEach((b) => { b.onclick = () => {
+          const a = aparelhos().find((x) => x.id === b.dataset.apNome); if (!a) return;
+          closeModal();
+          modal('Nome do aparelho', `<div class="fld"><label for="an-n">Nome (ex.: Celular do caixa, Tablet da entrada)</label><input class="inp" id="an-n" maxlength="40" value="${escH(a.nome || '')}"></div>`, { size: 'sm', foot: '<button class="btn sec" id="an-v">Voltar</button><button class="btn" id="an-ok">Salvar</button>', onMount: (mm) => {
+            mm.querySelector('#an-v').onclick = () => { closeModal(); appPonto('aparelhos'); };
+            mm.querySelector('#an-ok').onclick = async () => { const n = mm.querySelector('#an-n').value.trim().slice(0, 40); try { await mudarAparelho(a.id, { nome: n }); closeModal(); appPonto('aparelhos'); } catch (e) { toast(msgErro(e), true); } };
+          } });
+        }; });
+      },
+    });
+  }
+  function abaRecusas() {
+    const desde = new Date(Date.now() - 30 * 864e5).toISOString(), sete = new Date(Date.now() - 7 * 864e5).toISOString();
+    const lista = ((S.data && S.data.bioFalhas) || []).filter((f) => f && f.origem === 'loja' && String(f.em || '') >= desde).sort((a, b) => String(b.em).localeCompare(String(a.em)));
+    const por = {}; lista.forEach((f) => { const k = f.loja || 'Sem loja'; por[k] = por[k] || { n: 0, n7: 0 }; por[k].n++; if (String(f.em) >= sete) por[k].n7++; });
+    const resumo = Object.keys(por).sort((a, b) => por[b].n - por[a].n).map((k) => `<tr><td>${escH(k)}</td><td style="text-align:right">${por[k].n7}</td><td style="text-align:right">${por[k].n}</td></tr>`).join('');
+    const itens = lista.slice(0, 24).map((f) => `<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line,#E2E1EC)">${f.foto ? `<img src="${escH(f.foto)}" alt="" style="width:46px;height:60px;object-fit:cover;border-radius:8px">` : '<div style="width:46px;height:60px;border-radius:8px;background:var(--line,#E2E1EC)"></div>'}<div><b>${escH(f.loja || 'Sem loja')}</b> · ${escH(new Date(f.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}<div class="hint" style="font-size:12.5px">${escH(f.motivo || 'Rosto não reconhecido')}</div></div></div>`).join('');
+    modal('Celular de ponto', `${abasHtml('recusas')}<p style="margin-top:0">Tentativas de ponto pelo rosto que o celular da loja recusou nos últimos 30 dias. Muitas recusas na mesma loja costumam ser luz ruim, câmera suja ou rosto cadastrado com foto antiga.</p>
+${lista.length ? `<div class="tbl-wrap"><table><thead><tr><th>Loja</th><th style="text-align:right">7 dias</th><th style="text-align:right">30 dias</th></tr></thead><tbody>${resumo}</tbody></table></div><h3 style="margin:14px 0 4px">Últimas recusas</h3>${itens}` : '<p class="hint">Nenhuma recusa nos últimos 30 dias.</p>'}
+<p class="hint" style="margin-top:8px">Só o administrador e o RH veem esta aba. A foto vai só nas 3 primeiras recusas a cada 10 minutos, e as recusas são apagadas sozinhas depois de 30 dias (LGPD).</p>`, { size: 'lg', foot: '<button class="btn sec" data-close>Fechar</button>', onMount: (m) => ligarAbas(m) });
+  }
+  /* recusas e falhas de biometria com mais de 30 dias saem do banco (uma vez por sessão, só quem edita) */
+  let limpouFalhas = false;
+  function limparFalhasVelhas() {
+    if (limpouFalhas || typeof S === 'undefined' || !S.data || !Array.isArray(S.data.bioFalhas) || !S.user || !ehRH()) return;
+    limpouFalhas = true;
+    const desde = new Date(Date.now() - 30 * 864e5).toISOString();
+    const fica = S.data.bioFalhas.filter((f) => !f || String(f.em || '') >= desde);
+    if (fica.length !== S.data.bioFalhas.length) { S.data.bioFalhas = fica; try { save('bioFalhas'); } catch (e) { /* tenta na próxima sessão */ } }
+  }
+  setInterval(() => { try { limparFalhasVelhas(); } catch (e) { /* segue */ } }, 60000);
+
   /* item próprio no menu (EQUIPE, depois do Ponto Biométrico): abre o modal sem trocar de tela */
   try {
+    if (typeof COLS !== 'undefined' && Array.isArray(COLS) && !COLS.includes('pontoAparelhos')) COLS.push('pontoAparelhos');
     if (typeof NAV !== 'undefined' && Array.isArray(NAV) && !NAV.some((x) => x[0] === 'celponto')) {
       const i = NAV.findIndex((x) => x[0] === 'bio');
       NAV.splice(i >= 0 ? i + 1 : NAV.length, 0, ['celponto', 'Celular de ponto', typeof R_EQ !== 'undefined' ? R_EQ : ['admin', 'rh', 'gestor'], 'EQUIPE']);

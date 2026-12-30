@@ -156,7 +156,7 @@ window.BIO=BIO;
     rosto: '<circle cx="12" cy="10" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/>',
     qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
     pino: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-    recado: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', chave: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/>', engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    recado: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', chave: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/>', bateria: '<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 11v2"/>', celular: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>', engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     ok: '<path d="M5 12l4 4 10-10"/>',
     alerta: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/>',
     voltar: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
@@ -447,15 +447,16 @@ window.BIO=BIO;
   let relogioT = null;
   function telaInicio() {
     if (!lojaAtual() || !temCoord(lojaAtual())) return telaLoja();
+    const trava = aparelhoTrava(); if (trava) return telaAparelho(trava);
     const recentes = ler(CH.recentes, []).filter((r) => r.dia === diaIso(agora())).slice(0, 5);
     raiz().innerHTML = `${topo(`<button class="nx-ib" id="nx-aj" aria-label="Ajustes">${ico('engrenagem')}</button>`)}
 <main class="nx-inicio"><div class="nx-hora" id="nx-h" aria-live="off"></div><div class="nx-data" id="nx-d"></div>
 <button class="nx-chip warn" id="nx-local" type="button"></button>
 <div class="nx-acoes"><button class="nx-grande" id="nx-rosto">${ico('rosto', 40)}<b>Bater pelo rosto</b><span>Olhe para a câmera</span></button>
 <button class="nx-grande sec" id="nx-qr">${ico('qr', 40)}<b>Ler a carteirinha</b><span>QR do Portal ou crachá</span></button></div>
-<div id="nx-aviso"></div>${avisoFila()}${recadosLoja()}
+<div id="nx-aviso"></div>${avisoFila()}<div id="nx-recs-w" style="width:100%;display:flex;justify-content:center">${recadosLoja()}</div>
 ${recentes.length ? `<section class="nx-rec"><h2>Batidas de hoje neste aparelho</h2><ul>${recentes.map((r) => `<li><b>${esc(r.nome)}</b><span>${esc(r.rot)} · ${esc(r.h)}</span></li>`).join('')}</ul></section>` : ''}
-${emergenciaAtiva() ? '<button class="nx-link" id="nx-em" type="button">Câmera com problema? Usar o código de emergência</button>' : ''}<p class="nx-rodape">Hora oficial do servidor NEXUM · ${fuso() === 'America/Sao_Paulo' ? 'horário de Brasília' : esc(fuso().split('/').pop().replace(/_/g, ' '))}</p></main>`;
+${emergenciaAtiva() ? '<button class="nx-link" id="nx-em" type="button">Câmera com problema? Usar o código de emergência</button>' : ''}<p class="nx-rodape">${A.aparelho && A.aparelho.nome ? `Aparelho ${esc(A.aparelho.nome)} · ` : ''}Hora oficial do servidor NEXUM · ${fuso() === 'America/Sao_Paulo' ? 'horário de Brasília' : esc(fuso().split('/').pop().replace(/_/g, ' '))}</p></main>`;
     const tic = () => { const d = agora(), o = partes(d); const h = $('#nx-h'); if (!h) return clearInterval(relogioT); h.textContent = o ? `${o.hour}:${o.minute}:${o.second}` : d.toLocaleTimeString('pt-BR'); const dt = d.toLocaleDateString('pt-BR', { timeZone: fuso(), weekday: 'long', day: 'numeric', month: 'long' }); $('#nx-d').textContent = dt.charAt(0).toUpperCase() + dt.slice(1); };
     clearInterval(relogioT); tic(); relogioT = setInterval(tic, 1000);
     $('#nx-rosto').onclick = () => bater('rosto');
@@ -485,6 +486,7 @@ ${emergenciaAtiva() ? '<button class="nx-link" id="nx-em" type="button">Câmera 
     const el = $('#nx-aviso'); if (!el) return;
     const m = [];
     if (A.instalar) m.push(`<button class="nx-btn sec" id="nx-inst">${ico('baixar', 18)} Instalar o app neste aparelho</button>`);
+    const bt = A.bat; if (bt && bt.nivel != null && bt.nivel <= 20 && !bt.carregando) m.push(`<p class="nx-chip warn" role="status">${ico('bateria', 16)}<span>Bateria em ${bt.nivel}%: ligue o carregador para o ponto não parar.</span></p>`);
     if (A.backend === 'cpu') m.push('<p class="nx-hint">Este aparelho está sem aceleração de vídeo, então o rosto pode demorar. A carteirinha continua rápida.</p>');
     el.innerHTML = m.join('');
     const bi = $('#nx-inst'); if (bi) bi.onclick = async () => { try { A.instalar.prompt(); await A.instalar.userChoice; } catch (e) { /* segue */ } A.instalar = null; avisos(); };
@@ -565,7 +567,12 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
 
   function facesOk() { return A.faces.filter((f) => f && f.status === 'aprovado' && f.vivo === true && (f.descs || []).length && colabById(f.colabId) && colabById(f.colabId).status !== 'desligado'); }
   async function registrarFalha(motivo, foto, dist, colabId) {
-    try { await A.db.falha({ id: uid(), colabId: colabId || null, em: new Date().toISOString(), motivo, dist: dist != null && isFinite(dist) ? +dist.toFixed(3) : null, foto: foto || null }); } catch (e) { /* não atrapalha a tela */ }
+    // [30/12] a foto vai só nas 3 primeiras recusas a cada 10 minutos (o RH vê em Ponto Biométrico > Falhas; o RH apaga depois de 30 dias)
+    const ff = ler('nxp:ff', []).filter((t) => Date.now() - t < 6e5);
+    if (foto && ff.length >= 3) foto = ''; else if (foto) { ff.push(Date.now()); gravar('nxp:ff', ff); }
+    if (foto && foto.length > 110000) foto = '';
+    const l = lojaAtual();
+    try { await A.db.falha({ id: uid(), colabId: colabId || null, em: new Date().toISOString(), motivo: String(motivo || '').slice(0, 200), dist: dist != null && isFinite(dist) ? +dist.toFixed(3) : null, foto: foto || null, origem: 'loja', loja: l ? l.nome : '', aparelho: (A.aparelho && A.aparelho.id) || '' }); } catch (e) { /* não atrapalha a tela */ }
   }
 
   async function porRosto(loc) {
@@ -598,7 +605,7 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     }
     const c = colabById(t.f.colabId);
     cam.msg('Registrando…', 'ok');
-    const ev = { origem: 'totem', metodo: 'rosto', aparelho: 'Celular de ponto · ' + loc.cerca.loja, loja: loc.cerca.loja, foto: o.foto, semFoto: !o.foto, geo: loc.geo, cerca: loc.cerca, bio: { status: t.ok ? 'ok' : 'duvidoso', dist: +t.dist.toFixed(3), vivo: true, desafios: o.desafios }, revisao: t.ok ? null : 'Reconhecimento com baixa confiança no celular de ponto', por: (A.perfil && A.perfil.nome) || '' };
+    const ev = { origem: 'totem', metodo: 'rosto', aparelho: nomeAparelhoEv(loc), aparelhoId: (A.aparelho && A.aparelho.id) || null, loja: loc.cerca.loja, foto: o.foto, semFoto: !o.foto, geo: loc.geo, cerca: loc.cerca, bio: { status: t.ok ? 'ok' : 'duvidoso', dist: +t.dist.toFixed(3), vivo: true, desafios: o.desafios }, revisao: t.ok ? null : 'Reconhecimento com baixa confiança no celular de ponto', por: (A.perfil && A.perfil.nome) || '' };
     await concluir(cam, c, ev, o.foto);
   }
 
@@ -658,13 +665,65 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
         if (r.erro) { cam.msg(r.erro, 'bad'); vibrar(false); await espera(2200); if (!cam.fechado) cam.msg('Mostre o QR da carteirinha digital ou o crachá.'); continue; }
         const cf = crachaCfg();
         const foto = (cf.foto || r.tipo === 'impresso') ? BIO.foto(cam.v, 240) : '';
-        const ev = { origem: 'codigo', via: 'loja', metodo: 'qr', aparelho: 'Celular de ponto · ' + loc.cerca.loja, loja: loc.cerca.loja, cracha: r.tipo, foto: foto || '', semFoto: !foto, geo: loc.geo, cerca: loc.cerca, por: (A.perfil && A.perfil.nome) || '', revisao: r.tipo === 'impresso' && !foto ? 'Crachá impresso sem foto' : null };
+        const ev = { origem: 'codigo', via: 'loja', metodo: 'qr', aparelho: nomeAparelhoEv(loc), aparelhoId: (A.aparelho && A.aparelho.id) || null, loja: loc.cerca.loja, cracha: r.tipo, foto: foto || '', semFoto: !foto, geo: loc.geo, cerca: loc.cerca, por: (A.perfil && A.perfil.nome) || '', revisao: r.tipo === 'impresso' && !foto ? 'Crachá impresso sem foto' : null };
         cam.msg('Registrando…', 'ok');
         return concluir(cam, r.c, ev, foto);
       }
       await espera(150);
     }
     if (!cam.fechado) { cam.fechar(); aviso('bad', 'Nenhum código lido', 'Aproxime a carteirinha da câmera, com o brilho da tela do celular no máximo, e tente de novo.'); }
+  }
+
+  // [30/12] aparelho da loja (pontoAparelhos/{id}): cada celular se registra sozinho; o RH dá nome, aprova ou bloqueia.
+  // Com a regra "só aparelhos aprovados" ligada no RH, aparelho novo espera a aprovação; bloqueado nunca bate.
+  function idAparelho() {
+    let v = ler('nxp:aparelho', '');
+    if (!/^[a-z0-9]{16}$/.test(v)) { const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(16)); v = Array.from(r, (x) => a[x % a.length]).join(''); gravar('nxp:aparelho', v); }
+    return v;
+  }
+  const soAparelho = () => { const u = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(u) ? 'iPhone ou iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Outro'; };
+  async function lerBateria() { try { if (navigator.getBattery) { const b = await navigator.getBattery(); A.bat = { nivel: Math.round(b.level * 100), carregando: !!b.charging }; if (!lerBateria.ok) { lerBateria.ok = true; const f = () => { A.bat = { nivel: Math.round(b.level * 100), carregando: !!b.charging }; avisos(); }; b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); } } } catch (e) { /* sem bateria */ } return A.bat || null; }
+  const nomeAparelhoEv = (loc) => 'Celular de ponto · ' + loc.cerca.loja + (A.aparelho && A.aparelho.nome ? ' · ' + A.aparelho.nome : '');
+  function aparelhoTrava() {
+    if (DEMO || !A.aparelho || A.aparelho.status === 'semregra') return ''; // regras do banco ainda sem pontoAparelhos: não trava
+    if (A.aparelho.status === 'bloqueado') return 'bloqueado';
+    return (((A.cfg.nx || {}).ponto) || {}).aprovarAparelho === true && A.aparelho.status !== 'aprovado' ? 'pendente' : '';
+  }
+  function telaAparelho(trava) {
+    const cod = String((A.aparelho && A.aparelho.id) || '').slice(0, 6).toUpperCase();
+    raiz().innerHTML = `${topo(`<button class="nx-ib" id="nx-aj" aria-label="Ajustes">${ico('engrenagem')}</button>`)}<main class="nx-centro" id="nx-apa"><div class="nx-ic ${trava === 'bloqueado' ? 'bad' : 'warn'}">${ico('celular', 34)}</div>
+<h1>${trava === 'bloqueado' ? 'Este aparelho foi bloqueado pelo RH' : 'Aparelho esperando a aprovação do RH'}</h1>
+<p class="nx-txt">${trava === 'bloqueado' ? 'O ponto não pode ser batido neste celular. Fale com o RH.' : 'A empresa só aceita o ponto em celulares aprovados. Peça ao RH para aprovar este aparelho no menu Celular de ponto, aba Aparelhos.'}</p>
+<p class="nx-hint">Código do aparelho: <b class="nx-mono">${esc(cod)}</b>${A.aparelho && A.aparelho.so ? ' · ' + esc(A.aparelho.so) : ''}</p><p class="nx-hint">Assim que o RH aprovar, esta tela abre o ponto sozinha.</p></main>`;
+    $('#nx-aj').onclick = ajustes;
+  }
+  function aparelhoIniciar() {
+    if (DEMO || !A.fs || !A.tid) return Promise.resolve();
+    const id = idAparelho(), ref = A.fs.collection('tenants').doc(A.tid).collection('pontoAparelhos').doc(id);
+    A.aparelho = { id, status: 'novo' };
+    const pulso = async () => {
+      if (navigator.onLine === false || !A.aparelho || A.aparelho.status === 'novo') return;
+      const b = await lerBateria();
+      try { await ref.update({ visto: new Date().toISOString(), bateria: b ? b.nivel : null, carregando: b ? b.carregando : null, fila: filaDaEmpresa().length, versao: 'v15' }); } catch (e) { /* tenta no próximo */ }
+    };
+    return new Promise((res) => {
+      let primeiro = true, criou = false;
+      const fim = () => { if (primeiro) { primeiro = false; res(); } };
+      setTimeout(fim, 6000);
+      A.unsubs.push(ref.onSnapshot(async (s) => {
+        const antes = aparelhoTrava() + '|' + ((A.aparelho && A.aparelho.nome) || '');
+        if (!s.exists) {
+          if (!criou && navigator.onLine !== false) {
+            criou = true; const b = await lerBateria();
+            try { await ref.set({ id, loja: A.lojaFixa || String(ler(CH.loja, '')), nome: '', so: soAparelho(), status: 'pendente', em: new Date().toISOString(), visto: new Date().toISOString(), bateria: b ? b.nivel : null, carregando: b ? b.carregando : null, fila: 0, versao: 'v15' }); } catch (e) { console.warn('[ponto] aparelho', e && e.code); }
+          }
+        } else A.aparelho = Object.assign({ id }, dec(s.data()));
+        if (primeiro) { fim(); return; }
+        const depois = aparelhoTrava() + '|' + ((A.aparelho && A.aparelho.nome) || '');
+        if (antes !== depois && ($('#nx-h') || $('#nx-apa')) && !$('.nx-cam') && !$('.nx-ov')) telaInicio();
+      }, (e) => { console.warn('[ponto] aparelho', e && e.code); if (e && e.code === 'permission-denied') A.aparelho = { id, status: 'semregra' }; fim(); }));
+      lerBateria(); clearInterval(aparelhoIniciar.t); aparelhoIniciar.t = setInterval(pulso, 6e5); setTimeout(pulso, 4000);
+    });
   }
 
   // [30/12] recados do RH (config.nx.recados): da loja na tela inicial; da pessoa no comprovante
@@ -724,7 +783,7 @@ ${A.lojaFixa ? '' : '<button class="nx-btn" id="nx-a1">Trocar a loja</button>'}<
     if (!l || !e) return aviso('bad', 'Sem código de emergência', 'O RH não liberou um código de emergência para esta loja agora. Peça ao RH (menu Celular de ponto, aba Código de emergência).');
     if (!(await pedirCodigoEmergencia(e, l))) return;
     const c = await escolherPessoa(l); if (!c) return;
-    const ev = { origem: 'totem', via: 'loja', metodo: 'emergencia', aparelho: 'Celular de ponto · ' + loc.cerca.loja, loja: loc.cerca.loja, foto: '', semFoto: true, geo: loc.geo, cerca: loc.cerca, por: (A.perfil && A.perfil.nome) || '', emergencia: { codigoDe: e.por || '', ate: e.ate }, revisao: 'Batida com código de emergência (sem rosto e sem carteirinha)' };
+    const ev = { origem: 'totem', via: 'loja', metodo: 'emergencia', aparelho: nomeAparelhoEv(loc), aparelhoId: (A.aparelho && A.aparelho.id) || null, loja: loc.cerca.loja, foto: '', semFoto: true, geo: loc.geo, cerca: loc.cerca, por: (A.perfil && A.perfil.nome) || '', emergencia: { codigoDe: e.por || '', ate: e.ate }, revisao: 'Batida com código de emergência (sem rosto e sem carteirinha)' };
     return concluir({ fechar() { } }, c, ev, '');
   }
 
@@ -948,6 +1007,7 @@ ${recadosPessoa(c.id).map((t) => `<p class="nx-recado">${ico('recado', 16)} ${es
       if (perfil.tipo === 'ponto' && !A.semPermissao && !A.colab.length) return telaErro('A lista de funcionários deste celular ainda não foi preparada. Abra o NEXUM RH uma vez com um login de administrador ou RH e depois toque em Tentar de novo.', 'Tentar de novo', () => location.reload());
       if (perfil.tipo === 'ponto' && A.semPermissao) return telaErro('Este login é do perfil Só ponto, mas as regras do banco publicadas ainda não aceitam esse perfil. Peça ao administrador do RH para publicar as regras novas e abra o app de novo.', 'Tentar de novo', () => location.reload());
       acertarHora();
+      await aparelhoIniciar();
       telaInicio();
       setTimeout(garantirCrachas, 3000);
       setTimeout(() => BIO.preCarregar(), 2500);
@@ -965,7 +1025,7 @@ ${recadosPessoa(c.id).map((t) => `<p class="nx-recado">${ico('recado', 16)} ${es
       A.unsubs.push(ref.onSnapshot((s) => { fn(s); if (primeiro) { primeiro = false; res(); } else if ($('#nx-local')) pintarLocal(); }, (e) => { console.warn('[ponto]', e && e.code); if (e && e.code === 'permission-denied') A.semPermissao = true; if (primeiro) { primeiro = false; res(); } }));
     });
     return Promise.all([
-      ouvir(base.collection('meta').doc('config'), (s) => { A.cfg = s.exists ? dec(s.data()) : {}; }),
+      ouvir(base.collection('meta').doc('config'), (s) => { A.cfg = s.exists ? dec(s.data()) : {}; const w = $('#nx-recs-w'); if (w) w.innerHTML = recadosLoja(); if ($('#nx-h') && aparelhoTrava()) telaInicio(); else if ($('#nx-apa') && !aparelhoTrava()) telaInicio(); }),
       // [15/12 noite] o login Só ponto lê só a ficha de ponto (pontoCad: nome, situação, CPF e crachá), nunca o cadastro com salário
       ouvir(base.collection(A.perfil && A.perfil.tipo === 'ponto' ? 'pontoCad' : 'colab'), (s) => { A.colab = s.docs.map((d) => dec(d.data())); }),
       ouvir(base.collection('faces'), (s) => { A.faces = s.docs.map((d) => dec(d.data())); }),

@@ -2,6 +2,16 @@
  "sobre": "Novidades automáticas do NEXUM: a cada atualização publicada, entra um aviso aqui. O NEXUM RH mostra para os clientes; o Painel do Dono pode esconder qualquer um.",
  "itens": [
   {
+   "id": "auto-2026-12-30-rh-aparelhos-do-celular-de-ponto",
+   "em": "2026-12-30T02:21:00-03:00",
+   "tag": "novidade",
+   "sistemas": [
+    "rh"
+   ],
+   "titulo": "Aparelhos do celular de ponto: aprovar, dar nome e ver a bateria",
+   "texto": "No menu Celular de ponto, a aba Aparelhos mostra cada celular que abriu o app da loja: dê um nome, aprove ou bloqueie, e veja quando deu sinal pela última vez e a bateria. Com Só aceitar aparelhos aprovados, celular novo espera a aprovação do RH. A aba Recusas mostra as tentativas recusadas por loja nos últimos 30 dias, e o app da loja avisa quando a bateria está baixa."
+  },
+  {
    "id": "auto-2026-12-30-rh-recados-e-codigo-de-emergencia",
    "em": "2026-12-30T02:08:00-03:00",
    "tag": "novidade",

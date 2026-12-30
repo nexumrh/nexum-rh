@@ -659,6 +659,24 @@ service cloud.firestore {
           && request.resource.data.colabId is string && exists(/databases/$(database)/documents/tenants/$(t)/colab/$(request.resource.data.colabId));
         allow update: if eu().tipo == 'ponto' && soPonto(t) && ativa(t) && so(['marc', 'ev', 'ultimaSrv']) && horaServidor() && cresceUm('marc');
       }
+      // [30/12] tentativa recusada no celular da loja (rosto que não confere): só acrescenta; foto pequena; o RH apaga depois de 30 dias
+      match /bioFalhas/{id} {
+        allow create: if eu().tipo == 'ponto' && soPonto(t) && ativa(t) && request.resource.data.id == id
+          && request.resource.data.keys().hasOnly(['id', 'colabId', 'em', 'motivo', 'dist', 'foto', 'origem', 'loja', 'aparelho'])
+          && request.resource.data.origem == 'loja'
+          && request.resource.data.get('motivo', '') is string && request.resource.data.get('motivo', '').size() <= 200
+          && (request.resource.data.get('foto', null) == null || (request.resource.data.foto is string && request.resource.data.foto.size() <= 120000));
+      }
+      // [30/12] aparelhos da loja: o celular se registra como pendente e só atualiza o sinal de vida (visto, bateria, fila);
+      // nome, aprovação e bloqueio são do RH (regra geral de escrita do RH, mais abaixo)
+      match /pontoAparelhos/{id} {
+        allow get: if eu().tipo == 'ponto' && soPonto(t);
+        allow create: if eu().tipo == 'ponto' && soPonto(t) && ativa(t) && request.resource.data.id == id && id.size() == 16
+          && request.resource.data.status == 'pendente' && request.resource.data.nome == ''
+          && request.resource.data.keys().hasOnly(['id', 'loja', 'nome', 'so', 'status', 'em', 'visto', 'bateria', 'carregando', 'fila', 'versao'])
+          && request.resource.data.loja is string && request.resource.data.loja.size() <= 60 && request.resource.data.so is string && request.resource.data.so.size() <= 30;
+        allow update: if eu().tipo == 'ponto' && soPonto(t) && ativa(t) && so(['visto', 'bateria', 'carregando', 'fila', 'versao']);
+      }
       match /{col}/{id} {
         // ---- leitura ----
         allow read: if superadmin() || (staff(t) && (col != 'denuncias' || eu().role in ['admin', 'rh'])) || (colab(t) && (
